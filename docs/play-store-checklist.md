@@ -218,6 +218,112 @@ against our own database, which is platform-blind and dominated by iOS. The
 one number that mattered — did an Android tester open the app — was never
 once asked for. Ask it first next time.
 
+### APPLIED A THIRD TIME — submitted Sun 29 Nov 2026
+
+The gap the second refusal exposed is closed, and that is the only thing
+this application does differently. **The answers were never the problem**,
+so the change is in the data behind them, not the prose.
+
+**What moved, measured against production the morning it was submitted:**
+
+```
+                         29 Oct            29 Nov
+Android tokens              11                14
+...opened in last 30d        ?                10   <- Play's own MAU: 10
+...with any scores           2                10
+...never scored              9                 4
+```
+
+- **12 November rounds** had an Android tester in them — 5 courses, 8 betting
+  formats (skins, nassau, rabbit, points 5-3-1, sixes, multi-skins, and both
+  solo games), 1,134 hole scores in those rounds.
+- **Round 560**, Tilden, 27 Nov: a 32-golfer, 16-group tournament scored
+  live, **12 of its golfers on Android**.
+- **Round 566 is in David Webb's OWN account** — a tester who set up and ran
+  his own skins round rather than being added to one of mine. That is the
+  single most persuasive row in the read, because nothing about it was
+  arranged.
+
+**What produced it** was the thing the 29 Oct diagnosis prescribed and
+nothing cleverer: *ask named testers for one specific round each, on their
+own phone.* Not "please test".
+
+**Why it waited until the 30th** (and went on the 29th): Play Console
+Statistics **lags about six days**. On 24 Nov the chart ended 18 Nov and
+showed MAU **5** — the trough left by the September cohort ageing out of the
+rolling 30-day window on 31 Oct — while the recovery to 10–12 was real and
+invisible. Applying into that would have put the trough in front of the
+reviewer. **This is an inference about what reviewers read, not a verified
+fact**, but the cost of waiting a week was nil.
+
+#### The answers as submitted — five fields, every one capped at 300 chars
+
+Google added a fifth question this time, and it is the one the whole
+situation answers: *what was different about your latest closed test.*
+
+> **Different.** It produced use, not just installs. Before, most testers
+> opened the app once and stopped, so there was little Android play to judge.
+> I asked named testers for one specific round each, on their own phone: 10
+> active this month, 12 rounds, 8 betting formats, a 32-golfer tournament
+> scored live.
+
+> **Engagement.** Android, this month: 10 testers active in 12 rounds, 5
+> courses, 8 betting formats (skins, nassau, rabbit, 5-3-1, sixes), 1,134
+> hole scores. One is a 32-golfer, 16-group tournament scored live on 27 Nov,
+> 12 of its players on Android. One tester set up and ran his own round in
+> his own account.
+
+> **Feedback.** From the course while playing, not a form. A 14-group
+> scramble could not be closed at all. A lost ball was credited to the wrong
+> golfer on every shotgun round, which pays out wrong. A 60-golfer group list
+> would not scroll past the fold. The chat keyboard stuck shut.
+
+> **Changes made.** 324 code changes since the last review. The scramble that
+> would not close: the override lived in one screen of eleven, so most rounds
+> had no route to it; moved to shared code with tests. The shotgun lost-ball
+> bug mispaid money and is fixed. Both came from reports made during play.
+
+> **Readiness.** My bar was Android doing real work, not installs. It has: 10
+> active Android testers, 12 rounds this month, a live 32-golfer tournament,
+> and a tester running his own game in his own account. Scoring and
+> settlement are covered by tests run on every change. Production differs in
+> breadth, not depth.
+
+**The "Different" answer concedes that the earlier tests were thin, on
+purpose.** Two refusals with every criterion struck through means the
+decision was reading engagement, so an answer defending those tests
+contradicts what the reviewer saw. Naming the gap and the specific remedy is
+the only version that reads as a diagnosis rather than a third attempt at the
+wording.
+
+**Rejected framings**, so they are not reached for if Google comes back:
+*"Engagement, not headcount"* — punchier, but it nudges at their own
+12-tester criterion measuring the wrong thing, which is not an argument worth
+having inside an application. And leading on the 324 commits: that answers
+*what did you fix*, which is question 3's job.
+
+#### The one claim that is NOT verifiable, and was kept out
+
+**`HoleScore` has no device field**, so nothing in our data says which phone
+typed a given score. "10 testers active in 12 rounds" therefore means they
+PLAYED in them — which is how the app works, one golfer scoring for the
+group — not that each kept the card himself. The live figure quoted (10
+active) is **Play's own**, from the console, so it reconciles with what a
+reviewer sees.
+
+**Do not upgrade this to "each tester scored on his own phone" if asked for
+more.** It would be the one unsupported sentence in the file, and the
+liveness proxy we do have — `DeviceToken.updated_at`, which `auto_now` makes
+the last app launch — only proves the app was opened.
+
+**The read is `scripts/android_testers.py`** for the never-scored table; the
+phone-matched version is what the figures above come from, and the reason it
+is needed is that **a golfer's scores sit on a login-less roster row in the
+TD's account**, not on his own `Player` row. `Player.objects.filter(user_id=)`
+under-reports badly — it said 5 when the truth was 9. Match on
+`accounts.phone.normalize` across accounts; phone is the app's cross-account
+identity key.
+
 ### Still to do, in order of what blocks the calendar
 
 - [x] **12 testers opted in** — done 26 Sep 2026. See the clock above.
@@ -226,11 +332,14 @@ once asked for. Ask it first next time.
       route, and not one of them asked whether the round was over. Guarded once
       after the chain (`mobile/test/completed_round_routing_test.dart`). See
       CLAUDE.md, "A finished round never opens a setup screen".
-- [ ] **Apply for production access** — submitted 11 Oct 2026, **DECLINED
-      12 Oct**. Reapply on/after **27 Oct 2026**; see the clock above. The
-      answers are recorded below and should be REUSED — the refusal did not
-      fault them, it asked for more testing time, so rewriting them would be
-      changing the one part that was accepted.
+- [ ] **Apply for production access** — submitted 11 Oct (**declined 12
+      Oct**), 27 Oct (**declined 28 Oct**), and **29 Nov 2026 — awaiting a
+      decision**. An earlier version of this line said the answers should be
+      REUSED because the first refusal did not fault them. **That was wrong,
+      and following it cost the second application**: the refusals were
+      reading engagement, not prose. See "APPLIED A THIRD TIME" above for what
+      actually changed and for the five answers as submitted. If this one is
+      declined too, the next move is more Android play, not more drafting.
 - [ ] Confirm a REAL watch token opens the leaderboard (only a bogus token has
       been tested; it correctly fell through to the normal boot).
 - [ ] The two push defects + two QA findings — `docs/android-qa-findings.md`
