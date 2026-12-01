@@ -20,7 +20,8 @@ while it runs.
 ## 0. Where things stand
 
 **2026-11-30 — PRODUCTION ACCESS GRANTED.** The Production track is
-unlocked and nothing is on it yet; the testers are on `2.14.2+64`. See
+unlocked and nothing is on it yet. The November test ran on **`3.0.0`** — which
+version code is not recorded anywhere in this repo; read it off the Console. See
 "APPROVED" below. The history that got here starts with the line beneath.
 
 **2026-09-24 — APPROVED. Halved Golf `2.9.1+39` is live on Closed testing -
@@ -341,27 +342,55 @@ app review — the first production release goes through its own, and that one i
 the slow one (days, where routine updates are hours to a day; see "Update
 cadence" below for what pushes a later update back into the slow queue).
 
-#### Do NOT promote HEAD
+#### Promote the build the testers were ON, not HEAD
 
-The Android testers are on **2.14.2+64**, built 12 Nov 2026 (`7d16e1ca`). HEAD
-is 3.1.0+72 — **143 commits later, 101 of them in `mobile/lib`** — carrying the
-score-entry template rewrite, the new home screen, the course-find screen,
-nine-hole courses and the game-selection work. CLAUDE.md says **"not seen on a
-device" sixteen times** about that stretch, and where it was verified it was
-verified on iOS. Promoting it would put a build into production that no Android
-phone has ever opened.
+**The November test ran on `3.0.0`** (Paul, 30 Nov). So the big unseen-on-a-
+device stretch is no longer unseen: the score-entry template rewrite (14 Nov),
+the new home screen (17 Nov), course find and nine-hole courses are all IN
+3.0.0, and ten Android testers put **12 rounds and 1,134 hole scores** through
+them, a 32-golfer tournament among them. That build is the only Android build in
+the project's history with real mileage on it.
 
-That is the same call the 11 Oct candidate got, and the gap is now larger. So:
+**Which is the argument for shipping exactly that build.** A first production
+release should be the most-exercised build there is, not the newest one — and
+promoting a release already on the closed track is two clicks in the Console
+(Promote release → Production), with no new bundle, no upload and no version-code
+question.
 
-1. `cd mobile && flutter build appbundle --release`. The version code must beat
-   **64**, so 3.1.0+72 is clear. Confirm the `key.properties` warning is ABSENT
-   (§3) — its presence surfaces as a Play rejection, not a build error.
-2. Upload to **Closed testing** and play a real round on an Android handset.
-3. Promote THAT build to Production: countries, release notes, and a **staged
-   rollout**. Play can halt a staged rollout; it cannot un-ship a 100% one.
+An earlier draft of this section said HEAD was 143 commits past the tested build
+and told the next reader not to promote it. **That was wrong** — it assumed the
+testers were still on `2.14.2+64` (12 Nov), the last bundle any commit message
+mentions. They were not.
 
-The production review window is the time to run step 2 in, which is what makes
-the sequence cost nothing.
+**Nothing in the repo records which bundle went to Play.** `7d16e1ca`'s own
+message complained about this exact hole ("whether 63 reached it is not recorded
+anywhere") and then the next upload went up unrecorded too. The name `3.0.0`
+covers **six version codes, +65 through +70** (14–18 Nov), so the repo cannot
+say which one the testers held. The Console's closed-track page names it exactly:
+**read it off there and write it down here.**
+
+#### What is NOT in 3.0.0, and therefore not in the first release
+
+27 `mobile/lib` commits landed after `3.0.0+70` (18 Nov), and the bulk of them
+are **Oakmont SWAT** — an entire new tournament format, score entry, leaderboard
+tab, lock-screen card and team editor — plus Claremont as its own picker entry,
+two-man Scramble and Alternate Shot as 2v2 matches, the handicap number pads,
+and Skip on the keypad screens. None of it has been on an Android phone.
+
+A brand-new format is the last thing that belongs in a first production release,
+so it ships as the first UPDATE instead: closed track, a round on it, then
+promote. Updates review in hours rather than days, and 72 > 70 so the version
+code is clear whenever it goes.
+
+#### The one thing to leave alone until then
+
+**Do not raise `CLIENT_MIN_VERSION`** past whatever is in production until a
+build carrying a platform-aware store link is live. It defaults to `2.1.0`
+(`my_golf_app/settings.py:443`), so every 3.x build passes today — and that is
+what keeps `appStoreUrl` harmless. Raise it, and the hard dialog sends every
+blocked Android user to the iOS App Store. That makes the link below a
+pre-condition of the next min-version bump rather than a blocker on launch.
+
 
 #### Four things that were iOS-only and are now wrong
 
@@ -422,12 +451,18 @@ a wide rollout: it reads as lost history.
       scores going from 2 of 11 to 10 of 14. The five answers are under
       "APPLIED A THIRD TIME"; what the grant does and does not cover is under
       "APPROVED".
-- [ ] **The first production release.** Closed track first, then promote — see
-      "APPROVED" for the order and for why HEAD must not go straight out.
+- [ ] **The first production release.** Promote the `3.0.0` build already on
+      the closed track — it is the only Android build with real mileage. HEAD
+      goes out as the first UPDATE, after its own closed-track pass. See
+      "APPROVED".
+- [ ] **Write down which version code is on each track**, which no commit in
+      this repo has ever done. See "APPROVED".
 - [ ] **The four iOS-only links and the push channel** — `appStoreUrl`,
       `APP_DOWNLOAD_URL`, `PLAY_PACKAGE` and the uncreated `halved_default`
-      channel. All four are listed with their files under "APPROVED". The first
-      one is a dead end for any Android user the version gate blocks.
+      channel. All four are listed with their files under "APPROVED". The
+      first one is a **pre-condition of the next `CLIENT_MIN_VERSION` bump**,
+      not of launch — it is harmless until the gate is raised, and a dead end
+      for every blocked Android user the moment it is.
 - [ ] Confirm a REAL watch token opens the leaderboard (only a bogus token has
       been tested; it correctly fell through to the normal boot).
 - [ ] The two push defects + QA finding 2 (the silent offline truncation) —
