@@ -400,6 +400,36 @@ so it ships as the first UPDATE instead: closed track, a round on it, then
 promote. Updates review in hours rather than days, and 72 > 70 so the version
 code is clear whenever it goes.
 
+#### Countries: the United States, and only the United States
+
+Decided 30 Nov 2026, from what the code assumes rather than from ambition.
+**Country availability is editable at any time and triggers no review**, so
+starting narrow costs nothing and widening is one setting.
+
+- **`accounts/phone.py` `normalize()` is US/Canada-only, and fails DANGEROUSLY
+  elsewhere.** It takes 10 digits → `+1`, 11 starting with 1 → `+1`, or an
+  explicit `+`. A UK mobile (`07700 900123`, 11 digits starting 0) returns None
+  and simply cannot sign in — the safe failure. **Australia's `0412 345 678` is
+  ten digits**, so it silently becomes `+10412345678`: a bogus US number that
+  passes, because nothing validates the area code. Phone is the SOLE sign-in
+  path and the cross-account identity key (the Halved badge, shared rounds,
+  handicap propagation), so that is not a failed login, it is a wrong identity.
+  The module's own docstring flags international formats as a known risk.
+  **Replacing it with `phonenumbers` is the real precondition for any country
+  outside +1.**
+- **Money is dollars, hardcoded** — 119 files carry a literal `$` and there is
+  **zero `NumberFormat` usage**, though `intl` is in `pubspec.yaml`. A `$12`
+  skin reads wrong to anybody settling in another currency.
+- **Yards, not metres**, and English only, with no localization anywhere.
+- Course data is thinnest outside North America, and CLAUDE.md already records
+  private US clubs as the thin end of GolfCourseAPI.
+
+**Canada is the only defensible addition** — +1 with 10-digit numbers means
+normalization is genuinely correct, dollars read naturally and cards are in
+yards. It is left out only because nobody asked: no tester there, no course data
+checked, and **Twilio geo permissions are a console setting** that would have to
+be confirmed or signups fail at the code. Add it the day somebody wants it.
+
 #### The one thing to leave alone until then
 
 **Do not raise `CLIENT_MIN_VERSION`** past whatever is in production until a
