@@ -5,8 +5,10 @@ template: it built with a debug key, called itself `golf_mobile`, and wore the
 stock Flutter logo. This is the counterpart of `go-live-checklist.md`, which
 covers the App Store.
 
-**Updated 2026-09-24 — the app is APPROVED and live on the closed track.**
-Read §0 first; it records why testers could not download for weeks, and the
+**Updated 2026-11-30 — PRODUCTION ACCESS IS GRANTED**, at the third
+application. Nothing has been released to production yet: read "APPROVED" for
+the order of operations and for the four links that were iOS-only and are now
+wrong. §0 still records why testers could not download for weeks, and the
 answer is not what it looked like.
 
 The order below is deliberate. The account clock (§1) is the only item with a
@@ -16,6 +18,10 @@ while it runs.
 ---
 
 ## 0. Where things stand
+
+**2026-11-30 — PRODUCTION ACCESS GRANTED.** The Production track is
+unlocked and nothing is on it yet; the testers are on `2.14.2+64`. See
+"APPROVED" below. The history that got here starts with the line beneath.
 
 **2026-09-24 — APPROVED. Halved Golf `2.9.1+39` is live on Closed testing -
 Alpha.** Submitted 19 Sep, approved the same day. The listing, all 11
@@ -324,6 +330,81 @@ under-reports badly — it said 5 when the truth was 9. Match on
 `accounts.phone.normalize` across accounts; phone is the app's cross-account
 identity key.
 
+### APPROVED — Mon 30 Nov 2026
+
+Production access granted, the day after the third application. **All three
+decisions came back inside a day** (11 Oct → 12 Oct, 27 Oct → 28 Oct, 29 Nov →
+30 Nov), so review latency was never the variable. Engagement was.
+
+**What the grant is and is not.** It unlocks the Production track. It is NOT an
+app review — the first production release goes through its own, and that one is
+the slow one (days, where routine updates are hours to a day; see "Update
+cadence" below for what pushes a later update back into the slow queue).
+
+#### Do NOT promote HEAD
+
+The Android testers are on **2.14.2+64**, built 12 Nov 2026 (`7d16e1ca`). HEAD
+is 3.1.0+72 — **143 commits later, 101 of them in `mobile/lib`** — carrying the
+score-entry template rewrite, the new home screen, the course-find screen,
+nine-hole courses and the game-selection work. CLAUDE.md says **"not seen on a
+device" sixteen times** about that stretch, and where it was verified it was
+verified on iOS. Promoting it would put a build into production that no Android
+phone has ever opened.
+
+That is the same call the 11 Oct candidate got, and the gap is now larger. So:
+
+1. `cd mobile && flutter build appbundle --release`. The version code must beat
+   **64**, so 3.1.0+72 is clear. Confirm the `key.properties` warning is ABSENT
+   (§3) — its presence surfaces as a Play rejection, not a build error.
+2. Upload to **Closed testing** and play a real round on an Android handset.
+3. Promote THAT build to Production: countries, release notes, and a **staged
+   rollout**. Play can halt a staged rollout; it cannot un-ship a 100% one.
+
+The production review window is the time to run step 2 in, which is what makes
+the sequence cost nothing.
+
+#### Four things that were iOS-only and are now wrong
+
+Each is dormant today and goes live the moment a Play listing exists.
+
+- **`Config.appStoreUrl` is the Apple link** (`mobile/lib/config.dart:73`), and
+  it is what the HARD "Update Required" block opens — the dialog with no way
+  past it. So the first time `CLIENT_MIN_VERSION` is raised, every stuck Android
+  user is sent to the iOS App Store and cannot get out. **This is the one that
+  bites, and it bites exactly when it is needed.**
+- **`APP_DOWNLOAD_URL`** (`my_golf_app/settings.py`) serves the Apple link to
+  everyone from the invite landing (`/i/<code>/`) and the receipt pages. Its own
+  comment anticipates this. It is settable on Railway without a redeploy, but
+  one URL cannot serve both platforms — it wants a platform-aware page.
+- **`website/build-seo.py` `PLAY_PACKAGE = None`** — its own comment says to set
+  it to `golf.halved.app` once Android leaves closed testing, which adds the
+  Play link and Android to the app schema. The site's download buttons (five in
+  `website/index.html`) are Apple-only too. Needs the manual deploy
+  (`cd website && ./build-zip.sh && npx wrangler deploy`).
+- **`halved_default` is declared in the manifest and never created.**
+  `MainActivity.kt` is a bare `FlutterActivity`, so every push lands in FCM's
+  fallback channel — the long-standing defect in `docs/android-qa-findings.md`,
+  still true today. ~15 lines of Kotlin. Foreground pushes displaying nothing is
+  the other half of it.
+
+#### What NOT to fix at launch
+
+**`nearMeOffered` stays off on Android** (`mobile/lib/utils/near_me.dart`).
+Courses near me is gated off there because the Data safety form declares no
+Location and the merged manifest carries no location permission — both correct
+and mutually consistent. Turning it on needs a manifest change AND a Data safety
+update, and **redoing Data safety pushes an update into the slow review queue**.
+It is a deliberate deferral, not an oversight.
+
+Two of the old QA findings have aged out on their own: **finding 1** (back at the
+launch screen landing on Tournaments) is gone because the post-splash root is now
+`/home`, which pushes nothing on top of itself, and **finding 3** (View Scorecard
+opening the segment draw) was fixed by the completed-round routing guard.
+**Finding 2** — offline shows a truncated list with no indication and does not
+recover on reconnect — has not been rechecked and is the one worth a look before
+a wide rollout: it reads as lost history.
+
+
 ### Still to do, in order of what blocks the calendar
 
 - [x] **12 testers opted in** — done 26 Sep 2026. See the clock above.
@@ -332,18 +413,26 @@ identity key.
       route, and not one of them asked whether the round was over. Guarded once
       after the chain (`mobile/test/completed_round_routing_test.dart`). See
       CLAUDE.md, "A finished round never opens a setup screen".
-- [ ] **Apply for production access** — submitted 11 Oct (**declined 12
-      Oct**), 27 Oct (**declined 28 Oct**), and **29 Nov 2026 — awaiting a
-      decision**. An earlier version of this line said the answers should be
-      REUSED because the first refusal did not fault them. **That was wrong,
-      and following it cost the second application**: the refusals were
-      reading engagement, not prose. See "APPLIED A THIRD TIME" above for what
-      actually changed and for the five answers as submitted. If this one is
-      declined too, the next move is more Android play, not more drafting.
+- [x] **Apply for production access** — submitted 11 Oct (**declined 12
+      Oct**), 27 Oct (**declined 28 Oct**), 29 Nov — **GRANTED Mon 30 Nov
+      2026**. An earlier version of this line said the answers should be REUSED
+      because the first refusal did not fault them. **That was wrong, and
+      following it cost the second application**: the refusals were reading
+      engagement, not prose. What finally moved it was Android testers with
+      scores going from 2 of 11 to 10 of 14. The five answers are under
+      "APPLIED A THIRD TIME"; what the grant does and does not cover is under
+      "APPROVED".
+- [ ] **The first production release.** Closed track first, then promote — see
+      "APPROVED" for the order and for why HEAD must not go straight out.
+- [ ] **The four iOS-only links and the push channel** — `appStoreUrl`,
+      `APP_DOWNLOAD_URL`, `PLAY_PACKAGE` and the uncreated `halved_default`
+      channel. All four are listed with their files under "APPROVED". The first
+      one is a dead end for any Android user the version gate blocks.
 - [ ] Confirm a REAL watch token opens the leaderboard (only a bogus token has
       been tested; it correctly fell through to the normal boot).
-- [ ] The two push defects + two QA findings — `docs/android-qa-findings.md`
-      (the file exists; an earlier note implied it still had to be written).
+- [ ] The two push defects + QA finding 2 (the silent offline truncation) —
+      `docs/android-qa-findings.md`. Findings 1 and 3 have since been fixed by
+      other work; see "APPROVED".
 
 ### The evidence the production application rests on
 
