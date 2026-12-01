@@ -20,9 +20,9 @@ while it runs.
 ## 0. Where things stand
 
 **2026-11-30 — PRODUCTION ACCESS GRANTED.** The Production track is
-unlocked and nothing is on it yet. The November test ran on **`3.0.0`** — which
-version code is not recorded anywhere in this repo; read it off the Console. See
-"APPROVED" below. The history that got here starts with the line beneath.
+unlocked and nothing is on it yet. The closed track holds **`3.0.0+70`**
+(up 20 Nov), which is what the November test ran on and what should be promoted.
+See "APPROVED" below. The history that got here starts with the line beneath.
 
 **2026-09-24 — APPROVED. Halved Golf `2.9.1+39` is live on Closed testing -
 Alpha.** Submitted 19 Sep, approved the same day. The listing, all 11
@@ -362,12 +362,30 @@ and told the next reader not to promote it. **That was wrong** — it assumed th
 testers were still on `2.14.2+64` (12 Nov), the last bundle any commit message
 mentions. They were not.
 
-**Nothing in the repo records which bundle went to Play.** `7d16e1ca`'s own
-message complained about this exact hole ("whether 63 reached it is not recorded
-anywhere") and then the next upload went up unrecorded too. The name `3.0.0`
-covers **six version codes, +65 through +70** (14–18 Nov), so the repo cannot
-say which one the testers held. The Console's closed-track page names it exactly:
-**read it off there and write it down here.**
+**The closed track holds `3.0.0+70`, uploaded Fri 20 Nov 2026** (read off the
+Console on 30 Nov; the pubspec bump `c77ea020` is 18 Nov, so it sat two days
+before going up). Write the code down on every future upload — **nothing in this
+repo records which bundle went to Play.** `7d16e1ca`'s own message complained
+about that exact hole ("whether 63 reached it is not recorded anywhere") and then
+the next upload went up unrecorded too, which is why the paragraph above had to
+be rewritten.
+
+**Most of the engagement that won the application happened on `+70` itself.**
+Splitting the November Android rounds at the 20 Nov upload:
+
+|                       | rounds | hole scores | Android golfers |
+|-----------------------|-------:|------------:|----------------:|
+| before 20 Nov         |      7 |         702 |               3 |
+| **on/after 20 Nov**   |  **6** |     **504** |           **9** |
+
+So the build being promoted carries **nine of the ten active Android testers**
+and six rounds of real play, the 32-golfer / 16-group tournament of 27 Nov among
+them. The pre-20 Nov rounds have more scores and fewer people — three golfers
+doing the early work. The jump from 3 to 9 is the push that moved the
+application, and it landed on this exact build.
+
+(13 Android-involved rounds in November, not the 12 the application quoted on 29
+Nov — there is one from 30 Nov as well.)
 
 #### What is NOT in 3.0.0, and therefore not in the first release
 
@@ -455,8 +473,9 @@ a wide rollout: it reads as lost history.
       the closed track — it is the only Android build with real mileage. HEAD
       goes out as the first UPDATE, after its own closed-track pass. See
       "APPROVED".
-- [ ] **Write down which version code is on each track**, which no commit in
-      this repo has ever done. See "APPROVED".
+- [x] **Which version code is on each track** — closed: `3.0.0+70`, up
+      20 Nov 2026. Keep doing this on every upload; no commit in this repo had
+      ever recorded it. See "APPROVED".
 - [ ] **The four iOS-only links and the push channel** — `appStoreUrl`,
       `APP_DOWNLOAD_URL`, `PLAY_PACKAGE` and the uncreated `halved_default`
       channel. All four are listed with their files under "APPROVED". The
