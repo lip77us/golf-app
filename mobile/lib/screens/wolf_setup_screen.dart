@@ -173,6 +173,10 @@ class _WolfSetupScreenState extends State<WolfSetupScreen> {
   bool get _rosterValid =>
       _realMembers.length == 3 || _realMembers.length == 4;
 
+  /// The rotation is set on the first tee. Setup only shows it when editing
+  /// a game whose order the group has already chosen.
+  bool get _showRotation => _editing && (_summary?.orderChosen ?? false);
+
   bool get _isFourPlayer => _realMembers.length == 4;
 
   /// A partial round (< 18 holes) — the 18-hole-specific catch-up rules
@@ -205,7 +209,9 @@ class _WolfSetupScreenState extends State<WolfSetupScreen> {
         widget.foursomeId,
         handicapMode:      _mode,
         netPercent:        _netPercent,
-        wolfOrder:         _order,
+        // Only an order the group already CHOSE is carried; a new game is
+        // asked on the first tee (Draw at random, or set it by hand).
+        wolfOrder:         _showRotation ? _order : const [],
         loneWolfPoints:    _lonePoints,
         blindWolfPoints:   _blindPoints,
         teamWinPoints:     _teamPoints,
@@ -300,25 +306,28 @@ class _WolfSetupScreenState extends State<WolfSetupScreen> {
           _RosterBanner(members: _realMembers),
           const SizedBox(height: 16),
 
-          // ── Wolf rotation order ──
-          _SectionCard(
-            title: 'Wolf rotation',
-            subtitle: 'Drag to set the order the Wolf rotates through. '
-                'Player 1 is the Wolf on hole 1, player 2 on hole 2, and so '
-                'on.${_isFourPlayer ? '' : ''}',
-            child: _RotationList(
-              order:    _order,
-              memberOf: _memberById,
-              onReorder: (a, b) {
-                setState(() {
-                  if (b > a) b -= 1;
-                  final id = _order.removeAt(a);
-                  _order.insert(b, id);
-                });
-              },
+          if (_showRotation) ...[
+            // ── Wolf rotation order ──
+            _SectionCard(
+              title: 'Wolf rotation',
+              subtitle: 'Drag to set the order the Wolf rotates through. '
+                  'Player 1 is the Wolf on hole 1, player 2 on hole 2, and so '
+                  'on.${_isFourPlayer ? '' : ''}',
+              child: _RotationList(
+                order:    _order,
+                memberOf: _memberById,
+                onReorder: (a, b) {
+                  setState(() {
+                    if (b > a) b -= 1;
+                    final id = _order.removeAt(a);
+                    _order.insert(b, id);
+                  });
+                },
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
+          ],
+          const SizedBox(height: 0),
 
           HandicapModeSelector(
             mode:       _mode,

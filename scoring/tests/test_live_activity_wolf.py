@@ -58,19 +58,19 @@ class HeadlineTests(_Base):
         """The wolf has the tee and the sides do not exist yet, so a card
         naming a single number would be inventing one."""
         s = self._state(0)
-        self.assertIn('–', s['number']['text'])
-        self.assertTrue(s['number']['text'].endswith('PTS'))
+        self.assertIn('–', s['state']['word'])
+        self.assertTrue(s['state']['word'].endswith('PTS'))
 
     def test_the_range_tops_out_at_this_group_s_lone_multiplier(self):
         """**Nothing on the card may hard-code four.** The header reads the
         setup field; it does not assert it."""
-        self.assertEqual(self._state(0)['number']['text'], '1–4 PTS')
+        self.assertEqual(self._state(0)['state']['word'], '1–4 PTS')
 
     def test_a_group_that_set_three_gets_a_range_that_tops_out_at_three(self):
         from services.wolf import setup_wolf
         setup_wolf(self.fs, wolf_order=self.order, handicap_mode='gross',
                    lone_wolf_points=3)
-        self.assertEqual(self._state(0)['number']['text'], '1–3 PTS')
+        self.assertEqual(self._state(0)['state']['word'], '1–3 PTS')
         self.assertEqual(self._state(0)['header']['game'], 'WOLF · LONE 3')
 
     def test_the_header_names_the_scoring_table(self):
@@ -79,14 +79,15 @@ class HeadlineTests(_Base):
         same game."""
         self.assertEqual(self._state(0)['header']['game'], 'WOLF · LONE 4')
 
-    def test_the_state_slot_names_who_has_the_tee(self):
+    def test_the_headline_names_who_has_the_tee(self):
         s = self._state(0, who='Sam Reid')
+        self.assertTrue(s['number']['text'].endswith(' IS WOLF'))
         self.assertEqual(s['state']['to_play'], 'TO CALL')
 
     def test_and_tells_the_reader_when_it_is_him(self):
         s = self._state(0, who='Dave Moran')
-        self.assertEqual(s['state']['word'], 'YOU')
-        self.assertEqual(s['state']['to_play'], 'ARE THE WOLF')
+        self.assertEqual(s['number']['text'], "YOU'RE WOLF")
+        self.assertEqual(s['state']['to_play'], 'TO CALL')
 
 
 class StripTests(_Base):
@@ -196,7 +197,7 @@ class BlindWolfTests(_Base):
 
     def test_a_group_not_playing_blind_never_sees_its_multiplier(self):
         s = self._state(0)
-        self.assertEqual(s['number']['text'], '1–4 PTS')
+        self.assertEqual(s['state']['word'], '1–4 PTS')
         self.assertNotIn('BLIND', s['header']['game'])
 
     def test_a_group_playing_blind_gets_both_in_the_header_and_the_range(self):
@@ -206,7 +207,7 @@ class BlindWolfTests(_Base):
                    require_lone_or_blind=True)
         s = self._state(0)
         self.assertEqual(s['header']['game'], 'WOLF · LONE 4 · BLIND 8')
-        self.assertEqual(s['number']['text'], '1–8 PTS')
+        self.assertEqual(s['state']['word'], '1–8 PTS')
 
 
 class StripOrderTests(_Base):

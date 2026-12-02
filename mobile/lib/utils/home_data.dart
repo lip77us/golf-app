@@ -194,7 +194,11 @@ Map<String, dynamic> buildHome({
       'rule': 1,
       'tag': 'Live · thru ${started.first['thru']}',
       'dot': 'live',
-      'button': 'Back to hole ${(started.first['thru'] as int) + 1} ›',
+      // Thru 18 has no hole 19 to go back to: the round is finished, only
+      // the closing is left.
+      'button': (started.first['thru'] as int) >= 18
+          ? 'Review & finish round ›'
+          : 'Back to hole ${(started.first['thru'] as int) + 1} ›',
     };
   } else if (tToday.isNotEmpty) {
     final t = tToday.first;

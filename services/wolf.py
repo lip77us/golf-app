@@ -134,6 +134,7 @@ def setup_wolf(
         handicap_mode        = handicap_mode,
         net_percent          = net_percent,
         wolf_order           = order,
+        order_chosen         = bool(wolf_order),
         lone_wolf_points     = max(0, int(lone_wolf_points)),
         blind_wolf_points    = max(0, int(blind_wolf_points)),
         team_win_points      = max(0, int(team_win_points)),
@@ -204,7 +205,8 @@ def set_wolf_order(foursome, wolf_order: list) -> 'WolfGame':
                 "the Wolf game to start over."
             )
     game.wolf_order = new
-    game.save(update_fields=['wolf_order'])
+    game.order_chosen = True
+    game.save(update_fields=['wolf_order', 'order_chosen'])
     calculate_wolf(foursome)
     return game
 
@@ -702,6 +704,7 @@ def wolf_summary(foursome) -> dict:
                            'last_place_wolf_1718': True,
                            'require_lone_or_blind': False},
             'wolf_order': [],
+            'order_chosen': False,
             'locked_positions': [],
             'players'   : [],
             'holes'     : [],
@@ -949,6 +952,7 @@ def wolf_summary(foursome) -> dict:
             'require_lone_or_blind': game.require_lone_or_blind,
         },
         'wolf_order': order,
+        'order_chosen': bool(game.order_chosen),
         # Rotation positions (0-based) frozen because their hole has been
         # played — the mobile reorder sheet locks these so a past Wolf can't
         # be changed.

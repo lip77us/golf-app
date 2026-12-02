@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../api/models.dart';
 import '../theme/halved_brand.dart';
 import 'tray_edit_header.dart';
-import 'tray_label.dart';
 
 // Wolf score entry — `~/Downloads/handoff-wolf-score-entry`.
 //
@@ -86,40 +85,52 @@ class WolfCallCard extends StatelessWidget {
     final others = card.players.where((p) => !p.isWolf).toList();
     final inert = busy || locked;
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: BoxDecoration(
         color: Halved.card,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Halved.cardBorder, width: 1.5),
+        border: Border.all(color: Halved.deepPine, width: 2),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            // **The name yields, not the prices.** `Flexible`, not
-            // `Expanded`: the heading takes only what it needs and gives the
-            // rest back, so a long first name ellipsises rather than pushing
-            // `partner 1 · Lone 3 · Blind 6` off the card.
-            Flexible(
-              child: Text('${card.wolfFirst}’s call',
-                  maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w700,
-                      color: Halved.deepPine)),
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                'partner ${card.teamValue} · Lone ${card.loneValue}'
-                ' · Blind ${card.blindValue}',
-                maxLines: 1, overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.right,
-                style: const TextStyle(
-                    fontSize: 12, fontWeight: FontWeight.w600,
-                    color: Halved.muted),
+          // **The call is the decision on this screen, so it wears a band.**
+          // A 13pt grey-on-white heading read as a caption, and the call is
+          // the one thing a group has to make before it can score the hole.
+          // The name yields before the prices do not: `Flexible`, not
+          // `Expanded`, for the same reason it always was.
+          Container(
+            color: Halved.deepPine,
+            padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              const Icon(Icons.pets, size: 20, color: Colors.white),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text('${card.wolfFirst}’s call',
+                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.w800,
+                        color: Colors.white)),
               ),
-            ),
-          ]),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  'partner ${card.teamValue} · Lone ${card.loneValue}'
+                  ' · Blind ${card.blindValue}',
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w600,
+                      color: Colors.white70),
+                ),
+              ),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
           const SizedBox(height: 8),
           Wrap(spacing: 6, runSpacing: 6, children: [
             // A 3-player game has no partner to take, and the
@@ -153,6 +164,15 @@ class WolfCallCard extends StatelessWidget {
               onTap: inert ? null : () => _tap('blind'),
             ),
           ]),
+          if (card.decision != 'pending' && card.sides.length == 2) ...[
+            const SizedBox(height: 8),
+            Text(
+              '${card.sides[0].label}  v  ${card.sides[1].label}',
+              maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800,
+                  color: Halved.deepPine),
+            ),
+          ],
           if (locked) ...[
             const SizedBox(height: 6),
             const Row(children: [
@@ -173,22 +193,9 @@ class WolfCallCard extends StatelessWidget {
                   fontWeight: FontWeight.w600),
             ),
           ],
-          if (onTeeOrder != null) ...[
-            const SizedBox(height: 2),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: onTeeOrder,
-                style: TextButton.styleFrom(
-                    minimumSize: const Size(44, 36),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    foregroundColor: Halved.muted,
-                    textStyle: const TextStyle(
-                        fontSize: 12, fontWeight: FontWeight.w600)),
-                child: const Text('Tee order'),
-              ),
-            ),
-          ],
+        ],
+      ),
+    ),
         ],
       ),
     );

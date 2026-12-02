@@ -231,14 +231,19 @@ def wolf_activity_state(foursome, *, player_id=None, thru=None) -> dict:
             is_leader=(p.get('points') or 0) == best and best > 0,
         ))
 
-    # The state slot names who has the tee while the price is still a range,
-    # and tells the reader when it is him.
+    # Before the call the question is WHO has the tee, not what the hole might
+    # pay: `1–3 PTS` is a range nobody can act on, while the wolf's name is the
+    # one thing every golfer wants to see at a glance. So the headline names
+    # the wolf and the range moves to the state slot beside it. Once a call is
+    # made the price is a real number again and takes the headline back.
+    headline = {'text': price, 'colour': 'mint'}
     if is_range and wolf_id:
         if wolf_id == player_id:
-            state = {'word': 'YOU', 'to_play': 'ARE THE WOLF'}
+            headline = {'text': "YOU'RE WOLF", 'colour': 'mint'}
         else:
-            short = (row or {}).get('wolf_short') or ''
-            state = {'word': short.upper(), 'to_play': 'TO CALL'}
+            short = ((row or {}).get('wolf_short') or '').upper()
+            headline = {'text': f'{short} IS WOLF', 'colour': 'mint'}
+        state = {'word': price, 'to_play': 'TO CALL'}
     elif wolf_id == player_id:
         state = {'word': 'YOU', 'to_play': 'ARE THE WOLF'}
     else:
@@ -251,7 +256,7 @@ def wolf_activity_state(foursome, *, player_id=None, thru=None) -> dict:
         'header': {'game': _header(summary),
                    'segment': hole_facts(foursome, player_id, hole)},
         # The price of the hole, not a standing. The totals are in the strip.
-        'number': {'text': price, 'colour': 'mint'},
+        'number': headline,
         'sides' : [],
         'strip' : strip,
         'state' : state,

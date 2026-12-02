@@ -109,6 +109,10 @@ class _WolfScreenState extends State<WolfScreen> with SpotsCaptureMixin {
   /// once rather than on every frame. Cleared the moment one arrives, which
   /// is what lets the fetch run AGAIN if that card is then dropped.
   int? _cardAsked;
+
+  /// The first-tee 'who is Wolf first?' sheet is asked once per visit.
+  bool _orderAsked = false;
+
   @override
   void initState() {
     super.initState();
@@ -440,7 +444,7 @@ class _WolfScreenState extends State<WolfScreen> with SpotsCaptureMixin {
     _sheetOpen = false;
   }
 
-  Future<void> _promptRotation() async {
+  Future<void> _promptRotation({bool required = false}) async {
     final rp = context.read<RoundProvider>();
     final members = _realMembers(rp.round);
     if (members.isEmpty) return;
@@ -462,8 +466,13 @@ class _WolfScreenState extends State<WolfScreen> with SpotsCaptureMixin {
     final result = await showModalBottomSheet<List<int>>(
       context: context,
       isScrollControlled: true,
+      // The first-tee ask cannot be waved away: the Wolf for hole 1 is the
+      // roster order until somebody says otherwise, and nobody noticed.
+      isDismissible: !required,
+      enableDrag: !required,
       builder: (_) => _RotationSheet(
-          order: order, members: members, lockedCount: lockedCount),
+          order: order, members: members, lockedCount: lockedCount,
+          required: required),
     );
     if (result == null || !mounted) return;
     try {
@@ -691,6 +700,19 @@ class _WolfScreenState extends State<WolfScreen> with SpotsCaptureMixin {
       _initialJumpDone = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _jumpToFirstUnplayed(context.read<RoundProvider>());
+      });
+    }
+
+    // Who is Wolf first is the group's choice, asked before the first tee.
+    final ws = rp.wolfSummary;
+    if (!_orderAsked &&
+        ws != null &&
+        ws.wolfOrder.length > 1 &&
+        !ws.orderChosen &&
+        ws.lockedPositions.isEmpty) {
+      _orderAsked = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _promptRotation(required: true);
       });
     }
 
@@ -1764,10 +1786,15 @@ class _RotationSheet extends StatefulWidget {
   final List<Membership> members;
   /// First N positions are frozen (their hole has been played) — not draggable.
   final int              lockedCount;
+
+  /// The first-tee ask: a different title, a random draw, and no way out
+  /// except choosing.
+  final bool             required;
   const _RotationSheet({
     required this.order,
     required this.members,
     this.lockedCount = 0,
+    this.required = false,
   });
 
   @override
@@ -1793,7 +1820,9 @@ class _RotationSheetState extends State<_RotationSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SafeArea(
+    return PopScope(
+      canPop: !widget.required,
+      child: SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -1805,7 +1834,7 @@ class _RotationSheetState extends State<_RotationSheet> {
             ),
           ),
           const SizedBox(height: 12),
-          Text('Wolf rotation',
+          Text(widget.required ? 'Who is Wolf first?' : 'Wolf rotation',
               style: theme.textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
@@ -1813,7 +1842,10 @@ class _RotationSheetState extends State<_RotationSheet> {
               widget.lockedCount > 0
                   ? 'Played holes are locked. Reorder only the later positions, '
                     'or reset the game to change an earlier Wolf.'
-                  : 'Drag to set who is the Wolf, hole by hole.',
+                  : widget.required
+                      ? 'Set the order the Wolf rotates through, or let the '
+                        'app draw it. First is Wolf on the first hole.'
+                      : 'Drag to set who is the Wolf, hole by hole.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant)),
@@ -1877,15 +1909,27 @@ class _RotationSheetState extends State<_RotationSheet> {
             ),
           ),
           const SizedBox(height: 12),
+          if (widget.required) ...[
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => setState(() => _order.shuffle()),
+                icon: const Icon(Icons.casino_outlined),
+                label: const Text('Draw at random'),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           SizedBox(
             width: double.infinity,
             child: FilledButton(
               onPressed: () => Navigator.of(context).pop(_order),
-              child: const Text('Save rotation'),
+              child: Text(widget.required
+                  ? 'Start with this order' : 'Save rotation'),
             ),
           ),
         ]),
       ),
-    );
+    ));
   }
 }

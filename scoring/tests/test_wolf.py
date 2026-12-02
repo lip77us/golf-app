@@ -270,6 +270,27 @@ class WolfTests(TestCase):
         game = self._setup(loss_cap=Decimal('-5'))
         assert game.loss_cap is None
 
+    # ── The first-tee choice of who is Wolf first ─────────────────────────────
+
+    def test_a_new_game_has_no_chosen_order_until_the_group_picks(self):
+        from services.wolf import set_wolf_order, wolf_summary
+        game = setup_wolf(self.fs, handicap_mode='gross')   # no order sent
+        assert game.order_chosen is False
+        assert wolf_summary(self.fs)['order_chosen'] is False
+        set_wolf_order(self.fs, self._order('Dave', 'Carol', 'Bob', 'Alice'))
+        assert wolf_summary(self.fs)['order_chosen'] is True
+
+    def test_posting_an_order_at_setup_counts_as_chosen(self):
+        assert self._setup().order_chosen is True
+
+    def test_saving_the_same_order_still_marks_it_chosen(self):
+        from services.wolf import set_wolf_order
+        setup_wolf(self.fs, handicap_mode='gross')
+        same = list(self.fs.wolf_game.wolf_order)
+        set_wolf_order(self.fs, same)
+        self.fs.wolf_game.refresh_from_db()
+        assert self.fs.wolf_game.order_chosen is True
+
     # ── Rotation lock after a hole is played ───────────────────────────────────
 
     def test_set_order_blocks_changing_a_played_position(self):

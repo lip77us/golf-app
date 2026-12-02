@@ -380,8 +380,25 @@ def _adapt_tee(raw: dict, sex: str) -> dict:
         # omits it -- NOT 0, which would read as a course of zero length.
         'total_yards'  : _opt_int(raw.get('total_yards')) or None,
         'sex'          : sex,           # 'M' or 'W' — derived from tees.male / tees.female
-        'holes'        : [_adapt_hole(h, number=i + 1) for i, h in enumerate(holes)],
+        'holes'        : _rank_nine_hole_indexes(
+            [_adapt_hole(h, number=i + 1) for i, h in enumerate(holes)]),
     }
+
+
+def _rank_nine_hole_indexes(holes: list) -> list:
+    """A nine-hole card often keeps its stroke indexes on the 18-hole scale
+    (a front nine carries the odd ones: 1, 3, 5 ... 17).  Allocation only ever
+    uses the ORDER, so re-rank to 1..9.  Only when they are distinct and within
+    1..18 — duplicates, gaps-by-omission or zeros still reach the quality gate."""
+    if len(holes) != 9:
+        return holes
+    sis = [h['stroke_index'] for h in holes]
+    if len(set(sis)) != 9 or not all(1 <= s <= 18 for s in sis) or max(sis) <= 9:
+        return holes
+    rank = {v: i + 1 for i, v in enumerate(sorted(sis))}
+    for h in holes:
+        h['stroke_index'] = rank[h['stroke_index']]
+    return holes
 
 
 def _adapt_hole(raw: dict, number: int) -> dict:

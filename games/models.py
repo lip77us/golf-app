@@ -773,6 +773,10 @@ class WolfGame(models.Model):
                                 choices=MatchStatus.choices,
                                 default=MatchStatus.PENDING,
                             )
+    # The group has actually CHOSEN who is Wolf first (set the order by hand
+    # or drew it) — as opposed to the roster order setup falls back to. The
+    # play screen asks on the first tee until this is true.
+    order_chosen          = models.BooleanField(default=False)
     handicap_mode         = models.CharField(
                                 max_length=20,
                                 choices=HandicapMode.choices,

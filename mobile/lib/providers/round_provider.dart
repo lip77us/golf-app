@@ -1190,8 +1190,21 @@ class RoundProvider extends ChangeNotifier {
   /// Replace the cached Wolf summary directly (e.g. after a setup/decision
   /// POST returns a fresh one) so the screen repaints without a round-trip.
   void setWolfSummary(WolfSummary summary) {
+    // A new rotation changes who is Wolf on every hole not yet played, so
+    // every held hole card (whose Wolf, whose pick, the sides) is stale.
+    if (!_sameOrder(_wolfSummary?.wolfOrder, summary.wolfOrder)) {
+      _wolfHoles.clear();
+    }
     _wolfSummary = summary;
     notifyListeners();
+  }
+
+  static bool _sameOrder(List<int>? a, List<int> b) {
+    if (a == null || a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   /// Apply the card the decision POST returned.

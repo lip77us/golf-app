@@ -3993,6 +3993,9 @@ class WolfSummary {
   final bool   lastPlaceWolf1718;
   final bool   requireLoneOrBlind;
   final List<int>             wolfOrder;
+  /// The group has chosen who is Wolf first (by hand or by draw), rather than
+  /// the roster order setup falls back to. The play screen asks until true.
+  final bool                  orderChosen;
   /// Rotation positions (0-based) frozen because their hole has been played —
   /// the reorder sheet locks these so a past Wolf can't be changed.
   final List<int>             lockedPositions;
@@ -4013,6 +4016,7 @@ class WolfSummary {
     required this.lastPlaceWolf1718,
     required this.requireLoneOrBlind,
     required this.wolfOrder,
+    this.orderChosen = true,
     this.lockedPositions = const [],
     required this.players,
     required this.holes,
@@ -4049,6 +4053,7 @@ class WolfSummary {
       requireLoneOrBlind: pts['require_lone_or_blind'] as bool? ?? false,
       wolfOrder: (j['wolf_order'] as List? ?? [])
           .map((e) => e as int).toList(),
+      orderChosen: j['order_chosen'] as bool? ?? true,
       lockedPositions: (j['locked_positions'] as List? ?? [])
           .map((e) => e as int).toList(),
       players: (j['players'] as List? ?? [])

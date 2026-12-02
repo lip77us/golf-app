@@ -691,3 +691,24 @@ class YardageIsOperatorOnlyTests(TestCase):
         from services.course_import_report import report_yardage_notes
         self.assertFalse(report_yardage_notes(self.user, 'x', 'X GC', []))
         self.assertEqual(mail.outbox, [])
+
+
+class NineHoleEighteenScaleIndexTests(TestCase):
+    """Blue Rock Springs West: a nine whose SIs are 1,3,5..17."""
+
+    def _tee(self, sis):
+        from services.golf_api_client import _adapt_tee
+        raw = {'tee_name': 'White', 'course_rating': 34.0, 'slope_rating': 120,
+               'holes': [{'par': 4, 'handicap': s, 'yardage': 300} for s in sis]}
+        return _adapt_tee(raw, 'M')
+
+    def test_odd_indexes_are_reranked_and_pass_the_gate(self):
+        from services.course_quality import validate_tee_holes
+        tee = self._tee([1, 3, 5, 7, 9, 11, 13, 15, 17])
+        self.assertEqual([h['stroke_index'] for h in tee['holes']], list(range(1, 10)))
+        self.assertEqual(validate_tee_holes(tee['holes']), [])
+
+    def test_duplicates_still_refused(self):
+        from services.course_quality import validate_tee_holes
+        tee = self._tee([1, 3, 5, 7, 9, 11, 13, 15, 15])
+        self.assertTrue(validate_tee_holes(tee['holes']))
