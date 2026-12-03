@@ -259,7 +259,7 @@ def _par_by_hole(foursome) -> dict:
     )
     if not m or m.tee_id is None:
         return {}
-    return {h: m.tee.hole(h).get('par') for h in range(1, 19)}
+    return {h['number']: h.get('par') for h in m.tee.holes}
 
 
 def _cap_value(value: int, par, cap_enabled: bool) -> int:

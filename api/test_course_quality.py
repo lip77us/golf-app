@@ -712,3 +712,11 @@ class NineHoleEighteenScaleIndexTests(TestCase):
         from services.course_quality import validate_tee_holes
         tee = self._tee([1, 3, 5, 7, 9, 11, 13, 15, 15])
         self.assertTrue(validate_tee_holes(tee['holes']))
+
+
+class NineHoleTeeHoleLookupTests(TestCase):
+    def test_a_missing_hole_is_empty_not_a_crash(self):
+        from core.models import Tee
+        t = Tee(holes=[{'number': n, 'par': 4, 'stroke_index': n} for n in range(1, 10)])
+        self.assertEqual(t.hole(3)['par'], 4)
+        self.assertEqual(t.hole(12), {})

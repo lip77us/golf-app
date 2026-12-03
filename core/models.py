@@ -670,8 +670,13 @@ class Tee(models.Model):
         return self.custom_index_of_id is not None
 
     def hole(self, number):
-        """Return the hole dict for a given hole number (1-based)."""
-        return next(h for h in self.holes if h['number'] == number)
+        """Return the hole dict for a given hole number (1-based).
+
+        A nine-hole tee has no hole 10..18, and plenty of callers walk
+        range(1, 19); they get an empty dict (so .get('par') is None, which
+        they already handle) instead of a StopIteration that 500s the request.
+        """
+        return next((h for h in self.holes if h['number'] == number), {})
 
     def __str__(self):
         return f"{self.course.name} — {self.tee_name}"
