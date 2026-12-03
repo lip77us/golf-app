@@ -53,9 +53,14 @@ BRAND = 'Halved'
 APP_NAME = 'Halved Golf'            # the App Store listing name
 APP_STORE_ID = '6768284628'
 APP_STORE_URL = 'https://apps.apple.com/app/id' + APP_STORE_ID
-# Set to 'golf.halved.app' once Android leaves closed testing: adds Android to
-# the app schema and the Play listing to the Organization's sameAs.
-PLAY_PACKAGE = None
+# Live on Google Play 1 Dec 2026: adds Android to the app schema and the Play
+# listing to the Organization's sameAs.
+PLAY_PACKAGE = 'golf.halved.app'
+PLAY_URL = 'https://play.google.com/store/apps/details?id=' + (PLAY_PACKAGE or '')
+# Where a download button sends somebody: one page that forwards to whichever
+# store their phone belongs to.  An env var (APP_DOWNLOAD_URL) and a printed
+# link cannot branch on the device; this can.
+GET_URL = SITE + '/get/'
 CONTACT_EMAIL = 'info@halved.golf'
 OG_IMAGE = SITE + '/og.png'
 OG_IMAGE_ALT = 'Halved — every game on your round, scored live and settled to the dollar.'
@@ -87,7 +92,7 @@ DESCRIPTIONS = {
 # ItemList — which this set does NOT gate. Listing a `/games/` page here would
 # keep it out of search while still advertising it from the hub's structured
 # data, which is the opposite of unlisted.
-NOINDEX: set = set()
+NOINDEX: set = {'get/index.html'}
 
 # **Search-tool ownership codes**, emitted on the homepage only (every service
 # checks the homepage). Paste the `content` value each tool gives you — the
@@ -503,7 +508,7 @@ def ld_script(graph):
 def org_node():
     same = [APP_STORE_URL]
     if PLAY_PACKAGE:
-        same.append('https://play.google.com/store/apps/details?id=' + PLAY_PACKAGE)
+        same.append(PLAY_URL)
     return {'@type': 'Organization', '@id': ORG_ID, 'name': BRAND,
             'url': SITE + '/', 'email': CONTACT_EMAIL, 'sameAs': same}
 
@@ -513,7 +518,8 @@ def app_node(description):
             'alternateName': BRAND,
             'operatingSystem': 'iOS, Android' if PLAY_PACKAGE else 'iOS',
             'applicationCategory': 'SportsApplication',
-            'url': SITE + '/', 'downloadUrl': APP_STORE_URL,
+            'url': SITE + '/',
+            'downloadUrl': GET_URL if PLAY_PACKAGE else APP_STORE_URL,
             'image': OG_IMAGE, 'publisher': {'@id': ORG_ID},
             'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}}
     if description:

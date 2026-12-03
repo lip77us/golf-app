@@ -442,7 +442,8 @@ pre-condition of the next min-version bump rather than a blocker on launch.
 
 #### Four things that were iOS-only and are now wrong
 
-Each is dormant today and goes live the moment a Play listing exists.
+**Live on Google Play 1 Dec 2026**, so none of these is dormant any more.
+Two of the four are fixed (3 Dec); the other two are below.
 
 - **`Config.appStoreUrl` is the Apple link** (`mobile/lib/config.dart:73`), and
   it is what the HARD "Update Required" block opens — the dialog with no way
@@ -452,17 +453,80 @@ Each is dormant today and goes live the moment a Play listing exists.
 - **`APP_DOWNLOAD_URL`** (`my_golf_app/settings.py`) serves the Apple link to
   everyone from the invite landing (`/i/<code>/`) and the receipt pages. Its own
   comment anticipates this. It is settable on Railway without a redeploy, but
-  one URL cannot serve both platforms — it wants a platform-aware page.
-- **`website/build-seo.py` `PLAY_PACKAGE = None`** — its own comment says to set
-  it to `golf.halved.app` once Android leaves closed testing, which adds the
-  Play link and Android to the app schema. The site's download buttons (five in
-  `website/index.html`) are Apple-only too. Needs the manual deploy
-  (`cd website && ./build-zip.sh && npx wrangler deploy`).
+  one URL cannot serve both platforms — **so point it at `/get/`**, which now
+  exists and does the branching. An env var cannot read a User-Agent; that page
+  can. **This is the highest-value fix of the four**: it is the link a golfer
+  who was invited by a friend actually taps, and it reaches every Android user
+  the launch just made eligible. Not done — it is a Railway variable, not a
+  commit.
+- ~~**`website/build-seo.py` `PLAY_PACKAGE = None`**~~ — **done, 3 Dec.** Set to
+  `golf.halved.app`, which fixed the Play link and `operatingSystem` in the
+  generated `<head>` block of **38 files at once**. The buttons were the bigger
+  half and the earlier note here under-counted them badly: not "five in
+  `index.html`" but **64 across 31 files**, because every game guide carries a
+  hero CTA and a sticky bar. See "One page, not 64 buttons" below.
 - **`halved_default` is declared in the manifest and never created.**
   `MainActivity.kt` is a bare `FlutterActivity`, so every push lands in FCM's
   fallback channel — the long-standing defect in `docs/android-qa-findings.md`,
   still true today. ~15 lines of Kotlin. Foreground pushes displaying nothing is
   the other half of it.
+
+#### One page, not 64 buttons — `/get/`
+
+A second badge beside every existing one would have been 64 edits and would
+have **doubled the sticky CTA bar** on 29 guides, which is a layout change on
+every one of them. So there is one page instead: `website/get/index.html`
+carries both store badges and forwards a phone to its own store
+(`location.replace`, so Back still works), while a desktop visitor sees both.
+Verified by driving it under an Android user-agent: it lands on the live Play
+listing.
+
+**That shape was chosen because `APP_DOWNLOAD_URL` needs it anyway.** An env
+var is one string for every reader and cannot branch on the device; a page can.
+So the invite landing, the receipts and 61 guide buttons can all point at the
+same URL and each golfer still reaches the right store.
+
+What moved:
+
+| | |
+|---|---|
+| Generated `<head>` block | 38 files, fixed by `PLAY_PACKAGE` alone |
+| Guide buttons repointed at `/get/` | 61, across 30 files |
+| **CTAs that went to the HOMEPAGE** | **14, across 7 guides** |
+| Homepage | menu link, bottom CTA → `/get/`; hero gained a real Play badge |
+
+The 14 are worth their own line: wolf, survivor, skins, oakmont-swat, nassau,
+las-vegas and claremont have buttons reading *"Get Halved — free"* that pointed
+at `/` — a download button that dumped you on marketing. Pre-existing, invisible
+while there was no better destination, and these are the newest guides, so the
+pattern was spreading.
+
+**The homepage's bottom CTA was hidden from everyone but iOS.** It carried
+`class="js-ios-only" style="display:none"` and a script revealed it on Apple
+devices, so an Android or desktop visitor reached the foot of the page with no
+download button at all. It is unconditional now, and the reveal script went with
+it.
+
+Three things to know before touching this again:
+
+- **`/get/` is in `NOINDEX`.** It is a forwarder, not a destination: indexing it
+  would compete with the homepage for *download halved*, and a redirect page in
+  the sitemap is noise. `NOINDEX` also exempts it from the orphan-link warning.
+- **`downloadUrl` in the app schema now points at `/get/`**, not the App Store.
+  With two platforms, a `downloadUrl` naming one store contradicts an
+  `operatingSystem` naming both.
+- **Remove `dist/` before running the audit.** It is a byte-copy of the site, so
+  `./build-seo.py --check` with it present counts every page twice and fails with
+  duplicate-title errors. `build-zip.sh` does the removal itself, in the right
+  order; running the audit by hand does not.
+
+Audit after: **44 pages, 0 errors, 2 warnings** — both pre-existing on
+`find-a-game`.
+
+**Still Apple-only art.** The Play badge is drawn to match the site's existing
+App Store badge, which is itself a hand-drawn SVG rather than Google's or
+Apple's official asset. Both stores' brand guidelines ask for the official
+badge art; swapping both in is a cosmetic follow-up.
 
 #### What NOT to fix at launch
 
@@ -506,9 +570,10 @@ a wide rollout: it reads as lost history.
 - [x] **Which version code is on each track** — closed: `3.0.0+70`, up
       20 Nov 2026. Keep doing this on every upload; no commit in this repo had
       ever recorded it. See "APPROVED".
-- [ ] **The four iOS-only links and the push channel** — `appStoreUrl`,
-      `APP_DOWNLOAD_URL`, `PLAY_PACKAGE` and the uncreated `halved_default`
-      channel. All four are listed with their files under "APPROVED". The
+- [ ] **The four iOS-only links and the push channel** — `PLAY_PACKAGE` and
+      the site's buttons are **done (3 Dec)**; `APP_DOWNLOAD_URL` (one Railway
+      variable, point it at `https://halved.golf/get/`) and the uncreated
+      `halved_default` channel are not, and neither is `appStoreUrl`. All four are listed with their files under "APPROVED". The
       first one is a **pre-condition of the next `CLIENT_MIN_VERSION` bump**,
       not of launch — it is harmless until the gate is raised, and a dead end
       for every blocked Android user the moment it is.

@@ -202,7 +202,8 @@ footer{background:var(--pine);color:var(--mint-soft);margin-top:110px;padding:56
    "url": "https://halved.golf/",
    "email": "info@halved.golf",
    "sameAs": [
-    "https://apps.apple.com/app/id6768284628"
+    "https://apps.apple.com/app/id6768284628",
+    "https://play.google.com/store/apps/details?id=golf.halved.app"
    ]
   },
   {
@@ -221,10 +222,10 @@ footer{background:var(--pine);color:var(--mint-soft);margin-top:110px;padding:56
    "@id": "https://halved.golf/#app",
    "name": "Halved Golf",
    "alternateName": "Halved",
-   "operatingSystem": "iOS",
+   "operatingSystem": "iOS, Android",
    "applicationCategory": "SportsApplication",
    "url": "https://halved.golf/",
-   "downloadUrl": "https://apps.apple.com/app/id6768284628",
+   "downloadUrl": "https://halved.golf/get/",
    "image": "https://halved.golf/og.png",
    "publisher": {
     "@id": "https://halved.golf/#organization"
@@ -267,7 +268,7 @@ footer{background:var(--pine);color:var(--mint-soft);margin-top:110px;padding:56
 <a href="/glossary/" class="menu-go">Glossary<span>&#8250;</span></a>
 <a href="mailto:info@halved.golf?subject=Halved">Get in touch</a>
 </nav>
-<div><a href="https://apps.apple.com/app/id6768284628" class="menu-dl">Download on the App Store</a></div>
+<div><a href="/get/" class="menu-dl">Get the app</a></div>
 </div>
 <header class="hero">
 <div class="wrap">
@@ -277,6 +278,7 @@ footer{background:var(--pine);color:var(--mint-soft);margin-top:110px;padding:56
 <p class="hero-sub">Halved is the smart scorecard for your group. It tracks every game on your round — Nassau, Skins, presses, the whole tournament — applies handicaps automatically, and keeps the running stakes straight. Just enter your scores. We do the rest.</p>
 <div class="hero-cta">
 <a href="https://apps.apple.com/app/id6768284628" class="store-badge" aria-label="Download on the App Store"><svg viewBox="0 0 17 20" width="24" height="28" fill="#fff" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.7 1.3-.1 1.8-.9 3.4-.9s2 .9 3.4.8c1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.4zM11.5 3c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z"></path></svg><span><small>Download on the</small><b>App Store</b></span></a>
+<a href="https://play.google.com/store/apps/details?id=golf.halved.app" class="store-badge" aria-label="Get it on Google Play"><svg viewBox="0 0 24 24" width="24" height="28" fill="#fff" aria-hidden="true"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.802 8.99l-2.303 2.303-8.635-8.635z"></path></svg><span><small>Get it on</small><b>Google Play</b></span></a>
 <a href="mailto:info@halved.golf?subject=Halved" class="btn btn-line">Get in touch</a>
 </div>
 <p class="hero-note">A scoring companion for your group's games — not a bookmaker. Halved never holds, transfers, or processes money.</p>
@@ -407,9 +409,9 @@ on their own.</p>
 <div class="wrap">
 <div class="cta">
 <h2>Get your group on Halved.</h2>
-<p>Now live on the Apple App Store. Have a question, or want to bring Halved to your club? We'd love to hear from you.</p>
+<p>Now on the App Store and Google Play. Have a question, or want to bring Halved to your club? We'd love to hear from you.</p>
 <div class="cta-row">
-<a href="https://apps.apple.com/app/id6768284628" class="btn btn-white js-ios-only" style="display:none">&#63743;&nbsp; Download on the App Store</a>
+<a href="/get/" class="btn btn-white">Download Halved &mdash; free</a>
 <a href="mailto:info@halved.golf?subject=Halved" class="btn btn-white">Get in touch</a>
 </div>
 </div>
@@ -461,8 +463,6 @@ btns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
 box.innerHTML=G[b.dataset.g].map(function(g){return '<a class="gt-card" href="/games/'+g[1]+'/"><div class="gt-n">'+g[0]+'</div><p>'+g[2]+'</p><div class="gt-go">How to play '+g[0]+' &#8594;</div></a>'}).join('');
 })});
 })();
-var ua=navigator.userAgent||'';
-if(/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){document.querySelectorAll('.js-ios-only').forEach(function(el){el.style.display=''})}
 })();
 </script>
 </body>

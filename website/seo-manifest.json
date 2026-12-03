@@ -5,189 +5,194 @@
   "modified": "2026-09-28"
  },
  "games/40-balls/index.html": {
-  "hash": "3cfebc32b60a75d5",
+  "hash": "5b45bd25c87217f6",
   "published": "2026-09-26",
-  "modified": "2026-10-07"
+  "modified": "2026-12-03"
  },
  "games/alternate-shot/index.html": {
-  "hash": "0aa9fbe3b8d18913",
+  "hash": "607331da0a4068a8",
   "published": "2026-11-24",
-  "modified": "2026-11-24"
+  "modified": "2026-12-03"
  },
  "games/annandale-friday/index.html": {
-  "hash": "028ea2fadd6624b5",
+  "hash": "39197e49467fb463",
   "published": "2026-11-03",
-  "modified": "2026-11-03"
+  "modified": "2026-12-03"
  },
  "games/banker/index.html": {
-  "hash": "79ba279720e87fb9",
+  "hash": "48c41f0f576be757",
   "published": "2026-09-13",
-  "modified": "2026-11-20"
+  "modified": "2026-12-03"
  },
  "games/best-ball-pairs/index.html": {
-  "hash": "c971fe2852779b0c",
+  "hash": "9b914244b0a84ee6",
   "published": "2026-11-24",
-  "modified": "2026-11-24"
+  "modified": "2026-12-03"
  },
  "games/better-ball/index.html": {
-  "hash": "d7accbeba9dcc7bd",
+  "hash": "5f5e580a58e575ed",
   "published": "2026-11-24",
-  "modified": "2026-11-24"
+  "modified": "2026-12-03"
  },
  "games/chapman/index.html": {
-  "hash": "11f3266d4ff7767b",
+  "hash": "b091a8b63f006e04",
   "published": "2026-11-24",
-  "modified": "2026-11-24"
+  "modified": "2026-12-03"
  },
  "games/claremont/index.html": {
-  "hash": "f8127c2af4e7bd61",
+  "hash": "8a9d3096a9bf838c",
   "published": "2026-11-21",
-  "modified": "2026-11-21"
+  "modified": "2026-12-03"
  },
  "games/dream-round/index.html": {
-  "hash": "16c4bb1474bfb026",
+  "hash": "d4d7b36050b87057",
   "published": "2026-09-29",
-  "modified": "2026-10-07"
+  "modified": "2026-12-03"
  },
  "games/find-a-game/index.html": {
-  "hash": "3260c8235b9740a9",
+  "hash": "daa62c221d5a0546",
   "published": "2026-11-24",
-  "modified": "2026-11-24"
+  "modified": "2026-12-03"
  },
  "games/fourball/index.html": {
-  "hash": "457cb888a32cf389",
+  "hash": "347c3f8f232a80b6",
   "published": "2026-11-24",
-  "modified": "2026-11-24"
+  "modified": "2026-12-03"
  },
  "games/honors/index.html": {
-  "hash": "0f2ab92722d935a7",
+  "hash": "dafa1b634806b43f",
   "published": "2026-09-27",
-  "modified": "2026-09-28"
+  "modified": "2026-12-03"
  },
  "games/hot-seat/index.html": {
-  "hash": "53fc18521f14ddd4",
+  "hash": "10ebd183e26d3ef9",
   "published": "2026-10-15",
-  "modified": "2026-10-15"
+  "modified": "2026-12-03"
  },
  "games/index.html": {
-  "hash": "b3ae630122c859c3",
+  "hash": "122d7bd9bb462022",
   "published": "2026-09-13",
-  "modified": "2026-11-24"
+  "modified": "2026-12-03"
  },
  "games/irish-rumble/index.html": {
-  "hash": "0e764847c704cd76",
+  "hash": "5453e2563d25be57",
   "published": "2026-09-27",
-  "modified": "2026-09-28"
+  "modified": "2026-12-03"
  },
  "games/las-vegas/index.html": {
-  "hash": "61a74f1050fc6b49",
+  "hash": "1945a7b3a43b8f71",
   "published": "2026-09-13",
-  "modified": "2026-11-20"
+  "modified": "2026-12-03"
  },
  "games/match-play/index.html": {
-  "hash": "63ff8e00816cc2b5",
+  "hash": "c1b850711d6e58ff",
   "published": "2026-11-24",
-  "modified": "2026-11-24"
+  "modified": "2026-12-03"
  },
  "games/mini-singles-bracket/index.html": {
-  "hash": "2ed1854ba863a384",
+  "hash": "a576f633410527bd",
   "published": "2026-09-27",
-  "modified": "2026-09-29"
+  "modified": "2026-12-03"
  },
  "games/nassau/index.html": {
-  "hash": "09037301a8e6026b",
+  "hash": "837297c9437b8ed7",
   "published": "2026-09-13",
-  "modified": "2026-11-21"
+  "modified": "2026-12-03"
  },
  "games/oakmont-swat/index.html": {
-  "hash": "c1d93400e0c07cf3",
+  "hash": "e33122cda913f50b",
   "published": "2026-11-22",
-  "modified": "2026-11-22"
+  "modified": "2026-12-03"
  },
  "games/pink-ball/index.html": {
-  "hash": "9a1f146aff9f754c",
+  "hash": "731abb58f447b894",
   "published": "2026-09-27",
-  "modified": "2026-09-29"
+  "modified": "2026-12-03"
  },
  "games/points-5-3-1/index.html": {
-  "hash": "1fd2e3ad36edada2",
+  "hash": "117beee3d876a9a3",
   "published": "2026-09-13",
-  "modified": "2026-11-20"
+  "modified": "2026-12-03"
  },
  "games/rabbit/index.html": {
-  "hash": "504541bf4846065b",
+  "hash": "2a2321fb4a07436e",
   "published": "2026-09-13",
-  "modified": "2026-11-20"
+  "modified": "2026-12-03"
  },
  "games/road-trip/index.html": {
-  "hash": "8e4a8327d20893d8",
+  "hash": "bfa32e8dbe1ba61d",
   "published": "2026-10-09",
-  "modified": "2026-10-09"
+  "modified": "2026-12-03"
  },
  "games/scotch/index.html": {
-  "hash": "0d55c08c7442bde0",
+  "hash": "24bc7c8a0e6037b1",
   "published": "2026-11-24",
-  "modified": "2026-11-24"
+  "modified": "2026-12-03"
  },
  "games/scramble/index.html": {
-  "hash": "3aafee4a4ab6e6d6",
+  "hash": "2da3b74f33b5e759",
   "published": "2026-11-24",
-  "modified": "2026-11-25"
+  "modified": "2026-12-03"
  },
  "games/sequoya-threes/index.html": {
-  "hash": "786844e2a3a06657",
+  "hash": "ff2b44f79a8ff855",
   "published": "2026-09-13",
-  "modified": "2026-11-20"
+  "modified": "2026-12-03"
  },
  "games/shamble/index.html": {
-  "hash": "76422ca2cbeec479",
+  "hash": "9e0e86becbe3d732",
   "published": "2026-11-24",
-  "modified": "2026-11-24"
+  "modified": "2026-12-03"
  },
  "games/sixes/index.html": {
-  "hash": "292fdc1b20551ff5",
+  "hash": "2a31060c5c584025",
   "published": "2026-10-09",
-  "modified": "2026-10-09"
+  "modified": "2026-12-03"
  },
  "games/skins/index.html": {
-  "hash": "64cda41e6d9416dd",
+  "hash": "1a34c0ded8f33e05",
   "published": "2026-09-13",
-  "modified": "2026-11-20"
+  "modified": "2026-12-03"
  },
  "games/spots/index.html": {
-  "hash": "9427c222ec5ab777",
+  "hash": "c91dbcf4d7896ddb",
   "published": "2026-09-27",
-  "modified": "2026-10-16"
+  "modified": "2026-12-03"
  },
  "games/stableford/index.html": {
-  "hash": "bbcbe57da1f6b776",
+  "hash": "5a29da91dbb36a19",
   "published": "2026-10-09",
-  "modified": "2026-10-09"
+  "modified": "2026-12-03"
  },
  "games/stroke-play/index.html": {
-  "hash": "166543c1d093aee4",
+  "hash": "7f3b7280bb48c48a",
   "published": "2026-11-24",
-  "modified": "2026-11-24"
+  "modified": "2026-12-03"
  },
  "games/survivor/index.html": {
-  "hash": "2e1d1ea30e489af8",
+  "hash": "c466c4d4cc47ee8b",
   "published": "2026-09-13",
-  "modified": "2026-11-20"
+  "modified": "2026-12-03"
  },
  "games/triple-cup/index.html": {
-  "hash": "ca5c3d11b553f6fb",
+  "hash": "b9365dd1bcdc45db",
   "published": "2026-09-13",
-  "modified": "2026-11-20"
+  "modified": "2026-12-03"
  },
  "games/triple-nassau/index.html": {
-  "hash": "b98f9fb6a7015d03",
+  "hash": "0c755f49e489933c",
   "published": "2026-09-27",
-  "modified": "2026-09-28"
+  "modified": "2026-12-03"
  },
  "games/wolf/index.html": {
-  "hash": "7eeb51d97fe2fc8d",
+  "hash": "db49696c68dc98c5",
   "published": "2026-09-13",
-  "modified": "2026-11-20"
+  "modified": "2026-12-03"
+ },
+ "get/index.html": {
+  "hash": "a582d6bbc2a3b1c6",
+  "published": "2026-12-03",
+  "modified": "2026-12-03"
  },
  "glossary/index.html": {
   "hash": "2e60eaa17707070c",
@@ -195,9 +200,9 @@
   "modified": "2026-10-30"
  },
  "index.html": {
-  "hash": "97cbf6bf262601bb",
+  "hash": "a3b8eb5b29f67725",
   "published": "2026-06-08",
-  "modified": "2026-11-21"
+  "modified": "2026-12-03"
  },
  "privacy.html": {
   "hash": "a669c5ae62b67cf0",
