@@ -5,11 +5,12 @@ template: it built with a debug key, called itself `golf_mobile`, and wore the
 stock Flutter logo. This is the counterpart of `go-live-checklist.md`, which
 covers the App Store.
 
-**Updated 2026-11-30 — PRODUCTION ACCESS IS GRANTED**, at the third
-application. Nothing has been released to production yet: read "APPROVED" for
-the order of operations and for the four links that were iOS-only and are now
-wrong. §0 still records why testers could not download for weeks, and the
-answer is not what it looked like.
+**Updated 2026-12-01 — HALVED GOLF IS LIVE ON GOOGLE PLAY.** Production access
+was granted 30 Nov at the third application; `3.0.0 (70)` published on 1 Dec.
+Read "LIVE" for what it took on the day and for what the closed track is for
+now, and "APPROVED" for the four links that were iOS-only and are now wrong
+(two are fixed). §0 still records why testers could not download for weeks, and
+the answer is not what it looked like.
 
 The order below is deliberate. The account clock (§1) is the only item with a
 mandatory two-week wait in it, so it starts first and everything else happens
@@ -19,10 +20,13 @@ while it runs.
 
 ## 0. Where things stand
 
-**2026-11-30 — PRODUCTION ACCESS GRANTED.** The Production track is
-unlocked and nothing is on it yet. The closed track holds **`3.0.0+70`**
-(up 20 Nov), which is what the November test ran on and what should be promoted.
-See "APPROVED" below. The history that got here starts with the line beneath.
+**2026-12-01 — LIVE.** `3.0.0 (70)` is public at
+`play.google.com/store/apps/details?id=golf.halved.app`, in the **United States
+and Canada**. It is the same build the November closed test ran on. See "LIVE"
+below for the day itself and for what the closed track becomes.
+
+**2026-11-30 — PRODUCTION ACCESS GRANTED**, at the third application. See
+"APPROVED". The history that got here starts with the line beneath.
 
 **2026-09-24 — APPROVED. Halved Golf `2.9.1+39` is live on Closed testing -
 Alpha.** Submitted 19 Sep, approved the same day. The listing, all 11
@@ -546,6 +550,72 @@ recover on reconnect — has not been rechecked and is the one worth a look befo
 a wide rollout: it reads as lost history.
 
 
+### LIVE — Tue 1 Dec 2026
+
+`3.0.0 (70)`, United States and Canada. Confirmed by fetching the public
+listing with no Play account involved: **Halved Golf · Paul Lipkin · Sports ·
+Everyone 10+ · Updated Dec 1, 2026 · 10+ downloads**, with an Install button
+and four screenshots.
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" -A 'Mozilla/5.0' \
+  "https://play.google.com/store/apps/details?id=golf.halved.app&gl=US&hl=en"
+```
+
+**200 means live.** A closed-testing app answers 404 there even to an opted-in
+tester, so this one line distinguishes the two states from outside the Console,
+with no sign-in. The 10+ is the existing testers carrying over, not new traffic.
+
+**Nothing announced it.** Managed publishing was off, so the release published
+itself the moment review passed. Expect to find out by looking.
+
+#### The promote that stopped half-way — check the TRACK, not the overview
+
+Promoting from the closed track created the release and left it **`Draft`**.
+The Production page read `Inactive · Draft release: 3.0.0 (70) · 2 countries /
+regions`, and *Create new release* was greyed out — not a fault, just the
+console refusing to make a second release while a draft exists. **Edit release**
+is the way back in, and the final button on a first production release reads
+**Send change for review**, not *Start rollout*.
+
+**The Publishing overview actively misleads here.** It showed one row —
+`Production → Countries / regions → Add 2 countries` — because a track's country
+list travels for review **separately from its release**. A reader sees
+"Production … in review" and concludes the build is in review. It was not. Same
+shape as the lesson in §0 that cost weeks: a release sits unreviewed because the
+last send-for-review step was never pressed, and nothing says so. **Read the
+track page.** `Draft` is the word to look for.
+
+#### What the closed track is for now — KEEP IT
+
+Decided 4 Dec 2026. Do not halt it, empty it or delete it.
+
+- **It is the staging lane, and the next update is the one that most needs
+  one.** Oakmont SWAT is an entire new tournament format, on top of everything
+  else after 18 Nov. Upload there, leave it a few days, then promote — the flow
+  that just worked, with no new bundle and no version-code question.
+- **Always upload to closed FIRST and promote from it.** That is not only
+  cadence: it makes the one tricky mechanic irrelevant. Play is supposed to
+  serve each user the highest version code across the tracks they are eligible
+  for, so a tester on an older closed build should still receive production —
+  but promote-from-closed keeps closed ≥ production at all times, so the case
+  never arises and nobody has to be right about it.
+- **The tester list is the expensive part.** It took from 26 Sep (twelfth opt-in)
+  to the end of November to assemble, the count dropping below twelve restarts
+  the 14 days *from whenever it recovers*, and ten active Android golfers — nine
+  of them on `+70` — are the whole Android feedback loop. Dismantling it to tidy
+  up would be throwing away the one thing that was hard to get.
+
+**The unknown this sidesteps:** no source — Google's own help pages included —
+says whether production access can be *revoked* if the closed test is later
+dismantled. Every one treats 12-testers/14-days as a gate for applying rather
+than a standing obligation. Keeping the track is the answer that does not depend
+on knowing, which is why it is the recommendation rather than a guess at the
+policy.
+
+Worth telling the testers: they are live, it is public, they helped get it
+there. Nothing changes for them and they need not opt out.
+
 ### Still to do, in order of what blocks the calendar
 
 - [x] **12 testers opted in** — done 26 Sep 2026. See the clock above.
@@ -563,13 +633,16 @@ a wide rollout: it reads as lost history.
       scores going from 2 of 11 to 10 of 14. The five answers are under
       "APPLIED A THIRD TIME"; what the grant does and does not cover is under
       "APPROVED".
-- [ ] **The first production release.** Promote the `3.0.0` build already on
-      the closed track — it is the only Android build with real mileage. HEAD
-      goes out as the first UPDATE, after its own closed-track pass. See
-      "APPROVED".
-- [x] **Which version code is on each track** — closed: `3.0.0+70`, up
-      20 Nov 2026. Keep doing this on every upload; no commit in this repo had
-      ever recorded it. See "APPROVED".
+- [x] **The first production release** — **`3.0.0 (70)` live 1 Dec 2026**, US
+      and Canada. The build the November test actually ran on. Note the promote
+      left it as a `Draft` and the Publishing overview made that look like a
+      build in review; see "LIVE".
+- [x] **Which version code is on each track** — closed `3.0.0+70` (20 Nov),
+      production `3.0.0+70` (1 Dec). Keep doing this on every upload; no commit
+      in this repo had ever recorded it. See "APPROVED".
+- [ ] **The first UPDATE: Oakmont SWAT and everything after 18 Nov.** To the
+      CLOSED track first, then promote — never straight to Production. See
+      "What the closed track is for now".
 - [ ] **The four iOS-only links and the push channel** — `PLAY_PACKAGE` and
       the site's buttons are **done (3 Dec)**; `APP_DOWNLOAD_URL` (one Railway
       variable, point it at `https://halved.golf/get/`) and the uncreated
@@ -676,6 +749,11 @@ had ever opened. The production-access review takes days, which is the window
 to test it in — the sequence costs nothing and removes the whole risk.
 
 ### Update cadence, once in production
+
+**Every update goes to the closed track first and is promoted from there**, for
+the reasons under "What the closed track is for now" — it is a staging pass, and
+it keeps closed at or above production so no tester can be stranded on an older
+build.
 
 The first review is the slow one. Routine updates are typically hours to a day
 or two. What pushes an update back into slow review: changing target audience
