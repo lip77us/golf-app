@@ -145,6 +145,13 @@ OVERRIDES = {
         'description': 'Banker is a golf game where one golfer plays the whole group, one '
                        'bet at a time. Setting the bet, doubles, the counter and par 3 triples.',
     },
+    'games/find-a-game/index.html': {
+        # The page's own title runs to 72 characters and its description to 170,
+        # both past what Google shows. Same promise, shorter.
+        'title': 'Find Your Golf Game: Which Game Should Your Group Play? | Halved',
+        'description': 'Answer a few questions about your group: how many are playing, your '
+                       'handicaps and how far apart they are. Get the golf game that fits.',
+    },
     'games/dream-round/index.html': {
         # Shorter than the page's own pair, which is what this override is for:
         # the design title runs to 80 characters and trips the length warning.
