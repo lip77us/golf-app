@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nassau Calculator: Presses, Front, Back and Overall | Halved</title>
+<link rel="canonical" href="https://halved.golf/games/nassau-calculator/">
+<meta name="description" content="Work out a golf Nassau with automatic presses: set the stake, tap who won each hole, and get the front nine, back nine, overall and every press settled.">
+<meta property="og:title" content="Nassau calculator | Halved">
+<meta property="og:description" content="Tap who won each hole. Get the front, the back, the overall and every press, settled to the dollar.">
+<meta property="og:url" content="https://halved.golf/games/nassau-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://halved.golf/og.png">
+<meta property="og:site_name" content="Halved">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6768284628">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Spline+Sans:wght@400;500;600;700&display=swap">
+<style>
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}body{margin:0;background:#F3F1EA}*{box-sizing:border-box}a{color:#0F6E56}a:hover{color:#0B1F1A}
+:root{--ink:#0B1F1A;--pine:#0F6E56;--mint:#3BD89A;--body:#33443C;--muted:#5C6B62;--faint:#7C8C82;--line:#DCE5DD;--paper:#F3F1EA;--soft:#EEF4EF;--blue:#1565C0;--orange:#BF5600}
+.H{font-family:'Schibsted Grotesk',system-ui,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px 28px 24px;box-shadow:0 14px 40px rgba(11,31,26,.06)}
+@media(max-width:600px){.card{padding:22px 16px 18px}}
+.answer{background:var(--soft);border:1px solid #CFE3D7;border-radius:16px;padding:18px 20px;font-size:15.5px;line-height:1.6;color:var(--body);margin:0 0 24px}
+.answer b{color:var(--ink)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.set label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.set input,.set select{width:100%;font:inherit;font-size:16px;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.set input:focus-visible,.set select:focus-visible,.hb:focus-visible,.lnk:focus-visible{outline:3px solid rgba(59,216,154,.55);outline-offset:2px}
+.nine{margin-bottom:18px}
+.nine h3{font-family:'Schibsted Grotesk',system-ui,sans-serif;font-size:14px;font-weight:700;color:var(--ink);margin:0 0 8px;letter-spacing:.2px}
+.holes{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+@media(max-width:520px){.holes{grid-template-columns:repeat(5,1fr)}}
+.hb{appearance:none;font:inherit;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:7px 2px 6px;cursor:pointer;text-align:center;color:var(--muted);min-width:0}
+.hb b{display:block;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-size:15px;color:var(--ink)}
+.hb small{display:block;font-size:10.5px;font-weight:600;line-height:1.3}
+.hb.w1{background:var(--blue);border-color:var(--blue);color:#DCEBFB}.hb.w1 b{color:#fff}
+.hb.w2{background:var(--orange);border-color:var(--orange);color:#FBE7D6}.hb.w2 b{color:#fff}
+.hb.w0{background:#E7EDE8;border-color:#C9D6CD}
+.hint{font-size:13px;color:var(--faint);margin:0 0 16px}
+.tools{display:flex;flex-wrap:wrap;gap:8px 16px;margin:4px 0 0}
+.lnk{appearance:none;border:0;background:none;cursor:pointer;font:inherit;font-size:14px;font-weight:600;color:var(--pine);padding:4px 0}
+.lnk:hover{color:var(--ink)}
+.out{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid #EEF1EC;font-size:15px}
+.row span{color:var(--body)}.row small{display:block;font-size:12.5px;color:var(--faint)}
+.row b{font-family:'Schibsted Grotesk',system-ui,sans-serif;white-space:nowrap}
+.pos{color:var(--blue)}.neg{color:var(--orange)}.nil{color:var(--faint)}
+.total{margin-top:14px;border-radius:16px;background:var(--ink);color:#fff;padding:18px 20px}
+.total .k{font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:700;font-size:10.5px;letter-spacing:1.2px;color:#8FB3A5}
+.total .v{font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:700;font-size:clamp(24px,4vw,30px);letter-spacing:-.6px;margin-top:4px}
+.total p{margin:6px 0 0;font-size:13.5px;color:#B5CCC2}
+.prose h2{font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:700;font-size:clamp(24px,3.2vw,30px);letter-spacing:-.7px;color:var(--ink);margin:0 0 12px}
+.prose p,.prose li{font-size:16px;line-height:1.65;color:var(--body);text-wrap:pretty}
+.faqs{display:grid;gap:12px}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much is a $10 Nassau?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Thirty dollars at most if there are no presses: $10 on the front nine, $10 on the back nine and $10 on the overall eighteen. With automatic presses at $5, each press is another $5 bet. A side can lose at most four presses a nine (at two, four, six and eight down), so the worst day is 3 × $10 + 8 × $5 = $70."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "When does an automatic press open?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When a side goes two down in a nine, a press opens from the next hole to the end of that nine. Another opens at four, six and eight down. Each level fires once a nine, and no press opens after the 9th or the 18th, because there are no holes left in that nine. The overall bet is never pressed."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does a loss cap work with presses?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The cap is the most any side can lose on the day, so the total is clamped to it. A side whose settled losses have already reached the cap can't open a new automatic press, because it would be a free bet. Bets still in play don't count toward that until they're decided."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens to a tied nine or a tied press?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It's a push. No money changes hands, and nothing carries into the next nine."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the calculator handle strokes?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tap the hole result after strokes, the same way you'd mark the card: who had the lower net on that hole. Halved applies the strokes for you in the app."
+      }
+    }
+  ]
+}
+</script>
+<!-- seo:begin — generated by build-seo.py; edit the script, not this block -->
+<meta name="twitter:image" content="https://halved.golf/og.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://halved.golf/#organization",
+   "name": "Halved",
+   "url": "https://halved.golf/",
+   "email": "info@halved.golf",
+   "sameAs": [
+    "https://apps.apple.com/app/id6768284628",
+    "https://play.google.com/store/apps/details?id=golf.halved.app"
+   ]
+  },
+  {
+   "@type": "Article",
+   "@id": "https://halved.golf/games/nassau-calculator/#article",
+   "url": "https://halved.golf/games/nassau-calculator/",
+   "mainEntityOfPage": "https://halved.golf/games/nassau-calculator/",
+   "headline": "Nassau Calculator: Presses, Front, Back and Overall",
+   "description": "Work out a golf Nassau with automatic presses: set the stake, tap who won each hole, and get the front nine, back nine, overall and every press settled.",
+   "image": "https://halved.golf/og.png",
+   "inLanguage": "en-US",
+   "datePublished": "2026-12-07",
+   "dateModified": "2026-12-07",
+   "author": {
+    "@id": "https://halved.golf/#organization"
+   },
+   "publisher": {
+    "@id": "https://halved.golf/#organization"
+   },
+   "about": {
+    "@type": "Thing",
+    "name": "Nassau calculator (golf game)"
+   },
+   "breadcrumb": {
+    "@id": "https://halved.golf/games/nassau-calculator/#breadcrumb"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "@id": "https://halved.golf/games/nassau-calculator/#breadcrumb",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Halved",
+     "item": "https://halved.golf/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Game guides",
+     "item": "https://halved.golf/games/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Nassau calculator",
+     "item": "https://halved.golf/games/nassau-calculator/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- seo:end -->
+</head>
+<body>
+<div style="font-family:'Spline Sans',system-ui,sans-serif;color:#33443C;background:#F3F1EA">
+
+<div style="background:#0B1F1A;background-image:radial-gradient(120% 90% at 82% -10%,#123C31 0%,#0B1F1A 62%);color:#fff">
+<div style="max-width:1080px;margin:0 auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+<a href="/" style="display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:#fff"><span style="width:24px;height:24px;border-radius:7px;background:#3BD89A;color:#0B1F1A;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center">H</span><span style="font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:700;font-size:16px;letter-spacing:-.2px">Halved</span></a>
+<a href="https://apps.apple.com/app/id6768284628" style="font-size:13.5px;font-weight:500;color:#8FB3A5;text-decoration:none">Get the app →</a>
+</div>
+<div style="max-width:820px;margin:0 auto;padding:26px 24px 120px">
+<nav aria-label="Breadcrumb" style="font-size:12.5px;color:#8FB3A5;margin-bottom:20px"><a href="/" style="color:#8FB3A5;text-decoration:none">Home</a> <span style="opacity:.5">/</span> <a href="/games/" style="color:#8FB3A5;text-decoration:none">Golf games</a> <span style="opacity:.5">/</span> <span style="color:#D7E5DE">Nassau calculator</span></nav>
+<h1 style="font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:700;font-size:clamp(36px,6vw,54px);line-height:1.04;letter-spacing:-1.6px;margin:0 0 16px;color:#fff;max-width:16ch">Nassau calculator</h1>
+<p style="max-width:600px;font-size:18.5px;line-height:1.6;color:#D7E5DE;margin:0;text-wrap:pretty">Set the stake and the press, then tap who won each hole. You get the front nine, the back nine, the overall and every automatic press, settled the way the Halved app settles them.</p>
+</div>
+</div>
+
+<div class="wrap" style="margin-top:-84px;padding-bottom:24px">
+<div class="card">
+<div class="answer"><b>How much is a $10 Nassau?</b> $30 at most without presses: $10 on the front, $10 on the back, $10 on the overall. With automatic presses at $5, a side can lose up to four presses a nine, so the worst day is <b>$70</b> (3 × $10 + 8 × $5). The calculator below works out any round.</div>
+<div class="set">
+<div><label for="stake">Stake per bet ($)</label><input id="stake" type="number" inputmode="decimal" min="0" step="1" value="10"></div>
+<div><label for="press">Press ($)</label><input id="press" type="number" inputmode="decimal" min="0" step="1" value="5"></div>
+<div><label for="mode">Presses</label><select id="mode"><option value="auto">Automatic at 2 down</option><option value="none">None</option></select></div>
+<div><label for="cap">Loss cap ($, optional)</label><input id="cap" type="number" inputmode="decimal" min="0" step="1" placeholder="No cap"></div>
+</div>
+<p class="hint">Tap a hole to cycle it: <b style="color:#1565C0">Blue</b> wins, <b style="color:#BF5600">Orange</b> wins, halved, not played. Mark the result after strokes, the way you'd mark the card.</p>
+<div class="nine"><h3>Front nine</h3><div class="holes" id="h-front"></div></div>
+<div class="nine"><h3>Back nine</h3><div class="holes" id="h-back"></div></div>
+<div class="tools"><button class="lnk" type="button" id="ex">Load the guide's example</button><button class="lnk" type="button" id="clr">Clear the card</button></div>
+<div class="out" id="out" aria-live="polite"></div>
+</div>
+</div>
+
+<div class="wrap prose" style="padding-top:44px">
+<h2>How the calculator settles it</h2>
+<p>A Nassau is three match play bets on one round: the front nine, the back nine and all eighteen, each worth the stake. Whoever is ahead when a bet runs out wins it, and a tie is a push. The full rules and a worked example are in the <a href="/games/nassau/">Nassau guide</a>.</p>
+<p>With automatic presses, a side that goes two down in a nine opens a new bet over the rest of that nine, worth the press amount. More open at four, six and eight down. A press is settled like the main bet, over its own holes only, and ends early once it can't be caught. These are the rules the Halved app uses. Manual presses, the Claremont variant and second-ball tiebreaks aren't modeled here; the app handles all three.</p>
+<p>If you set a loss cap, the day's total is clamped to it, and a side whose settled losses have already reached the cap can't open another automatic press.</p>
+</div>
+
+<div class="wrap" style="padding-top:28px">
+<section id="faq" class="prose"><h2>Questions</h2>
+<div class="faqs">
+<div style="background:#fff;border:1px solid #DCE5DD;border-radius:16px;padding:19px 22px"><h3 style="font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:700;font-size:17px;color:#0B1F1A;margin:0 0 8px">How much is a $10 Nassau?</h3><p style="font-size:15.5px;line-height:1.62;color:#33443C;margin:0">Thirty dollars at most if there are no presses: $10 on the front nine, $10 on the back nine and $10 on the overall eighteen. With automatic presses at $5, each press is another $5 bet. A side can lose at most four presses a nine (at two, four, six and eight down), so the worst day is 3 × $10 + 8 × $5 = $70.</p></div>
+<div style="background:#fff;border:1px solid #DCE5DD;border-radius:16px;padding:19px 22px"><h3 style="font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:700;font-size:17px;color:#0B1F1A;margin:0 0 8px">When does an automatic press open?</h3><p style="font-size:15.5px;line-height:1.62;color:#33443C;margin:0">When a side goes two down in a nine, a press opens from the next hole to the end of that nine. Another opens at four, six and eight down. Each level fires once a nine, and no press opens after the 9th or the 18th, because there are no holes left in that nine. The overall bet is never pressed.</p></div>
+<div style="background:#fff;border:1px solid #DCE5DD;border-radius:16px;padding:19px 22px"><h3 style="font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:700;font-size:17px;color:#0B1F1A;margin:0 0 8px">How does a loss cap work with presses?</h3><p style="font-size:15.5px;line-height:1.62;color:#33443C;margin:0">The cap is the most any side can lose on the day, so the total is clamped to it. A side whose settled losses have already reached the cap can't open a new automatic press, because it would be a free bet. Bets still in play don't count toward that until they're decided.</p></div>
+<div style="background:#fff;border:1px solid #DCE5DD;border-radius:16px;padding:19px 22px"><h3 style="font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:700;font-size:17px;color:#0B1F1A;margin:0 0 8px">What happens to a tied nine or a tied press?</h3><p style="font-size:15.5px;line-height:1.62;color:#33443C;margin:0">It's a push. No money changes hands, and nothing carries into the next nine.</p></div>
+<div style="background:#fff;border:1px solid #DCE5DD;border-radius:16px;padding:19px 22px"><h3 style="font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:700;font-size:17px;color:#0B1F1A;margin:0 0 8px">Does the calculator handle strokes?</h3><p style="font-size:15.5px;line-height:1.62;color:#33443C;margin:0">Tap the hole result after strokes, the same way you'd mark the card: who had the lower net on that hole. Halved applies the strokes for you in the app.</p></div>
+</div></section>
+</div>
+
+<div class="wrap" style="padding-top:40px;padding-bottom:90px">
+<section style="background:#0F6E56;background-image:linear-gradient(165deg,#15866A,#0B4A38);border-radius:20px;padding:36px 32px 38px;color:#fff">
+<h2 style="font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:700;font-size:clamp(24px,3.2vw,31px);line-height:1.14;letter-spacing:-.8px;margin:0 0 12px;color:#fff;max-width:520px">Playing a Nassau Saturday? Let Halved keep score.</h2>
+<p style="font-size:17px;line-height:1.6;color:#CDE8DD;margin:0 0 26px;max-width:540px;text-wrap:pretty">Post gross scores. Halved applies the strokes, opens the presses as they happen and settles every bet before you reach the car park.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<a href="https://apps.apple.com/app/id6768284628" style="display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#0B4A38;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:700;font-size:16px;padding:14px 26px;border-radius:999px;text-decoration:none">Get Halved free</a>
+<a href="/games/nassau/" style="display:inline-flex;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,.4);color:#fff;font-weight:600;font-size:15.5px;padding:13px 24px;border-radius:999px;text-decoration:none">Read the Nassau rules</a>
+</div>
+</section>
+</div>
+</div>
+
+<script>
+(function(){
+/* Port of the top-bet loop in services/nassau.py calculate_nassau + nassau_summary payouts.
+   res[i]: 1 = Blue (team 1) wins hole i+1, -1 = Orange wins, 0 = halved, null = not played. */
+function nassauCalc(res,o){
+ var stake=o.stake,pu=o.press,auto=o.auto,cap=(o.cap==null||o.cap<0)?null:o.cap;
+ var TH={2:1,4:1,6:1,8:1,'-2':1,'-4':1,'-6':1,'-8':1};
+ var f=0,b=0,ov=0,fd=null,bd=null,od=null,active=[],done=[],fired={front:{},back:{}},played=0;
+ function dd(m){return !m?0:(m>0?stake:-stake)}
+ function concluded(){var n=dd(fd)+dd(bd)+dd(od);done.forEach(function(p){if(p.margin>0)n+=pu;else if(p.margin<0)n-=pu});return n}
+ function blocked(m){if(cap==null||m===0)return false;var net=concluded();var loss=m>0?net:-net;return loss>=cap}
+ for(var pos=0;pos<18;pos++){
+  var d=res[pos];if(d==null)break;played++;
+  ov+=d;var nine,m,last;
+  if(pos<9){nine='front';f+=d;m=f;last=8;if(fd===null&&Math.abs(f)>8-pos)fd=f}
+  else{nine='back';b+=d;m=b;last=17;if(bd===null&&Math.abs(b)>17-pos)bd=b}
+  if(od===null&&Math.abs(ov)>17-pos)od=ov;
+  var still=[];
+  active.forEach(function(p){if(p.nine!==nine){still.push(p);return}
+   p.margin+=d;var left=p.endPos-pos;
+   if(pos>=p.endPos||Math.abs(p.margin)>left){p.open=false;done.push(p)}else still.push(p)});
+  active=still;
+  if(auto&&last-pos>0&&TH[m]){var tf=fired[nine];
+   if(!tf[m]&&!blocked(m)){tf[m]=1;active.push({nine:nine,by:m>0?-1:1,level:Math.abs(m),trigger:pos+1,start:pos+2,end:last+1,endPos:last,margin:0,open:true})}}
+ }
+ var presses=done.concat(active).sort(function(a,b){return a.start-b.start});
+ function sgn(x){return x>0?1:x<0?-1:0}
+ var fC=played>=9||fd!==null,bC=played>=18||bd!==null,oC=played>=18||od!==null;
+ var R={played:played,
+  front:{margin:f,done:fC,result:fC?sgn(fd!==null?fd:f):null},
+  back:{margin:b,done:bC,result:bC?sgn(bd!==null?bd:b):null},
+  overall:{margin:ov,done:oC,result:oC?sgn(od!==null?od:ov):null},
+  presses:presses.map(function(p){return{nine:p.nine,by:p.by,level:p.level,trigger:p.trigger,start:p.start,end:p.end,margin:p.margin,open:p.open,result:p.open?null:sgn(p.margin)}})};
+ var t=0;['front','back','overall'].forEach(function(k){if(R[k].result)t+=R[k].result*stake});
+ R.presses.forEach(function(p){if(p.result)t+=p.result*pu});
+ R.total=t;R.capped=cap==null?t:Math.max(-cap,Math.min(cap,t));
+ return R;
+}
+
+var res=Array(18).fill(null);
+var CYC=[null,1,-1,0];
+var EX={1:1,4:1,8:1,15:1,5:-1,6:-1,12:-1};
+function $(i){return document.getElementById(i)}
+function money(x){var a=Math.abs(x);return '$'+(a%1?a.toFixed(2):a)}
+function who(s){return s>0?'Blue':'Orange'}
+function amt(s,v){if(!s)return '<b class="nil">push</b>';return '<b class="'+(s>0?'pos':'neg')+'">'+who(s)+' +'+money(v)+'</b>'}
+function ord(n){var s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+function num(id){var v=parseFloat($(id).value);return isFinite(v)&&v>=0?v:0}
+function cell(i){var r=res[i],c=r===1?'w1':r===-1?'w2':r===0?'w0':'',t=r===1?'Blue':r===-1?'Orange':r===0?'Halved':'–';
+ return '<button type="button" class="hb '+c+'" data-h="'+i+'" aria-label="Hole '+(i+1)+': '+(r==null?'not played':t)+'"><b>'+(i+1)+'</b><small>'+t+'</small></button>'}
+function draw(){
+ var f='',b='';for(var i=0;i<9;i++)f+=cell(i);for(i=9;i<18;i++)b+=cell(i);$('h-front').innerHTML=f;$('h-back').innerHTML=b;
+ var stake=num('stake'),pu=num('press'),capv=$('cap').value===''?null:num('cap');
+ var R=nassauCalc(res,{stake:stake,press:pu,auto:$('mode').value==='auto',cap:capv});
+ if(!R.played){$('out').innerHTML='<p class="hint" style="margin:0">Tap the 1st hole to start. Holes count in order, so the card stops at the first hole not played.</p>';return}
+ var h='';
+ function main(lbl,k){var x=R[k];var st=x.done?amt(x.result,stake):'<b class="nil">in play</b>';
+  var m=x.margin?who(x.margin)+' '+Math.abs(x.margin)+' up':'All square';
+  h+='<div class="row"><span>'+lbl+'<small>'+m+(x.done?'':' so far')+'</small></span>'+st+'</div>'}
+ main('Front nine','front');
+ R.presses.filter(function(p){return p.nine==='front'}).forEach(press);
+ if(R.played>9){main('Back nine','back');R.presses.filter(function(p){return p.nine==='back'}).forEach(press)}
+ main('Overall','overall');
+ function press(p){var st=p.open?'<b class="nil">in play</b>':amt(p.result,pu);
+  var m=p.margin?who(p.margin)+' '+Math.abs(p.margin)+' up':'All square';
+  h+='<div class="row" style="padding-left:14px"><span>Press, holes '+p.start+'–'+p.end+'<small>'+who(p.by)+' pressed at '+p.level+' down after the '+ord(p.trigger)+' · '+m+'</small></span>'+st+'</div>'}
+ var t=R.capped,raw=R.total;
+ h+='<div class="total"><div class="k">'+(R.played>=18?'THE DAY':'SETTLED SO FAR, THRU '+R.played)+'</div><div class="v">'+(t?who(t)+' collects '+money(t):'All square, nobody pays')+'</div>'+
+  (capv!=null&&t!==raw?'<p>Capped at '+money(capv)+' (uncapped: '+who(raw)+' '+money(raw)+').</p>':'')+
+  (R.played<18?'<p>Only bets already decided are counted. Bets still in play are left out.</p>':'')+'</div>';
+ $('out').innerHTML=h;
+}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-h]');if(t){var i=+t.dataset.h;res[i]=CYC[(CYC.indexOf(res[i])+1)%4];
+ if(res[i]!==null)for(var j=0;j<i;j++)if(res[j]===null)res[j]=0;
+ if(res[i]===null)for(j=i+1;j<18;j++)res[j]=null;draw()}});
+$('ex').addEventListener('click',function(){for(var i=0;i<18;i++)res[i]=EX[i+1]||0;$('stake').value=10;$('press').value=5;$('mode').value='auto';$('cap').value='';draw()});
+$('clr').addEventListener('click',function(){res=Array(18).fill(null);draw()});
+['stake','press','mode','cap'].forEach(function(id){$(id).addEventListener('input',draw);$(id).addEventListener('change',draw)});
+draw();
+})();
+</script>
+</body>
+</html>

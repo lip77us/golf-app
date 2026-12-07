@@ -70,9 +70,9 @@
   "modified": "2026-12-07"
  },
  "games/index.html": {
-  "hash": "122d7bd9bb462022",
+  "hash": "769c089950396a8d",
   "published": "2026-09-13",
-  "modified": "2026-12-03"
+  "modified": "2026-12-07"
  },
  "games/irish-rumble/index.html": {
   "hash": "5453e2563d25be57",
@@ -94,10 +94,15 @@
   "published": "2026-09-27",
   "modified": "2026-12-03"
  },
+ "games/nassau-calculator/index.html": {
+  "hash": "a3336495245adbfd",
+  "published": "2026-12-07",
+  "modified": "2026-12-07"
+ },
  "games/nassau/index.html": {
-  "hash": "837297c9437b8ed7",
+  "hash": "5d3f1206c0e4166f",
   "published": "2026-09-13",
-  "modified": "2026-12-03"
+  "modified": "2026-12-07"
  },
  "games/oakmont-swat/index.html": {
   "hash": "e33122cda913f50b",
