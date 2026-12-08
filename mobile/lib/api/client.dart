@@ -3945,11 +3945,17 @@ class ApiClient {
     required int roundId,
     required String token,
   }) =>
-      _post('/rounds/$roundId/live-activity/token/', {'token': token});
+      // Round 0 is the Following card, which lists every golfer you follow
+      // and so belongs to no round.
+      roundId == 0
+          ? _post('/live-activity/following-token/', {'token': token})
+          : _post('/rounds/$roundId/live-activity/token/', {'token': token});
 
   /// Tell the server the Live Activity is over, so nothing pushes to it.
   Future<void> clearLiveActivityToken({required int roundId}) =>
-      _delete('/rounds/$roundId/live-activity/token/');
+      roundId == 0
+          ? _delete('/live-activity/following-token/')
+          : _delete('/rounds/$roundId/live-activity/token/');
 
   /// Register this install's push-to-start token.
   ///

@@ -204,7 +204,8 @@ def _apns_payload(state, *, event='update', dismiss_after=None,
     return {'aps': aps}
 
 
-def _apns_start_payload(state, *, round_id, course_name) -> dict:
+def _apns_start_payload(state, *, round_id, course_name,
+                        alert_body='Your match is under way.') -> dict:
     """The `aps` envelope for a push-to-start.
 
     Three things separate this from an update and every one of them is a
@@ -235,17 +236,19 @@ def _apns_start_payload(state, *, round_id, course_name) -> dict:
             },
             'alert': {
                 'title' : 'Halved',
-                'body'  : 'Your match is under way.',
+                'body'  : alert_body,
             },
         }
     }
 
 
-def send_start(start_token: str, state: dict, *, round_id, course_name) -> bool:
+def send_start(start_token: str, state: dict, *, round_id, course_name,
+               alert_body='Your match is under way.') -> bool:
     """Raise an activity on a phone that has not started one.  Never raises."""
     backend = _backend()
     payload = _apns_start_payload(state, round_id=round_id,
-                                  course_name=course_name)
+                                  course_name=course_name,
+                                  alert_body=alert_body)
     try:
         if backend == 'apns':
             return _send_apns(start_token, payload)

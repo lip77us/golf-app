@@ -14,6 +14,7 @@ urlpatterns = [
     path('auth/otp/request/',    views.OtpRequestView.as_view(),    name='api-otp-request'),
     path('auth/otp/verify/',     views.OtpVerifyView.as_view(),     name='api-otp-verify'),
     path('auth/logout/',         views.LogoutView.as_view(),        name='api-logout'),
+    path('live-activity/following-token/', views.FollowingActivityTokenView.as_view(), name='api-following-activity-token'),
     path('following/',                   views.FollowingView.as_view(),       name='api-following'),
     path('following/request/',           views.FollowRequestView.as_view(),   name='api-following-request'),
     path('following/<int:pk>/',          views.FollowDetailView.as_view(),    name='api-following-detail'),

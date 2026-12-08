@@ -13491,3 +13491,31 @@ iOS FCM tokens never register in production (push is Android-only) and activity
 push-to-start has never converted, so on iPhone the "teed off" notification and
 the lock-screen card are unproven end to end; the Watcher row and Shared with me
 work regardless. Not seen on a device.
+
+### Follow a golfer — the lock-screen card (8 Dec 2026)
+
+`services/live_activity_following.py`, `FollowingActivity` (`tournament/0089`),
+`FollowingBoardView` in the widget. **One Live Activity per follower device**,
+however many golfers he follows:
+- **1 golfer:** that golfer's own card for his game, retitled `FOLLOWING · <GAME>`
+  with `who` = `DAVE · CLAREMONT` — built by the same builder as his board, so
+  every installed build already draws it.
+- **2–3:** rows (name, `game · course · thru N`, standing + unit, money mint/clay),
+  header `FOLLOWING · N ROUNDS` or the event's name. **4+:** `N golfers`, their names,
+  "Open Halved for the details". New kind `following`, held in `UNSHIPPED_KINDS`
+  until the next build; until then 2+ golfers fall back to the most recent
+  golfer's card. `Row` gained optional `unit` / `money` / `moneyColour`.
+- A golfer shows only from his FIRST score, only when his membership is not
+  private, and never in a round the follower is playing in.
+- **Delivery:** `push_followers(round)` runs from `_push_lock_screen` after the
+  round's own pushes. No token yet → a push-to-start (attributes `roundId: 0`,
+  15-minute cooldown in `FollowingActivity.started_at`); token → update; nobody
+  playing → `end`. The phone's update token is posted as **round 0**, which
+  `client.registerLiveActivityToken` routes to `POST /api/live-activity/following-token/`
+  (no AppDelegate change: `currentActivity(for: 0)` already works).
+- A follower (`Watcher.via_follow`) is excluded from `board_recipients`, or he would
+  get a card per round as well as this one.
+- **To ship:** remove `'following'` from `UNSHIPPED_KINDS` in the commit that bumps the
+  build carrying `FollowingBoardView`. Swift type-checks; **not seen on a device**, and
+  not measured against the 160pt ceiling. iOS push-to-start has never converted in
+  production, so expect to debug delivery.

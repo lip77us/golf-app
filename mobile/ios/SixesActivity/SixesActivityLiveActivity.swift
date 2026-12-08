@@ -150,7 +150,11 @@ private struct LockScreenView: View {
                                      // across a field — the shared board
                                      // layout with a winner's name as the
                                      // headline.
-                                     "multi_skins"]
+                                     "multi_skins",
+                                     // Following: one card for every golfer
+                                     // you follow — rows, or a summary at
+                                     // four or more.
+                                     "following"]
 
     let state: SixesActivityAttributes.ContentState
     var isStale: Bool = false
@@ -186,6 +190,8 @@ private struct LockScreenView: View {
                 TripleNassauBoardView(state: state, isStale: isStale)
             } else if state.kind == "foursome" {
                 FoursomeBoardView(state: state, isStale: isStale)
+            } else if state.kind == "following" {
+                FollowingBoardView(state: state, isStale: isStale)
             } else {
                 BoardView(state: state, isStale: isStale)
             }
@@ -1979,6 +1985,94 @@ private struct FooterView: View {
                         .fixedSize()
                 }
             }
+        }
+    }
+}
+
+/// Following — one card for every golfer you follow
+/// (`handoff-follow-a-golfer`).
+///
+/// **Two to three golfers: a row each** — name, `game · course · thru N`, the
+/// standing with its unit under it, and the money (mint up, clay down). Three
+/// rows fit the 160pt ceiling. **Four or more: a summary** — how many, who, and
+/// "Open Halved for the details", because a list that long cannot be read at a
+/// glance and the app has the detail. It counts golfers, not rounds.
+///
+/// One golfer never reaches this view: his full card is the game's own card,
+/// retitled by the server, which every installed build already draws.
+private struct FollowingBoardView: View {
+    let state: SixesActivityAttributes.ContentState
+    var isStale: Bool = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            HeaderView(header: state.header)
+            if let rows = state.rows, !rows.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                        FollowingRowView(row: row)
+                    }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 4) {
+                    WhoRow(who: state.who)
+                    Text(state.number.text)
+                        .font(Sixes.display(30, .bold))
+                        .tracking(-0.5)
+                        .foregroundStyle(Sixes.mint)
+                        .lineLimit(1)
+                    if let names = state.ribbon, !names.isEmpty {
+                        Text(names)
+                            .font(Sixes.body(12))
+                            .foregroundStyle(.white.opacity(0.72))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
+                }
+            }
+            FooterView(footer: state.footer, thru: nil, isStale: isStale)
+        }
+    }
+}
+
+private struct FollowingRowView: View {
+    let row: SixesActivityAttributes.ContentState.Row
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(row.label)
+                    .font(Sixes.body(13, .bold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Text(row.note)
+                    .font(Sixes.body(10.5))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            Spacer(minLength: 4)
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(row.text)
+                    .font(Sixes.display(13, .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                if let unit = row.unit, !unit.isEmpty {
+                    Text(unit)
+                        .font(Sixes.body(8.5, .bold))
+                        .tracking(0.5)
+                        .foregroundStyle(.white.opacity(0.55))
+                        .lineLimit(1)
+                }
+            }
+            Text(row.money ?? "")
+                .font(Sixes.display(14, .bold))
+                .monospacedDigit()
+                .foregroundStyle(row.moneyColour == "orange" ? Sixes.orange
+                                 : (row.moneyColour == "blue" ? Sixes.mint
+                                    : .white.opacity(0.62)))
+                .frame(width: 52, alignment: .trailing)
         }
     }
 }

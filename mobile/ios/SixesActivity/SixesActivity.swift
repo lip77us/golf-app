@@ -228,6 +228,13 @@ struct SixesActivityAttributes: ActivityAttributes {
             let text: String
             let colour: String
             let note: String
+            /// Following card only: the standing's unit (`FRONT`, `SKINS`,
+            /// `NET`) under its figure, and the golfer's money with its
+            /// colour (`blue` up, `orange` down). Optional, so every other
+            /// card omits them.
+            var unit: String? = nil
+            var money: String? = nil
+            var moneyColour: String? = nil
             /// `+2 PRESS`, on the row that owns the bet.  Never in the header:
             /// floating the count to the top would say the round has presses
             /// without saying which match carries them.

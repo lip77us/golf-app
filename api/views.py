@@ -326,6 +326,9 @@ def _push_lock_screen(round_obj) -> None:
                 # registered-token table to know who to skip.
                 push_round(round_obj)
                 push_start_to_absent(round_obj)
+                # The followers' ONE card, however many golfers they follow.
+                from services.live_activity_following import push_followers
+                push_followers(round_obj)
                 # Android has no Live Activity, so its board is a notification
                 # that rewrites itself in place. Same state, same recipients,
                 # different surface — and off unless ANDROID_BOARD is set.
@@ -15768,3 +15771,24 @@ class FoursomePrivateView(APIView):
         following.set_private(m, bool(request.data.get('private')))
         return Response({'player_id': m.player_id,
                          'private': m.private_from_followers})
+
+
+class FollowingActivityTokenView(APIView):
+    """POST/DELETE /api/live-activity/following-token/ {token} — the update
+    token of the user's Following card.  Not round-scoped, because that card
+    lists every golfer he follows (the app posts it as round 0)."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        from tournament.models import FollowingActivity
+        token = (request.data.get('token') or '').strip()
+        if not token:
+            return Response({'detail': 'token is required.'}, status=400)
+        FollowingActivity.objects.update_or_create(
+            user=request.user, defaults={'token': token})
+        return Response({'ok': True})
+
+    def delete(self, request):
+        from tournament.models import FollowingActivity
+        FollowingActivity.objects.filter(user=request.user).update(token='')
+        return Response({'ok': True})

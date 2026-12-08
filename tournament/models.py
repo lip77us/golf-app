@@ -2093,3 +2093,20 @@ class FoursomeSetupUndo(models.Model):
 
     def __str__(self):
         return f'undo for foursome {self.foursome_id}: {self.note or "—"}'
+
+
+class FollowingActivity(models.Model):
+    """A follower's ONE Following lock-screen card (handoff-follow-a-golfer).
+
+    Unlike `LiveActivityToken` it belongs to no round: it lists every golfer
+    the user follows who is playing, so it is per user.  `token` is the
+    activity's own update token once the phone has raised the card (blank
+    before that, and after iOS ends it); `started_at` is when we last asked a
+    phone to raise one, so a push on every score cannot stack a second card.
+    """
+    user       = models.OneToOneField(
+                    settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                    related_name='following_activity')
+    token      = models.TextField(blank=True, default='')
+    started_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)

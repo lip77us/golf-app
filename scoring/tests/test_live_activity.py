@@ -512,7 +512,9 @@ class ShippingGateTests(TestCase):
         can never send. Harmless, but it is how a set drifts: the string stops
         meaning *this ships* and starts meaning *somebody meant to*."""
         from services.live_activity_registry import BUILDERS, card_kind
-        buildable = {card_kind(g) for g in BUILDERS}
+        # `following` is built per USER, not per game, so no BUILDERS entry
+        # exists for it by design (services/live_activity_following.py).
+        buildable = {card_kind(g) for g in BUILDERS} | {'following'}
         for kind in self._known():
             self.assertIn(kind, buildable,
                           f'`{kind}` has a layout and no builder')
