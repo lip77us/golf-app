@@ -126,6 +126,18 @@ class DealTests(_Base):
         self.assertEqual({e['event'] for e in events}, {'birdie', 'oneputt'})
         self.assertEqual(self.hand('A')['n_cards'], 2)
 
+    def test_a_chip_in_is_a_two_card_spot(self):
+        self.tick(1, 'A', 'chipin')
+        self.assertEqual(self.hand('A')['n_cards'], 2)
+        ev = poker_golf_summary(self.fs)['holes'][0]['events'][0]
+        self.assertEqual((ev['event'], ev['label'], len(ev['cards'])),
+                         ('chipin', 'Chip-in', 2))
+
+    def test_a_chip_in_birdie_counts_each_spot_on_its_own(self):
+        self.score(1, 'A', 3)
+        self.tick(1, 'A', 'chipin')
+        self.assertEqual(self.hand('A')['n_cards'], 3)      # birdie 1 + chip-in 2
+
     def test_deal_order_is_hole_then_card_order_then_event_order(self):
         d = deck(101)
         self.tick(1, 'B', 'sandy')

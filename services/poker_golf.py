@@ -15,6 +15,7 @@ legs and Spots' greenie worth are derived.
 
 Events
   deal cards   birdie 1 · eagle (or better) 2 · greenie 1 · sandy 1 · one-putt 1
+               · chip-in (holed from off the green, a "0 putt") 2
   penalties    ball in pocket (from the score) · 3-putt (ticked)
 
 Each spot counts on its own: a one-putt birdie deals 2.  An eagle is 2, not
@@ -54,17 +55,19 @@ RANK_NAME = {14: 'Ace', 13: 'King', 12: 'Queen', 11: 'Jack', 10: 'Ten',
              4: 'Four', 3: 'Three', 2: 'Two'}
 
 #: The order a golfer's events take cards in on one hole — the design's order.
-DEAL_EVENTS = ('birdie', 'eagle', 'greenie', 'sandy', 'oneputt')
+DEAL_EVENTS = ('birdie', 'eagle', 'greenie', 'sandy', 'oneputt', 'chipin')
 PENALTY_EVENTS = ('pocket', 'threeputt')
 EVENTS = DEAL_EVENTS + PENALTY_EVENTS
 
-CARDS_FOR = {'birdie': 1, 'eagle': 2, 'greenie': 1, 'sandy': 1, 'oneputt': 1}
+CARDS_FOR = {'birdie': 1, 'eagle': 2, 'greenie': 1, 'sandy': 1, 'oneputt': 1,
+             'chipin': 2}
 LABEL = {'birdie': 'Birdie', 'eagle': 'Eagle or better', 'greenie': 'Greenie',
-         'sandy': 'Sandy', 'oneputt': 'One-putt', 'threeputt': '3-putt',
+         'sandy': 'Sandy', 'oneputt': 'One-putt', 'chipin': 'Chip-in',
+         'threeputt': '3-putt',
          'pocket': 'Ball in pocket'}
 #: What a golfer ticks by hand on a hole (the rest come off the score or the
 #: greenie pick).
-TICK_EVENTS = ('sandy', 'oneputt', 'threeputt')
+TICK_EVENTS = ('sandy', 'oneputt', 'chipin', 'threeputt')
 
 DECK_SIZE = 52
 

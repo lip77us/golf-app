@@ -13539,7 +13539,7 @@ is live as soon as the server deploys.
 ## Poker Golf (`poker_golf`) — built (server + app; lock screen and web view not built)
 
 `~/Downloads/handoff-poker-golf` (8 Dec 2026). **Spots that deal playing cards**:
-birdie 1 · eagle-or-better 2 · greenie 1 · sandy 1 · one-putt 1 each deal a card
+birdie 1 · eagle-or-better 2 · greenie 1 · sandy 1 · one-putt 1 · chip-in 2 (holed from off the green, a "0 putt"; added 8 Dec) each deal cards
 from ONE 52-card deck, and the best poker hand takes the pot. Side game for one
 foursome, **never beside Spots** (catalog `excludes` both ways; the server's
 `setup_poker_golf` refuses it too). Penalties (ball in pocket from the score,

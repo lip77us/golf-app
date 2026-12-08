@@ -9,6 +9,7 @@
   "greenie",
   "sandy",
   "oneputt",
+  "chipin",
   "pocket",
   "threeputt"
  ],
@@ -45,6 +46,13 @@
    "slug": "oneputt",
    "label": "One-putt",
    "cards": 1,
+   "penalty": false,
+   "entry": "tick"
+  },
+  {
+   "slug": "chipin",
+   "label": "Chip-in",
+   "cards": 2,
    "penalty": false,
    "entry": "tick"
   },
