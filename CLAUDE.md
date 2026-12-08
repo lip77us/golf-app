@@ -13507,6 +13507,7 @@ however many golfers he follows:
   golfer's card. `Row` gained optional `unit` / `money` / `moneyColour`.
 - A golfer shows only from his FIRST score, only when his membership is not
   private, and never in a round the follower is playing in.
+- **It reaches a phone by a LOCAL start, not push-to-start** (answering "do I need it?": no). A watched round's card works today because the observer opens the round and the app starts the activity itself; the Following card does the same — Home calls `SixesLiveActivity.start(roundId: 0)` on refresh, which fetches `GET /api/live-activity/following-state/`. The tee-off push-to-start is a bonus. Consequence: the card goes up when the follower OPENS the app, not at tee-off with the app closed.
 - **Delivery:** `push_followers(round)` runs from `_push_lock_screen` after the
   round's own pushes. No token yet → a push-to-start (attributes `roundId: 0`,
   15-minute cooldown in `FollowingActivity.started_at`); token → update; nobody

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../api/models.dart';
 import '../providers/auth_provider.dart';
+import '../services/sixes_live_activity.dart';
 import '../theme/halved_brand.dart';
 import '../utils/home_data.dart';
 import '../utils/shared_round.dart';
@@ -103,6 +104,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final auth = context.read<AuthProvider>();
     final c = auth.client;
     _loadRequests();
+    // Raise the Following card if a golfer I follow is playing. Local, not a
+    // push: it is how a watched round's card reaches a phone today. Round 0 is
+    // the Following card; the server answers nothing when nobody is playing.
+    SixesLiveActivity.instance.updateClient(c);
+    unawaited(SixesLiveActivity.instance.start(roundId: 0));
     try {
       // Rounds, tournaments and stats TOGETHER; the home is drawn from the
       // complete answer, so no empty state can appear while one is still out.

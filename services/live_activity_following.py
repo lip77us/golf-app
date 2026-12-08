@@ -17,6 +17,12 @@ Rows and the summary are a new card kind (`following`), held in
 two or more golfers fall back to the most recent golfer's full card, so an
 installed phone never draws an "update the app" nag in their place.
 
+**How it reaches a phone.** The app asks for the opening frame
+(`GET /api/live-activity/following-state/`) when it opens and starts the
+activity locally, exactly as a watched round's card does today; the server then
+updates it by push. A push-to-start is also sent at tee-off but is a bonus, not
+the path: iPhone push-to-start has never converted in production.
+
 A follower who is PLAYING in a round gets his own card for it, not this one
 (`services.following` never makes him a watcher there).
 """

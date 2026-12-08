@@ -222,3 +222,22 @@ class NoDuplicateRoundCardTests(_Base):
         self.assertNotIn(self.me.id, board_recipients(rnd))
         Watcher.objects.update(via_follow=False)        # a direct invite
         self.assertIn(self.me.id, board_recipients(rnd))
+
+
+class OpeningFrameTests(_Base):
+    def test_the_app_can_ask_for_the_frame(self):
+        from rest_framework.test import APIClient
+        self.golfer('Dave', '+13105550102')
+        c = APIClient(); c.force_authenticate(self.me)
+        with mock.patch('services.live_activity_push.is_enabled', return_value=True), \
+                mock.patch('services.live_activity_registry.activity_state',
+                           return_value=_card()):
+            r = c.get('/api/live-activity/following-state/')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data['state']['header']['game'], 'FOLLOWING · SKINS')
+
+    def test_nothing_playing_is_an_empty_answer(self):
+        from rest_framework.test import APIClient
+        c = APIClient(); c.force_authenticate(self.me)
+        with mock.patch('services.live_activity_push.is_enabled', return_value=True):
+            self.assertEqual(c.get('/api/live-activity/following-state/').data, {})

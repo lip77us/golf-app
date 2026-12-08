@@ -15792,3 +15792,26 @@ class FollowingActivityTokenView(APIView):
         from tournament.models import FollowingActivity
         FollowingActivity.objects.filter(user=request.user).update(token='')
         return Response({'ok': True})
+
+
+class FollowingActivityStateView(APIView):
+    """GET /api/live-activity/following-state/ — the opening frame of the user's
+    Following card, in the same shape as a round's (`{course_name, state,
+    stale_after_seconds}`; `{}` when nobody he follows is playing).
+
+    The app asks for it when it opens and starts the activity LOCALLY. A start
+    push cannot be relied on for this (iPhone push-to-start has never converted
+    in production), and a local start is how a watched round's card already
+    reaches a phone: the observer opens the app, and the card goes up."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from services.live_activity_following import following_state
+        from services.live_activity_push import STALE_AFTER, is_enabled
+        if not is_enabled():
+            return Response({})
+        state = following_state(request.user)
+        if not state:
+            return Response({})
+        return Response({'course_name': '', 'state': state,
+                         'stale_after_seconds': STALE_AFTER})

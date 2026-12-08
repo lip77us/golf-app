@@ -3992,8 +3992,11 @@ class ApiClient {
     required int roundId,
     bool isFinal = false,
   }) async {
-    final data = await _get('/rounds/$roundId/live-activity/state/'
-        '${isFinal ? '?final=1' : ''}');
+    // Round 0 is the Following card (every golfer you follow).
+    final data = roundId == 0
+        ? await _get('/live-activity/following-state/')
+        : await _get('/rounds/$roundId/live-activity/state/'
+            '${isFinal ? '?final=1' : ''}');
     final map = Map<String, dynamic>.from(data as Map);
     return map.isEmpty ? null : map;
   }
