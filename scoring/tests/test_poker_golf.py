@@ -1,0 +1,248 @@
+"""
+scoring/tests/test_poker_golf.py
+--------------------------------
+Poker Golf: the hand ranking (short hands, kickers), the deal order, the
+deck running out, and the pot.
+
+The deal is random but seeded, so the engine tests build hands directly where
+they are about RANKING and use `deck(seed)` to find which card an event takes
+where they are about the DEAL.
+"""
+
+from django.test import TestCase
+
+from scoring.models import HoleScore
+from services.poker_golf import (best_hand, deal, deck, poker_golf_summary,
+                                 pick_greenie, setup_poker_golf, settle,
+                                 tally_ticks, PokerGolfExcluded)
+from ._helpers import make_tee, make_round, make_foursome
+
+
+def C(s):
+    """'As' -> (14, 's'), 'Td' -> (10, 'd')"""
+    return ('23456789TJQKA'.index(s[0]) + 2, s[1])
+
+
+def H(*cards):
+    return [C(c) for c in cards]
+
+
+class RankingTests(TestCase):
+    def beats(self, a, b):
+        return best_hand(H(*a))['score'] > best_hand(H(*b))['score']
+
+    def test_normal_poker_order(self):
+        self.assertTrue(self.beats(['As', 'Ad', 'Ac', 'Ks', 'Kd'],       # full
+                                   ['2s', '5s', '9s', 'Js', 'Ks']))      # flush
+        self.assertTrue(self.beats(['2s', '3d', '4c', '5h', '6s'],       # straight
+                                   ['9s', '9d', '9c', 'Ks', '2d']))      # trips
+
+    def test_short_hand_aces_beat_pair_of_fours_in_six(self):
+        """Design: AA (2 cards) beats a pair of 4s in 6."""
+        self.assertTrue(self.beats(['As', 'Ad'],
+                                   ['4s', '4d', '9c', 'Kh', '2d', '7s']))
+
+    def test_kickers_count_and_the_longer_hand_wins_a_tie(self):
+        self.assertTrue(self.beats(['As', 'Ad', '2c'], ['As', 'Ad']))     # AA2 > AA
+        self.assertTrue(self.beats(['As', 'Ad', 'Kc'], ['Ah', 'Ac', 'Qd']))
+
+    def test_straight_and_flush_need_five_cards(self):
+        two_pair_cat = best_hand(H('2s', '3s', '4s', '5s'))['score'][0]
+        self.assertEqual(two_pair_cat, 0)           # four to a flush is nothing
+
+    def test_wheel_is_a_five_high_straight(self):
+        b = best_hand(H('As', '2d', '3c', '4h', '5s'))
+        self.assertEqual(b['score'], [4, 5])
+        self.assertEqual(b['name'], 'Straight, Five high')
+
+    def test_best_five_of_fifteen(self):
+        cards = H('As', 'Ad', 'Ac', 'Ks', 'Kd', '2c', '3h', '5d', '7s', '8c',
+                  '9h', 'Td', 'Jc', 'Qd', '4h')
+        b = best_hand(cards)
+        self.assertEqual(len(b['five']), 5)
+        self.assertTrue(b['name'].startswith('Straight') or
+                        b['name'].startswith('Full house'))
+
+    def test_names(self):
+        self.assertEqual(best_hand(H('As', 'Ad', 'Ac', 'Ks', 'Kd'))['name'],
+                         'Full house, Aces over Kings')
+        self.assertEqual(best_hand(H('6s', '6d'))['name'], 'Pair of Sixes')
+        self.assertEqual(best_hand([])['name'], 'No cards')
+
+    def test_deck_is_52_unique_and_stable(self):
+        d = deck(101)
+        self.assertEqual(len(set(d)), 52)
+        self.assertEqual(d, deck(101))
+        self.assertNotEqual(d, deck(102))
+
+
+class _Base(TestCase):
+    def setUp(self):
+        self.tee = make_tee()
+        self.round = make_round(self.tee.course,
+                                active_games=['stroke_play', 'poker_golf'])
+        self.fs = make_foursome(
+            self.round, [('A', 8), ('B', 10), ('C', 12), ('D', 14)],
+            tee=self.tee)
+        self.pid = {m.player.name: m.player_id
+                    for m in self.fs.memberships.select_related('player')}
+        self.game = setup_poker_golf(self.fs, ante=10, penalty=2)
+        self.game.seed = 101
+        self.game.save()
+
+    def score(self, hole, name, gross):
+        HoleScore.objects.update_or_create(
+            foursome=self.fs, player_id=self.pid[name], hole_number=hole,
+            defaults={'gross_score': gross})
+
+    def tick(self, hole, name, *kinds):
+        tally_ticks(self.fs, hole, [{'player_id': self.pid[name],
+                                     'kinds': list(kinds)}])
+
+    def hand(self, name):
+        s = poker_golf_summary(self.fs)
+        return next(p for p in s['players'] if p['name'] == name)
+
+
+class DealTests(_Base):
+    def test_birdie_deals_one_and_eagle_two_not_three(self):
+        self.score(1, 'A', 3)            # hole 1 is par 4 -> birdie
+        self.score(2, 'B', 3)            # hole 2: par 4? see below
+        s = poker_golf_summary(self.fs)
+        self.assertGreaterEqual(s['deck']['dealt'], 1)
+        # an eagle on a par 4 (2) deals exactly two cards
+        self.score(5, 'C', 2)
+        a = self.hand('C')
+        self.assertTrue(any(e for h in poker_golf_summary(self.fs)['holes']
+                            for e in h['events']
+                            if e['event'] == 'eagle' and len(e['cards']) == 2))
+
+    def test_each_spot_counts_on_its_own(self):
+        """A one-putt birdie deals 2."""
+        self.score(1, 'A', 3)
+        self.tick(1, 'A', 'oneputt')
+        s = poker_golf_summary(self.fs)
+        events = s['holes'][0]['events']
+        self.assertEqual({e['event'] for e in events}, {'birdie', 'oneputt'})
+        self.assertEqual(self.hand('A')['n_cards'], 2)
+
+    def test_deal_order_is_hole_then_card_order_then_event_order(self):
+        d = deck(101)
+        self.tick(1, 'B', 'sandy')
+        self.tick(1, 'A', 'sandy')
+        self.tick(2, 'A', 'sandy')
+        self.assertEqual(self.hand('A')['cards'][0]['rank'], d[0][0])
+        self.assertEqual(self.hand('B')['cards'][0]['rank'], d[1][0])
+        self.assertEqual(self.hand('A')['cards'][1]['rank'], d[2][0])
+
+    def test_a_correction_rederives_the_deal(self):
+        d = deck(101)
+        self.tick(1, 'B', 'sandy')
+        self.tick(2, 'A', 'sandy')
+        self.assertEqual(self.hand('B')['cards'][0]['rank'], d[0][0])
+        self.tick(1, 'A', 'sandy')          # an earlier spot appears
+        self.assertEqual(self.hand('A')['cards'][0]['rank'], d[0][0])
+        self.assertEqual(self.hand('B')['cards'][0]['rank'], d[1][0])
+
+    def test_ball_in_pocket_is_read_from_the_score(self):
+        self.score(1, 'D', 12)             # way worse than net double bogey
+        self.assertEqual(self.hand('D')['penalties'], 1)
+
+    def test_three_putt_is_a_ticked_penalty_into_the_pot(self):
+        self.tick(1, 'A', 'threeputt')
+        s = poker_golf_summary(self.fs)
+        self.assertEqual(s['pot']['penalty_count'], 1)
+        self.assertEqual(s['pot']['total'], 42.0)         # 4 x 10 + 2
+
+    def test_a_greenie_is_one_card_and_never_carries(self):
+        pick_greenie(self.fs, 3, self.pid['A'])
+        self.score(3, 'A', 3)
+        for n in 'BCD':
+            self.score(3, n, 4)
+        self.assertEqual(self.hand('A')['n_cards'], 1)
+        # a missed par 3 does not make the next one worth two
+        pick_greenie(self.fs, 7, None)
+        pick_greenie(self.fs, 12, self.pid['B'])
+        for n in 'ABCD':
+            self.score(7, n, 4)
+            self.score(12, n, 3)
+        self.assertEqual(self.hand('B')['n_cards'], 1)
+
+    def test_only_ticked_kinds_are_accepted(self):
+        self.tick(1, 'A', 'birdie', 'greenie', 'pocket', 'sandy')
+        self.assertEqual(self.hand('A')['n_cards'], 1)     # sandy only
+
+    def test_cannot_be_set_up_beside_spots(self):
+        self.round.active_games = ['spots', 'poker_golf']
+        self.round.save()
+        with self.assertRaises(PokerGolfExcluded):
+            setup_poker_golf(self.fs)
+
+
+class SettleTests(_Base):
+    def _hands(self):
+        return {1: H('As', 'Ad'), 2: H('4s', '4d'), 3: [], 4: H('9s')}
+
+    def test_best_hand_takes_the_pot_and_net_is_zero_sum(self):
+        r = settle(self.game, self._hands(), {1: 0, 2: 1, 3: 0, 4: 0}, True)
+        self.assertEqual(r['winners'], [1])
+        self.assertEqual(r['pot'], 4200)
+        self.assertEqual(sum(r['net'].values()), 0)
+        self.assertEqual(r['net'][1], 4200 - 1000)
+        self.assertEqual(r['net'][2], -1200)
+
+    def test_a_golfer_with_no_cards_cannot_win_while_anyone_holds_one(self):
+        r = settle(self.game, {1: [], 2: H('2s'), 3: [], 4: []},
+                   {1: 0, 2: 0, 3: 0, 4: 0}, True)
+        self.assertEqual(r['winners'], [2])
+
+    def test_nobody_holds_a_card_everyone_gets_it_back(self):
+        r = settle(self.game, {1: [], 2: [], 3: [], 4: []},
+                   {1: 0, 2: 1, 3: 0, 4: 0}, True)
+        self.assertEqual(r['winners'], [])
+        self.assertTrue(all(v == 0 for v in r['net'].values()))
+
+    def test_equal_hands_split_to_the_cent(self):
+        self.game.ante = 2.50
+        r = settle(self.game, {1: H('As'), 2: H('Ad'), 3: H('Ac'), 4: []},
+                   {1: 0, 2: 0, 3: 0, 4: 0}, True)
+        self.assertEqual(r['winners'], [1, 2, 3])
+        self.assertEqual(sum(r['net'].values()), 0)
+
+
+class DeckEmptyTests(_Base):
+    """52 cards over 4 golfers is likely, not exotic."""
+
+    def _flood(self):
+        # one hole, golfer A ticks one-putt + sandy; use direct events instead
+        # by giving every golfer a one-putt, sandy and an eagle on many holes.
+        for h in range(1, 19):
+            for n in 'ABCD':
+                self.tick(h, n, 'sandy', 'oneputt')
+                self.score(h, n, 4)
+
+    def test_settles_the_moment_the_52nd_card_goes_out(self):
+        self._flood()
+        s = poker_golf_summary(self.fs)
+        self.assertEqual(s['deck']['left'], 0)
+        self.assertTrue(s['settled'])
+        self.assertTrue(s['deck_empty'])
+        # 8 cards a hole, plus birdies on the par 5s, so it ends well early
+        self.assertLess(s['settled_on'], 8)
+        self.assertEqual(s['last_card']['hole'], s['settled_on'])
+        self.assertEqual(s['deck']['dealt'], 52)
+
+    def test_spots_and_penalties_after_the_deck_are_lost(self):
+        self._flood()
+        self.tick(12, 'A', 'threeputt')
+        s = poker_golf_summary(self.fs)
+        self.assertEqual(s['pot']['penalty_count'], 0)
+        self.assertTrue(s['lost'])
+        self.assertTrue(all(x['hole'] >= s['settled_on'] for x in s['lost']))
+
+    def test_net_is_zero_sum_when_settled(self):
+        self._flood()
+        s = poker_golf_summary(self.fs)
+        self.assertAlmostEqual(sum(p['net'] for p in s['players']), 0.0,
+                               places=2)
+        self.assertEqual(sum(1 for p in s['players'] if p['winner']) >= 1, True)

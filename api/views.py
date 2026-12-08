@@ -617,6 +617,17 @@ def _build_leaderboard(round_obj: Round) -> dict:
             ],
         }
 
+    if 'poker_golf' in active_games:
+        from services.poker_golf import poker_golf_summary
+        games['poker_golf'] = {
+            'label'   : 'Poker Golf',
+            'by_group': [
+                {'foursome_id': fs.id, 'group_number': fs.group_number,
+                 'summary': poker_golf_summary(fs)}
+                for fs in foursomes
+            ],
+        }
+
     if 'multi_skins' in active_games:
         from services.multi_skins import multi_skins_summary
         games['multi_skins'] = {
@@ -9849,6 +9860,83 @@ class SpotsGreenieView(APIView):
         from services.spots import clear_greenie, spots_summary
         clear_greenie(foursome, hole_number=hole)
         return Response(spots_summary(foursome))
+
+
+# ---------------------------------------------------------------------------
+# Poker Golf (Spots that deal playing cards — one foursome, never with Spots)
+# ---------------------------------------------------------------------------
+
+class PokerGolfSetupView(APIView):
+    """POST /api/foursomes/{id}/poker-golf/setup/ — create or update.
+
+    The stored seed survives an update, so editing the ante does not redeal.
+    """
+    def post(self, request, pk):
+        foursome = foursome_for_scorer(request.user, pk)
+        from api.serializers import PokerGolfSetupSerializer
+        ser = PokerGolfSetupSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        d = ser.validated_data
+        from services.poker_golf import (PokerGolfExcluded, poker_golf_summary,
+                                         setup_poker_golf)
+        try:
+            setup_poker_golf(
+                foursome, ante=d['ante'], penalty=d['penalty'],
+                types=d.get('types'), birdie_basis=d['birdie_basis'],
+                net_percent=d['net_percent'])
+        except (PokerGolfExcluded, ValueError) as exc:
+            return Response({'detail': str(exc)},
+                            status=status.HTTP_400_BAD_REQUEST)
+        return Response(poker_golf_summary(foursome),
+                        status=status.HTTP_201_CREATED)
+
+
+class PokerGolfResultView(APIView):
+    """GET /api/foursomes/{id}/poker-golf/"""
+    def get(self, request, pk):
+        foursome = foursome_for_scorer(request.user, pk)
+        from services.poker_golf import poker_golf_summary
+        return Response(poker_golf_summary(foursome))
+
+
+class PokerGolfTickView(APIView):
+    """POST /api/foursomes/{id}/poker-golf/tick/ — the sheet's Done."""
+    def post(self, request, pk):
+        foursome = foursome_for_scorer(request.user, pk)
+        from api.serializers import PokerGolfTickSerializer
+        ser = PokerGolfTickSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        from services.poker_golf import poker_golf_summary, tally_ticks
+        tally_ticks(foursome, ser.validated_data['hole_number'],
+                    ser.validated_data['entries'])
+        return Response(poker_golf_summary(foursome))
+
+
+class PokerGolfGreenieView(APIView):
+    """POST/DELETE /api/foursomes/{id}/poker-golf/greenie/ — no carry."""
+    def post(self, request, pk):
+        foursome = foursome_for_scorer(request.user, pk)
+        from api.serializers import PokerGolfGreenieSerializer
+        ser = PokerGolfGreenieSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        from services.poker_golf import pick_greenie, poker_golf_summary
+        try:
+            pick_greenie(foursome, ser.validated_data['hole_number'],
+                         ser.validated_data.get('player_id'))
+        except ValueError as exc:
+            return Response({'detail': str(exc)},
+                            status=status.HTTP_400_BAD_REQUEST)
+        return Response(poker_golf_summary(foursome))
+
+    def delete(self, request, pk):
+        foursome = foursome_for_scorer(request.user, pk)
+        hole = request.data.get('hole_number')
+        if not isinstance(hole, int) or not 1 <= hole <= 18:
+            return Response({'detail': 'hole_number must be 1-18.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        from services.poker_golf import clear_greenie, poker_golf_summary
+        clear_greenie(foursome, hole)
+        return Response(poker_golf_summary(foursome))
 
 
 # ---------------------------------------------------------------------------

@@ -191,6 +191,7 @@ class GameType(models.TextChoices):
     # (greenie, sandy, barky, …), settled on their own pot.  Engine in
     # services/spots.py and games/models.py SpotsGame/SpotsPlayerHoleResult.
     SPOTS           = 'spots',           'Spots'
+    POKER_GOLF      = 'poker_golf',      'Poker Golf'
     # Honors: a side-game-only carry-token points game.  Win a hole outright
     # net and you take "the honor"; you keep it (and score 1 point) every hole
     # until someone else wins a hole outright.  A tied hole never beats the

@@ -686,6 +686,7 @@ class FoursomeSerializer(serializers.ModelSerializer):
         for attr, key in [
             ('skins_game',         'skins'),
             ('spots_game',         'spots'),
+            ('poker_golf_game',    'poker_golf'),
             ('points_531_game',    'points_531'),
             ('vegas_game',         'vegas'),
             ('fourball_game',      'fourball'),   # re-keyed by ball_format below
@@ -3044,3 +3045,27 @@ class MessageSerializer(serializers.ModelSerializer):
 
     def get_author_short(self, obj):
         return obj.author.short_name if obj.author_id else None
+
+
+class PokerGolfSetupSerializer(serializers.Serializer):
+    ante         = serializers.DecimalField(
+                    max_digits=6, decimal_places=2, default=10, min_value=0)
+    penalty      = serializers.DecimalField(
+                    max_digits=6, decimal_places=2, default=2, min_value=0)
+    types        = serializers.ListField(
+                    child=serializers.CharField(), required=False)
+    birdie_basis = serializers.ChoiceField(
+                    choices=['gross', 'net_so'], default='gross')
+    net_percent  = serializers.IntegerField(
+                    min_value=50, max_value=130, default=100)
+
+
+class PokerGolfTickSerializer(serializers.Serializer):
+    """`{hole_number, entries: [{player_id, kinds: [...]}]}`."""
+    hole_number = serializers.IntegerField(min_value=1, max_value=18)
+    entries     = serializers.ListField(child=serializers.DictField())
+
+
+class PokerGolfGreenieSerializer(serializers.Serializer):
+    hole_number = serializers.IntegerField(min_value=1, max_value=18)
+    player_id   = serializers.IntegerField(required=False, allow_null=True)

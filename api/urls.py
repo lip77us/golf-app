@@ -198,6 +198,10 @@ urlpatterns = [
     path('foursomes/<int:pk>/spots/setup/',  views.SpotsSetupView.as_view(),  name='api-spots-setup'),
     path('foursomes/<int:pk>/spots/tally/',  views.SpotsTallyView.as_view(),  name='api-spots-tally'),
     path('foursomes/<int:pk>/spots/greenie/', views.SpotsGreenieView.as_view(), name='api-spots-greenie'),
+    path('foursomes/<int:pk>/poker-golf/',         views.PokerGolfResultView.as_view(),  name='api-poker-golf'),
+    path('foursomes/<int:pk>/poker-golf/setup/',   views.PokerGolfSetupView.as_view(),   name='api-poker-golf-setup'),
+    path('foursomes/<int:pk>/poker-golf/tick/',    views.PokerGolfTickView.as_view(),    name='api-poker-golf-tick'),
+    path('foursomes/<int:pk>/poker-golf/greenie/', views.PokerGolfGreenieView.as_view(), name='api-poker-golf-greenie'),
 
     # ---- Wolf ----
     path('foursomes/<int:pk>/wolf/',          views.WolfResultView.as_view(),   name='api-wolf-result'),

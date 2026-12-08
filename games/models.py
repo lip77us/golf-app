@@ -4608,3 +4608,74 @@ class SwatConfig(models.Model):
 
     def __str__(self):
         return f'SWAT · round {self.round_id}'
+
+
+# ---------------------------------------------------------------------------
+# Poker Golf — a version of Spots where the spots deal playing cards
+# ---------------------------------------------------------------------------
+
+class PokerGolfGame(models.Model):
+    """Poker Golf for one foursome.
+
+    The same spots as Spots, but each one deals a PLAYING CARD from one
+    52-card deck instead of paying a stake; the best poker hand at the end
+    takes the pot.  Side game only, one foursome, and never beside Spots.
+
+    **Nothing dealt is stored.**  The deck is shuffled once from `seed`, and
+    the deal is re-derived from the scores and ticks on every read, so a
+    correction quietly changes the hands (design: no "redealt" message).
+    Only the SEED, the setup and the hand-ticked facts are rows.
+    """
+    foursome     = models.OneToOneField(
+                    Foursome, on_delete=models.CASCADE,
+                    related_name='poker_golf_game')
+    status       = models.CharField(
+                    max_length=20, choices=MatchStatus.choices,
+                    default=MatchStatus.PENDING)
+    ante         = models.DecimalField(max_digits=6, decimal_places=2, default=10)
+    penalty      = models.DecimalField(max_digits=6, decimal_places=2, default=2)
+    #: Which events deal a card / cost a penalty — slugs from
+    #: `services.poker_golf.EVENTS`.  Stored so the group's agreement is on
+    #: the record, exactly like Spots' `types`.
+    types        = models.JSONField(default=list)
+    birdie_basis = models.CharField(
+                    max_length=8, default='gross',
+                    choices=[('gross', 'Gross'), ('net_so', 'Net (strokes off)')])
+    net_percent  = models.SmallIntegerField(default=100)
+    seed         = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return f"Poker Golf — {self.foursome}"
+
+
+class PokerGolfTick(models.Model):
+    """A hand-ticked event: one of each kind per golfer per hole."""
+    game        = models.ForeignKey(
+                    PokerGolfGame, on_delete=models.CASCADE,
+                    related_name='ticks')
+    player      = models.ForeignKey(
+                    Player, on_delete=models.CASCADE,
+                    related_name='poker_golf_ticks')
+    hole_number = models.PositiveSmallIntegerField(
+                    validators=[MinValueValidator(1), MaxValueValidator(18)])
+    kind        = models.CharField(max_length=12)
+
+    class Meta:
+        unique_together = ('game', 'player', 'hole_number', 'kind')
+        ordering        = ['hole_number', 'player_id', 'kind']
+
+
+class PokerGolfGreenie(models.Model):
+    """Who took the greenie on one par 3, or nobody.  No carry-over."""
+    game        = models.ForeignKey(
+                    PokerGolfGame, on_delete=models.CASCADE,
+                    related_name='greenies')
+    hole_number = models.PositiveSmallIntegerField(
+                    validators=[MinValueValidator(1), MaxValueValidator(18)])
+    player      = models.ForeignKey(
+                    Player, on_delete=models.CASCADE, null=True, blank=True,
+                    related_name='poker_golf_greenies')
+
+    class Meta:
+        unique_together = ('game', 'hole_number')
+        ordering        = ['hole_number']
