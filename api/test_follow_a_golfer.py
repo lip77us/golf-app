@@ -40,7 +40,8 @@ class _Base(TestCase):
     def setUp(self):
         self.paul = _user('Paul', '+13105550101',
                           roster=[('Dave', '+13105550102')])
-        # Dave has Paul in HIS list too → auto-approve.
+        # Dave has Paul in HIS list too — which used to auto-approve and no
+        # longer does: every follow waits for the golfer.
         self.dave = _user('Dave', '+13105550102',
                           roster=[('Paul', '+13105550101')])
         # Hal does not have Paul → needs approval.
@@ -54,10 +55,17 @@ class _Base(TestCase):
 
 
 class RequestFlowTests(_Base):
-    def test_mutual_rosters_approve_at_once(self):
+    def test_even_mutual_rosters_wait_for_the_golfer(self):
+        """Reported from testing: Ryan followed Paul, who had Ryan in My
+        Golfers, and it went through with no chance to approve."""
         r = self._request(self.paul, self.dave)
         self.assertEqual(r.status_code, 201)
-        self.assertEqual(r.data['status'], 'approved')
+        self.assertEqual(r.data['status'], 'requested')
+        # and the golfer has something to approve
+        reqs = _api(self.dave).get('/api/following/').data['requests']
+        self.assertEqual([x['name'] for x in reqs], ['Paul'])
+        self.assertEqual(_api(self.dave).post(
+            f"/api/following/{r.data['id']}/").data['status'], 'approved')
 
     def test_otherwise_it_waits_for_the_golfer(self):
         Player.objects.create(account=self.paul.account, name='Hal',

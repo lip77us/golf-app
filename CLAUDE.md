@@ -13463,8 +13463,8 @@ category `follow`.
   `follower_count`), `POST /api/following/request/ {player_id}`,
   `POST /api/following/<id>/` (golfer approves), `DELETE` (either side; nobody
   told), `POST /api/foursomes/<id>/private-from-followers/ {player_id, private}`.
-- **Auto-approve** when each user has the other in My Golfers (phone match);
-  otherwise the golfer is notified and approves. Only golfers ON Halved can be
+- **Every follow waits for the golfer** (8 Dec 2026; it used to auto-approve between friends, and the golfer saw nothing).
+  The golfer is pushed and sees the request card on Home and My Golfers. Only golfers ON Halved can be
   followed (a real user is needed at both ends).
 - **Trigger:** both score endpoints compute `scorers_not_started` BEFORE writing,
   then `on_first_scores` on commit: each approved follower not playing in that

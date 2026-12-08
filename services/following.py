@@ -45,20 +45,6 @@ def user_for_player(player):
     return User.objects.filter(phone=n).first()
 
 
-def _in_roster(owner, other):
-    """Does `owner` have `other` (by phone) in his own account's My Golfers?"""
-    from accounts.phone import normalize
-    from core.models import Player
-    if not other.phone or not owner.account_id:
-        return False
-    tail = other.phone[-4:]
-    for p in Player.objects.filter(account_id=owner.account_id,
-                                   phone__contains=tail,
-                                   is_phantom=False):
-        if normalize(p.phone) == other.phone:
-            return True
-    return False
-
 
 # ── the request flow ────────────────────────────────────────────────────────
 
@@ -70,8 +56,12 @@ class FollowError(Exception):
 def request_follow(follower, player):
     """`follower` asks to follow the golfer behind roster `player`.
 
-    Returns (Follow, created).  Auto-approves when each is already in the
-    other's My Golfers, and the golfer is told either way."""
+    Returns (Follow, created).  **Every follow waits for the golfer to
+    approve** (Paul, 8 Dec 2026, after testing: a follow between two golfers
+    who already had each other in My Golfers used to be approved at once, and
+    the golfer saw nothing — the only notice was a push, which iPhones do not
+    receive yet).  The golfer is told by push AND sees the request card on
+    Home and My Golfers."""
     from accounts.models import Follow
     golfer = user_for_player(player)
     if golfer is None:
@@ -83,17 +73,9 @@ def request_follow(follower, player):
     if not created:
         return f, False
 
-    if _in_roster(golfer, follower):
-        f.status = Follow.APPROVED
-        f.approved_at = timezone.now()
-        f.save(update_fields=['status', 'approved_at'])
-        _notify(golfer, f'{display_name(follower)} is following your rounds',
-                'They will see your rounds from your first score.',
-                {'kind': 'follow_new', 'follow_id': str(f.id)})
-    else:
-        _notify(golfer, f'{display_name(follower)} wants to follow your rounds',
-                'Open Halved to approve or decline.',
-                {'kind': 'follow_request', 'follow_id': str(f.id)})
+    _notify(golfer, f'{display_name(follower)} wants to follow your rounds',
+            'Open Halved to approve or decline.',
+            {'kind': 'follow_request', 'follow_id': str(f.id)})
     return f, True
 
 
