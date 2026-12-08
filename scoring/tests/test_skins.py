@@ -716,3 +716,30 @@ class PoolSharesAreWholeDollarsTests(TestCase):
 
     def test_nobody_won_is_not_a_rounding_problem(self):
         self.assertEqual(self._f({}, 0), {})
+
+
+class TheOddDollarGoesToTheLaterSkinTests(TestCase):
+    """Paul, 7 Dec 2026: a $40 pool won 3/2/2 gave the odd dollar to Larry over
+    Wendell on player id alone. A tie on the cents now goes to whoever won the
+    later skin."""
+
+    def _f(self, payout, target, last):
+        from services.skins import _whole_dollar_shares
+        return _whole_dollar_shares(payout, target, last)
+
+    def test_the_later_skin_takes_the_dollar(self):
+        p = {1: 40 * 3 / 7, 2: 40 * 2 / 7, 3: 40 * 2 / 7}   # 17.14 / 11.43 / 11.43
+        # Golfer 2 (the lower id) won his last skin on hole 12; golfer 3 on 16.
+        out = self._f(p, 40, {1: 7, 2: 12, 3: 16})
+        self.assertEqual(out, {1: 17.0, 2: 11.0, 3: 12.0})
+        # ...and it is the later skin, not the id: swap them and it follows.
+        out = self._f(p, 40, {1: 7, 2: 16, 3: 12})
+        self.assertEqual(out, {1: 17.0, 2: 12.0, 3: 11.0})
+
+    def test_without_it_the_lower_id_still_decides(self):
+        p = {1: 40 * 3 / 7, 2: 40 * 2 / 7, 3: 40 * 2 / 7}
+        self.assertEqual(self._f(p, 40, None), {1: 17.0, 2: 12.0, 3: 11.0})
+
+    def test_it_never_outranks_a_bigger_remainder(self):
+        out = self._f({1: 13.6, 2: 13.4, 3: 13.0}, 40, {1: 1, 2: 18, 3: 18})
+        self.assertEqual(out, {1: 14.0, 2: 13.0, 3: 13.0})

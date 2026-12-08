@@ -13423,3 +13423,29 @@ Tests: `api/test_nine_hole_handicap.py`, `api/test_doubled_course.py`,
 One native pine launch screen (iOS `LaunchScreen.storyboard` + `LaunchImage`, Android `launch_background`), a static Flutter hold screen that matches it, then the **home** (`/home`, `screens/home_screen.dart`) replaces landing on Tournaments. Rounds, tournaments, the watched/playing lists and `GET /api/home/stats/` are fetched TOGETHER; `utils/home_data.dart` `buildHome()` decides the hero once (rules 1–5, first match wins; watched rounds never take it) and the home is saved to the device (`home_cache_v1`) and drawn first on the next launch. Nothing saved: the pine screen holds up to 1.2 s, then a skeleton; never an empty state before the answer. Offline shows the saved home with `Updated h:mm`. Stats: `services/home_stats.py` (finished casual rounds, ≥9 holes, no shared-ball games; money hidden without a stake; fewer than 2 rounds = "Your stats start here").
 
 **Play it again** (built): the Start card lists up to two recent distinct groups with their game (`playAgain()` in `home_data.dart`); a tap opens casual setup with those golfers seated and that game picked (`CasualRoundScreen(playAgainPlayerIds:, playAgainGame:)`). **Departures / not built:** the started hero's tiles are Thru / Golfers / Stake, not the game state (Front 2 UP · Back AS) — that needs each game's summary; no tee time/group/tees on the tournament hero; the pre-filled New round sub line; the bell; the index's change this month (no index history is stored); the "Games ›" row on first launch. `/tournaments` and `/casual-rounds` stay reachable from the drawer and **All rounds ›**. Tests: `api/test_home_stats.py`, `mobile/test/home_data_test.dart`. Not seen on a device.
+
+## Your stats — every round you played (7 Dec 2026)
+
+Stats and the home "last 5 rounds" card used to read only the caller's own
+account, so a round a friend started never counted. `services/player_stats.py`
+`my_round_pairs(user, player, include)` now returns `(round, me)` for every
+finished round the golfer played: their own account's, plus rounds in other
+accounts where a member carries their VERIFIED phone (the Playing list's match).
+`me` is the golfer's Player row IN THAT ACCOUNT, and settlement and scoring key
+on it — the money for a friend's round follows that row, not the caller's.
+
+- **`?include=casual|tournament|all`**, default casual. A tournament round
+  counts only if individual play (`is_individual_play`); cup, scramble and
+  team play have no personal score and stay skipped.
+- **Tournament money is per EVENT**, read from `tournament_settlement` once per
+  tournament and only when final (`provisional` false). It is reported as
+  `money.tournaments` and added to the total, never folded into a round.
+- **A round under nine holes counts for money, not scoring** (a match that ended
+  early can pay). It needs a stake and a settlement, or it is dropped; with no
+  scored rounds the response has no `scoring` block and the screen copes.
+- **The same course in two accounts is one course** (keyed on `golf_api_id`),
+  and a friend is keyed by phone, so one person is not several in "Who you play".
+- The phone lookup pre-filters on the last four digits before normalising, so it
+  does not walk every membership with a phone.
+
+Tests: `api/test_player_stats_scope.py` (17) and `mobile/test/stats_scope_test.dart`.

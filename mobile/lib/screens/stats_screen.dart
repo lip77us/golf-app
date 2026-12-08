@@ -34,6 +34,7 @@ class StatsScreen extends StatefulWidget {
 
 class _StatsScreenState extends State<StatsScreen> {
   String _window = '20';
+  String _include = 'casual';
   int? _course;
   String? _game;
   Map<String, dynamic>? _data;
@@ -51,7 +52,7 @@ class _StatsScreenState extends State<StatsScreen> {
     setState(() => _failed = false);
     try {
       final d = await context.read<AuthProvider>().client.getPlayerStats(
-          window: _window, courseId: _course, game: _game);
+          window: _window, courseId: _course, game: _game, include: _include);
       if (!mounted) return;
       setState(() {
         _data = d;
@@ -94,6 +95,7 @@ class _StatsScreenState extends State<StatsScreen> {
     final courses = ((f?['courses'] as List?) ?? []).cast<Map>();
     final games = ((f?['games'] as List?) ?? []).cast<Map>();
     final windows = {'20': 'Last 20 rounds', 'year': 'This year', 'all': 'All time'};
+    const includes = {'casual': 'Rounds', 'tournament': 'Tournaments', 'all': 'Rounds + tournaments'};
 
     Widget chip(String text, bool active, VoidCallback onTap) => Padding(
           padding: const EdgeInsets.only(right: 8),
@@ -128,6 +130,9 @@ class _StatsScreenState extends State<StatsScreen> {
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
           child: Row(children: [
+            chip(includes[_include]!, _include != 'casual', () => _pick(
+                'Show', [for (final e in includes.entries) (e.key, e.value)],
+                _include, (v) => _include = v ?? 'casual')),
             chip(windows[_window]!, _window != '20', () => _pick(
                 'Rounds', [for (final e in windows.entries) (e.key, e.value)],
                 _window, (v) => _window = v ?? '20')),
@@ -255,9 +260,10 @@ class _StatsScreenState extends State<StatsScreen> {
       );
 
   Widget _body(Map<String, dynamic> d) {
-    final s = (d['scoring'] as Map).cast<String, dynamic>();
-    final mix = (s['mix'] as Map).cast<String, dynamic>();
-    final pa = (s['par_avg'] as Map).cast<String, dynamic>();
+    final s = ((d['scoring'] as Map?) ?? const {}).cast<String, dynamic>();
+    final hasScoring = s.isNotEmpty;
+    final mix = ((s['mix'] as Map?) ?? const {}).cast<String, dynamic>();
+    final pa = ((s['par_avg'] as Map?) ?? const {}).cast<String, dynamic>();
     final money = (d['money'] as Map).cast<String, dynamic>();
     final mgames = (money['games'] as List).cast<Map>();
     final cs = (d['courses'] as List).cast<Map>();
@@ -279,7 +285,18 @@ class _StatsScreenState extends State<StatsScreen> {
         vc: v != null && v < 0 ? Halved.pine : null);
 
     return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 40), children: [
-      if (mgames.isNotEmpty || (money['series'] as List).isNotEmpty) _moneyCard(d),
+      if (mgames.isNotEmpty || (money['series'] as List).isNotEmpty ||
+          ((money['tournaments'] as List?) ?? const []).isNotEmpty)
+        _moneyCard(d),
+      if (!hasScoring)
+        Padding(
+          padding: const EdgeInsets.only(top: 18),
+          child: Text(
+              'These rounds ended before nine holes, so they count for money '
+              'only.',
+              style: Halved.body(color: Halved.muted)),
+        ),
+      if (hasScoring) ...[
       _label('Scoring'),
       Container(
         padding: const EdgeInsets.all(10),
@@ -322,6 +339,7 @@ class _StatsScreenState extends State<StatsScreen> {
           ]),
         ]),
       ),
+      ],
       if (cs.isNotEmpty) ...[
         _label('Courses and holes'),
         _list([
@@ -377,7 +395,8 @@ class _StatsScreenState extends State<StatsScreen> {
       );
     }
 
-    if (series.isEmpty) {
+    final tours = ((money['tournaments'] as List?) ?? const []).cast<Map>();
+    if (series.isEmpty && tours.isEmpty) {
       return Container(
         margin: const EdgeInsets.only(top: 12),
         padding: const EdgeInsets.all(20),
@@ -420,12 +439,14 @@ class _StatsScreenState extends State<StatsScreen> {
             ),
         ]),
         const SizedBox(height: 10),
-        SizedBox(
-          height: 70,
-          width: double.infinity,
-          child: CustomPaint(painter: _RunningTotalPainter(series)),
-        ),
-        const SizedBox(height: 12),
+        if (series.isNotEmpty) ...[
+          SizedBox(
+            height: 70,
+            width: double.infinity,
+            child: CustomPaint(painter: _RunningTotalPainter(series)),
+          ),
+          const SizedBox(height: 12),
+        ],
         Container(
           padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
@@ -440,6 +461,26 @@ class _StatsScreenState extends State<StatsScreen> {
         ),
         const SizedBox(height: 12),
         for (final e in shown) _moneyRow(e, maxAmt),
+        if (tours.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text('TOURNAMENTS',
+              style: Halved.body(color: Colors.white70, weight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          for (final t in tours)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(children: [
+                Expanded(
+                    child: Text('${t['name']} · ${t['date']}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Halved.body(color: Colors.white))),
+                Text(_money(t['net'] as num),
+                    style: _head(16,
+                        color: (t['net'] as num) >= 0 ? Halved.brightMint : down)),
+              ]),
+            ),
+        ],
         if (items.length > 5)
           Align(
             alignment: Alignment.centerRight,

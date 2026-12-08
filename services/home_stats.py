@@ -15,32 +15,26 @@ def _fmt(n):
     return 'E' if n == 0 else f'{n:+d}'
 
 
-def last_rounds(account, player, limit=5):
+def last_rounds(user, player, limit=5):
+    """The last finished CASUAL rounds you played — your own account's and any
+    friend's that carries your verified phone (`my_round_pairs`)."""
     from services import settlement
+    from services.player_stats import my_round_pairs
     from scoring.models import HoleScore
-    from tournament.models import FoursomeMembership, Round
 
-    rounds = (
-        Round.objects.for_account(account)
-        .filter(tournament__isnull=True, status='complete',
-                foursomes__memberships__player=player)
-        .select_related('course')
-        .prefetch_related('foursomes__memberships')
-        .distinct().order_by('-date', '-created_at')
-    )
     out = []
-    for r in rounds:
+    for r, me in my_round_pairs(user, player, 'casual'):
         if len(out) >= limit:
             break
         if SHARED_BALL & set(r.active_games or []):
             continue
         fs = next((f for f in r.foursomes.all()
-                   if any(m.player_id == player.id for m in f.memberships.all())), None)
+                   if any(m.player_id == me.id for m in f.memberships.all())), None)
         if fs is None:
             continue
-        m = next(m for m in fs.memberships.all() if m.player_id == player.id)
+        m = next(m for m in fs.memberships.all() if m.player_id == me.id)
         scores = list(HoleScore.objects.filter(
-            foursome=fs, player=player, gross_score__isnull=False))
+            foursome=fs, player=me, gross_score__isnull=False))
         if len(scores) < 9:
             continue
         tee = m.tee
@@ -51,7 +45,7 @@ def last_rounds(account, player, limit=5):
                    if (tee.hole(s.hole_number) or {}).get('par')
                    and s.gross_score < tee.hole(s.hole_number)['par']]
         money = settlement.player_round_net(
-            r, player.id, foursomes=list(r.foursomes.all()))
+            r, me.id, foursomes=list(r.foursomes.all()))
         out.append({
             'round_id': r.id, 'date': str(r.date), 'course': r.course.name,
             'holes': len(scores), 'pars': sum(1 for x in scores if (tee.hole(x.hole_number) or {}).get('par') == x.gross_score), 'net_to_par': net - par,
@@ -80,8 +74,8 @@ def _fact(rows, n):
     return facts[n % len(facts)] if facts else ''
 
 
-def home_stats(account, player, rotate=0):
-    rows = last_rounds(account, player)
+def home_stats(user, player, rotate=0):
+    rows = last_rounds(user, player)
     if len(rows) < 2:
         return {'enough': False, 'rounds': []}
     ntp = [r['net_to_par'] for r in rows]

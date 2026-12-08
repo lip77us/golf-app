@@ -1297,11 +1297,13 @@ class ApiClient {
     return (data as Map).cast<String, dynamic>();
   }
 
-  /// Your stats. [window] is '20', 'year' or 'all'.
+  /// Your stats. [window] is '20', 'year' or 'all'; [include] is 'casual',
+  /// 'tournament' or 'all'.
   Future<Map<String, dynamic>> getPlayerStats(
-      {String window = '20', int? courseId, String? game}) async {
+      {String window = '20', int? courseId, String? game,
+      String include = 'casual'}) async {
     final q = ['window=$window', if (courseId != null) 'course=$courseId',
-        if (game != null) 'game=$game'].join('&');
+        if (game != null) 'game=$game', 'include=$include'].join('&');
     final data = await _get('/stats/?$q');
     return (data as Map).cast<String, dynamic>();
   }

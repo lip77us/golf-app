@@ -973,6 +973,8 @@ def _summary_for_game(game: MultiSkinsGame) -> dict:
             {cid: skins_won[cid] / grand_total * pool
              for cid in participant_ids},
             pool,
+            {hr.winner_id: hr.hole_number for hr in hole_results
+             if hr.winner_id},   # ascending, so the last write is the latest
         )
     else:
         # **Nothing awarded yet, so nothing is paid — and the helper must not

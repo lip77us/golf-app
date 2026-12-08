@@ -626,7 +626,12 @@ def _junk_earned(foursome, game, real_members):
     return greenie_block, earned
 
 
-def _whole_dollar_shares(payout: dict, target: float) -> dict:
+def _play_order_for_skins(foursome) -> list:
+    from services.hole_plan import play_order
+    return play_order(foursome.round, foursome) or list(range(1, 19))
+
+
+def _whole_dollar_shares(payout: dict, target: float, last_skin: dict = None) -> dict:
     """Round each share to whole dollars so they still sum to `target`.
 
     Paul, 30 Oct 2026: *"rounding to nearest dollar is fine."* Rounding each
@@ -636,7 +641,13 @@ def _whole_dollar_shares(payout: dict, target: float) -> dict:
 
     So: floor every share, then hand the dollars that are left to the largest
     fractional parts (largest remainder). Ties go to the bigger share, then to
-    the lower player id, so two identical rounds settle identically.
+    whoever won the LATER skin (Paul, 7 Dec 2026 — a $40 pool, 3/2/2 skins,
+    gave the dollar to Larry over Wendell on player id alone, which is an
+    accident of who was added to the roster first), then to the lower player
+    id, so two identical rounds settle identically.
+
+    `last_skin` maps a golfer to where in the round his last skin fell (higher
+    is later); a golfer missing from it counts as earliest.
 
     **Only when the pot is a whole number of dollars**, because otherwise no
     set of whole dollars can sum to it — a $2.50 ante over three golfers is
@@ -651,7 +662,8 @@ def _whole_dollar_shares(payout: dict, target: float) -> dict:
         return {pid: float(v) for pid, v in floors.items()}
     order = sorted(
         payout,
-        key=lambda pid: (-(payout[pid] % 1), -payout[pid], pid),
+        key=lambda pid: (-(payout[pid] % 1), -payout[pid],
+                         -(last_skin or {}).get(pid, -1), pid),
     )
     for pid in order[:left]:
         floors[pid] += 1
@@ -908,8 +920,15 @@ def skins_summary(foursome) -> dict:
         # Done HERE rather than on the board, because the receipt and the
         # settlement read these same figures: a board rounding on its own
         # would disagree with the text somebody is handed.
+        _pos = {h: i for i, h in enumerate(
+            _play_order_for_skins(foursome) )}
+        _last = {}
+        for hr in hole_results:
+            if hr.winner_id:
+                _last[hr.winner_id] = max(_last.get(hr.winner_id, -1),
+                                          _pos.get(hr.hole_number, hr.hole_number))
         payout_by_pid = _whole_dollar_shares(
-            payout_by_pid, sum(contribution_by_pid.values()))
+            payout_by_pid, sum(contribution_by_pid.values()), _last)
         net_by_pid = {pid: round(payout_by_pid[pid] - contribution_by_pid[pid], 2)
                       for pid in payout_by_pid}
 

@@ -4702,11 +4702,11 @@ class HomeStatsView(APIView):
             n = int(request.query_params.get('n', 0))
         except ValueError:
             n = 0
-        return Response(home_stats(request.user.account, player, n))
+        return Response(home_stats(request.user, player, n))
 
 
 class PlayerStatsView(APIView):
-    """GET /api/stats/?window=20|year|all&course=&game=  — Your stats."""
+    """GET /api/stats/?window=20|year|all&course=&game=&include=casual|tournament|all"""
     def get(self, request):
         player = getattr(request.user, 'player_profile', None)
         if player is None:
@@ -4718,9 +4718,10 @@ class PlayerStatsView(APIView):
         except ValueError:
             course = None
         return Response(player_stats(
-            request.user.account, player,
+            request.user, player,
             window=q.get('window', '20'), course_id=course,
-            game=q.get('game') or None))
+            game=q.get('game') or None,
+            include=q.get('include', 'casual')))
 
 
 class ProfileSummaryView(APIView):
@@ -4730,7 +4731,7 @@ class ProfileSummaryView(APIView):
         if player is None:
             return Response({'rounds': 0, 'since': None})
         from services.player_stats import profile_summary
-        return Response(profile_summary(request.user.account, player))
+        return Response(profile_summary(request.user, player))
 
 
 # Shared round-summary helpers (used by the casual list + the cross-account
