@@ -224,6 +224,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               'My golfers', 'Regulars and everyone you play with',
               onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const PlayerListScreen()))),
+          row(tile(const Icon(Icons.visibility_outlined, color: Halved.pine)),
+              'Following', 'Golfers you follow, and who follows you',
+              onTap: () => Navigator.of(context).pushNamed('/following')),
         ]),
       ]),
     );

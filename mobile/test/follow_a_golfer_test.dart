@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golf_mobile/api/models.dart';
@@ -115,5 +116,11 @@ void main() {
       });
       expect(r.playingNow, 'Playing now · Claremont, thru 7');
     });
+  });
+
+  test('Following is one tap from Profile, not buried in Settings', () {
+    final src = File('lib/screens/profile_screen.dart').readAsStringSync();
+    expect(src, contains("'Following'"));
+    expect(src, contains("pushNamed('/following')"));
   });
 }
