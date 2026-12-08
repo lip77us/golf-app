@@ -246,3 +246,34 @@ class DeckEmptyTests(_Base):
         self.assertAlmostEqual(sum(p['net'] for p in s['players']), 0.0,
                                places=2)
         self.assertEqual(sum(1 for p in s['players'] if p['winner']) >= 1, True)
+
+
+class PokerFixtureRegenTests(_Base):
+    """`REGEN_POKER_FIXTURES=1` rewrites the JSON mobile/test draws, so the
+    Flutter tests read real engine output rather than hand-typed JSON."""
+
+    def test_write_fixtures(self):
+        import json
+        import os
+        if not os.environ.get('REGEN_POKER_FIXTURES'):
+            self.skipTest('fixture writer')
+        out = os.path.join(os.path.dirname(__file__), '..', '..', 'mobile',
+                           'test', 'fixtures')
+        os.makedirs(out, exist_ok=True)
+        pick_greenie(self.fs, 3, self.pid['A'])
+        self.score(1, 'A', 3)
+        self.tick(1, 'A', 'oneputt')
+        self.tick(1, 'B', 'sandy', 'threeputt')
+        for n in 'ABCD':
+            self.score(3, n, 4)
+        self.score(3, 'A', 3)
+        mid = poker_golf_summary(self.fs)
+        json.dump(mid, open(os.path.join(out, 'poker_golf_mid.json'), 'w'),
+                  indent=1)
+        for h in range(1, 19):
+            for n in 'ABCD':
+                self.tick(h, n, 'sandy', 'oneputt')
+                self.score(h, n, 4)
+        done = poker_golf_summary(self.fs)
+        json.dump(done, open(os.path.join(out, 'poker_golf_settled.json'), 'w'),
+                  indent=1)

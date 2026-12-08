@@ -1,0 +1,355 @@
+{
+ "status": "in_progress",
+ "configured": true,
+ "ante": 10.0,
+ "penalty": 2.0,
+ "types": [
+  "birdie",
+  "eagle",
+  "greenie",
+  "sandy",
+  "oneputt",
+  "pocket",
+  "threeputt"
+ ],
+ "catalogue": [
+  {
+   "slug": "birdie",
+   "label": "Birdie",
+   "cards": 1,
+   "penalty": false,
+   "entry": "score"
+  },
+  {
+   "slug": "eagle",
+   "label": "Eagle or better",
+   "cards": 2,
+   "penalty": false,
+   "entry": "score"
+  },
+  {
+   "slug": "greenie",
+   "label": "Greenie",
+   "cards": 1,
+   "penalty": false,
+   "entry": "pick"
+  },
+  {
+   "slug": "sandy",
+   "label": "Sandy",
+   "cards": 1,
+   "penalty": false,
+   "entry": "tick"
+  },
+  {
+   "slug": "oneputt",
+   "label": "One-putt",
+   "cards": 1,
+   "penalty": false,
+   "entry": "tick"
+  },
+  {
+   "slug": "pocket",
+   "label": "Ball in pocket",
+   "cards": 0,
+   "penalty": true,
+   "entry": "score"
+  },
+  {
+   "slug": "threeputt",
+   "label": "3-putt",
+   "cards": 0,
+   "penalty": true,
+   "entry": "tick"
+  }
+ ],
+ "birdie_basis": "gross",
+ "net_percent": 100,
+ "deck": {
+  "dealt": 4,
+  "left": 48,
+  "total": 52
+ },
+ "settled": false,
+ "settled_on": null,
+ "deck_empty": false,
+ "pot": {
+  "antes": 40.0,
+  "ante_count": 4,
+  "penalties": 2.0,
+  "penalty_count": 1,
+  "total": 42.0
+ },
+ "winners": [
+  1
+ ],
+ "refunded": false,
+ "players": [
+  {
+   "player_id": 1,
+   "name": "A",
+   "short_name": "A",
+   "cards": [
+    {
+     "rank": 12,
+     "suit": "s",
+     "label": "Q\u2660",
+     "best": true
+    },
+    {
+     "rank": 4,
+     "suit": "s",
+     "label": "4\u2660",
+     "best": true
+    },
+    {
+     "rank": 8,
+     "suit": "c",
+     "label": "8\u2663",
+     "best": true
+    }
+   ],
+   "n_cards": 3,
+   "best": {
+    "name": "Queen high",
+    "category": 0,
+    "five": [
+     {
+      "rank": 12,
+      "suit": "s",
+      "label": "Q\u2660"
+     },
+     {
+      "rank": 4,
+      "suit": "s",
+      "label": "4\u2660"
+     },
+     {
+      "rank": 8,
+      "suit": "c",
+      "label": "8\u2663"
+     }
+    ]
+   },
+   "penalties": 0,
+   "penalty_amount": 0.0,
+   "net": 0.0,
+   "winner": true
+  },
+  {
+   "player_id": 2,
+   "name": "B",
+   "short_name": "B",
+   "cards": [
+    {
+     "rank": 2,
+     "suit": "s",
+     "label": "2\u2660",
+     "best": true
+    }
+   ],
+   "n_cards": 1,
+   "best": {
+    "name": "Two high",
+    "category": 0,
+    "five": [
+     {
+      "rank": 2,
+      "suit": "s",
+      "label": "2\u2660"
+     }
+    ]
+   },
+   "penalties": 1,
+   "penalty_amount": 2.0,
+   "net": 0.0,
+   "winner": false
+  },
+  {
+   "player_id": 3,
+   "name": "C",
+   "short_name": "C",
+   "cards": [],
+   "n_cards": 0,
+   "best": null,
+   "penalties": 0,
+   "penalty_amount": 0.0,
+   "net": 0.0,
+   "winner": false
+  },
+  {
+   "player_id": 4,
+   "name": "D",
+   "short_name": "D",
+   "cards": [],
+   "n_cards": 0,
+   "best": null,
+   "penalties": 0,
+   "penalty_amount": 0.0,
+   "net": 0.0,
+   "winner": false
+  }
+ ],
+ "holes": [
+  {
+   "hole": 1,
+   "events": [
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "birdie",
+     "label": "Birdie",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 12,
+       "suit": "s",
+       "label": "Q\u2660"
+      }
+     ]
+    },
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 4,
+       "suit": "s",
+       "label": "4\u2660"
+      }
+     ]
+    },
+    {
+     "player_id": 2,
+     "short_name": "B",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 2,
+       "suit": "s",
+       "label": "2\u2660"
+      }
+     ]
+    },
+    {
+     "player_id": 2,
+     "short_name": "B",
+     "event": "threeputt",
+     "label": "3-putt",
+     "penalty": true,
+     "cards": []
+    }
+   ]
+  },
+  {
+   "hole": 3,
+   "events": [
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "greenie",
+     "label": "Greenie",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 8,
+       "suit": "c",
+       "label": "8\u2663"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "lost": [],
+ "last_card": {
+  "hole": 3,
+  "player_id": 1,
+  "short_name": "A",
+  "card": {
+   "rank": 8,
+   "suit": "c",
+   "label": "8\u2663"
+  }
+ },
+ "ticks": [
+  {
+   "player_id": 1,
+   "hole": 1,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 1,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 1,
+   "kind": "threeputt"
+  }
+ ],
+ "greenie": {
+  "holes": [
+   {
+    "hole": 3,
+    "worth": 1,
+    "carried_from": null,
+    "winner_id": 1,
+    "decided": true,
+    "missed": false,
+    "pending_score": false,
+    "unclaimed": false,
+    "winner_short": "A"
+   },
+   {
+    "hole": 7,
+    "worth": 1,
+    "carried_from": null,
+    "winner_id": null,
+    "decided": false,
+    "missed": false,
+    "pending_score": false,
+    "unclaimed": false,
+    "winner_short": null
+   },
+   {
+    "hole": 12,
+    "worth": 1,
+    "carried_from": null,
+    "winner_id": null,
+    "decided": false,
+    "missed": false,
+    "pending_score": false,
+    "unclaimed": false,
+    "winner_short": null
+   },
+   {
+    "hole": 16,
+    "worth": 1,
+    "carried_from": null,
+    "winner_id": null,
+    "decided": false,
+    "missed": false,
+    "pending_score": false,
+    "unclaimed": false,
+    "winner_short": null
+   }
+  ],
+  "next": {
+   "hole": 7,
+   "worth": 1,
+   "carried_from": null,
+   "winner_id": null,
+   "decided": false,
+   "missed": false,
+   "pending_score": false,
+   "unclaimed": false
+  }
+ }
+}

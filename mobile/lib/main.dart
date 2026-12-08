@@ -39,6 +39,7 @@ import 'screens/fourball_setup_screen.dart';
 import 'screens/points_531_screen.dart';
 import 'screens/skins_setup_screen.dart';
 import 'screens/spots_setup_screen.dart';
+import 'screens/poker_golf_setup_screen.dart';
 import 'screens/honors_setup_screen.dart';
 import 'screens/skins_screen.dart';
 import 'screens/wolf_setup_screen.dart';
@@ -715,6 +716,12 @@ class _GolfAppState extends State<GolfApp> {
         final foursomeId  = a is Map ? a['id'] as int : a as int;
         final returnToHub = a is Map && a['returnToHub'] == true;
         return page((_) => SpotsSetupScreen(
+              foursomeId: foursomeId, returnToHub: returnToHub));
+      case '/poker-golf-setup':
+        final a = settings.arguments;
+        final foursomeId  = a is Map ? a['id'] as int : a as int;
+        final returnToHub = a is Map && a['returnToHub'] == true;
+        return page((_) => PokerGolfSetupScreen(
               foursomeId: foursomeId, returnToHub: returnToHub));
       case '/honors-setup':
         // Side game: args are {'id': int, 'returnToHub': bool} (or a plain int).

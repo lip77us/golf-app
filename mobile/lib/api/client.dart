@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../config.dart';
 import 'models.dart';
+import 'poker_golf_models.dart';
 import '../utils/add_players.dart' show SharedRounds;
 import '../utils/coarse_position.dart';
 
@@ -2628,6 +2629,68 @@ class ApiClient {
     final data = await _delete('/foursomes/$foursomeId/skins/greenie/',
         body: {'hole_number': holeNumber});
     return SkinsSummary.fromJson(data as Map<String, dynamic>);
+  }
+
+  // ---- Poker Golf ----
+
+  /// GET /api/foursomes/{id}/poker-golf/
+  Future<PokerGolfSummary> getPokerGolf(int foursomeId) async {
+    final data = await _get('/foursomes/$foursomeId/poker-golf/');
+    return PokerGolfSummary.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// POST /api/foursomes/{id}/poker-golf/setup/ — the stored seed survives an
+  /// edit, so changing the ante does not redeal.
+  Future<PokerGolfSummary> postPokerGolfSetup(
+    int foursomeId, {
+    required double ante,
+    required double penalty,
+    required List<String> types,
+    required String birdieBasis,
+    int netPercent = 100,
+  }) async {
+    final data = await _post('/foursomes/$foursomeId/poker-golf/setup/', {
+      'ante'        : ante.toStringAsFixed(2),
+      'penalty'     : penalty.toStringAsFixed(2),
+      'types'       : types,
+      'birdie_basis': birdieBasis,
+      'net_percent' : netPercent,
+    });
+    return PokerGolfSummary.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// POST …/poker-golf/tick/ — the whole truth for the golfers named.
+  Future<PokerGolfSummary> postPokerGolfTick(
+    int foursomeId, {
+    required int holeNumber,
+    required List<Map<String, dynamic>> entries,
+  }) async {
+    final data = await _post('/foursomes/$foursomeId/poker-golf/tick/', {
+      'hole_number': holeNumber,
+      'entries'    : entries,
+    });
+    return PokerGolfSummary.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<PokerGolfSummary> postPokerGolfGreenie(
+    int foursomeId, {
+    required int holeNumber,
+    required int? playerId,
+  }) async {
+    final data = await _post('/foursomes/$foursomeId/poker-golf/greenie/', {
+      'hole_number': holeNumber,
+      'player_id'  : playerId,
+    });
+    return PokerGolfSummary.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<PokerGolfSummary> deletePokerGolfGreenie(
+    int foursomeId, {
+    required int holeNumber,
+  }) async {
+    final data = await _delete('/foursomes/$foursomeId/poker-golf/greenie/',
+        body: {'hole_number': holeNumber});
+    return PokerGolfSummary.fromJson(data as Map<String, dynamic>);
   }
 
   // ---- Spots ----

@@ -59,6 +59,8 @@ import '../widgets/sequoya_board.dart';
 import '../utils/rabbit_board_model.dart';
 import '../utils/stroke_play_board_model.dart';
 import '../widgets/points_board.dart';
+import '../widgets/poker_golf.dart';
+import '../api/poker_golf_models.dart';
 import '../utils/sequoya_board_model.dart';
 import '../utils/points_board_model.dart';
 
@@ -1091,6 +1093,8 @@ class _GameView extends StatelessWidget {
         return _ByGroupView(data: data, builder: _SkinsGroupCard.new);
       case 'spots':
         return _ByGroupView(data: data, builder: _SpotsGroupCard.new);
+      case 'poker_golf':
+        return _ByGroupView(data: data, builder: _PokerGroupCard.new);
       case 'triple_cup': {
         // Float the viewer's own group to the top, then order the rest by tee
         // time; flag the viewer's group so its card can label itself.
@@ -3174,6 +3178,18 @@ class _JunkHoleStrip extends StatelessWidget {
 }
 
 // ---- Spots leaderboard card (capture add-on, separate pot) ----
+
+class _PokerGroupCard extends StatelessWidget {
+  final Map<String, dynamic> group;
+  const _PokerGroupCard({required this.group});
+
+  @override
+  Widget build(BuildContext context) {
+    final summary = PokerGolfSummary.fromJson(
+        group['summary'] as Map<String, dynamic>? ?? const {});
+    return PokerBoard(summary: summary);
+  }
+}
 
 class _SpotsGroupCard extends StatelessWidget {
   final Map<String, dynamic> group;

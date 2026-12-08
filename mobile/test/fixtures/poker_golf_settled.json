@@ -1,0 +1,2872 @@
+{
+ "status": "complete",
+ "configured": true,
+ "ante": 10.0,
+ "penalty": 2.0,
+ "types": [
+  "birdie",
+  "eagle",
+  "greenie",
+  "sandy",
+  "oneputt",
+  "pocket",
+  "threeputt"
+ ],
+ "catalogue": [
+  {
+   "slug": "birdie",
+   "label": "Birdie",
+   "cards": 1,
+   "penalty": false,
+   "entry": "score"
+  },
+  {
+   "slug": "eagle",
+   "label": "Eagle or better",
+   "cards": 2,
+   "penalty": false,
+   "entry": "score"
+  },
+  {
+   "slug": "greenie",
+   "label": "Greenie",
+   "cards": 1,
+   "penalty": false,
+   "entry": "pick"
+  },
+  {
+   "slug": "sandy",
+   "label": "Sandy",
+   "cards": 1,
+   "penalty": false,
+   "entry": "tick"
+  },
+  {
+   "slug": "oneputt",
+   "label": "One-putt",
+   "cards": 1,
+   "penalty": false,
+   "entry": "tick"
+  },
+  {
+   "slug": "pocket",
+   "label": "Ball in pocket",
+   "cards": 0,
+   "penalty": true,
+   "entry": "score"
+  },
+  {
+   "slug": "threeputt",
+   "label": "3-putt",
+   "cards": 0,
+   "penalty": true,
+   "entry": "tick"
+  }
+ ],
+ "birdie_basis": "gross",
+ "net_percent": 100,
+ "deck": {
+  "dealt": 52,
+  "left": 0,
+  "total": 52
+ },
+ "settled": true,
+ "settled_on": 6,
+ "deck_empty": true,
+ "pot": {
+  "antes": 40.0,
+  "ante_count": 4,
+  "penalties": 0.0,
+  "penalty_count": 0,
+  "total": 40.0
+ },
+ "winners": [
+  2
+ ],
+ "refunded": false,
+ "players": [
+  {
+   "player_id": 2,
+   "name": "B",
+   "short_name": "B",
+   "cards": [
+    {
+     "rank": 2,
+     "suit": "s",
+     "label": "2\u2660",
+     "best": false
+    },
+    {
+     "rank": 8,
+     "suit": "c",
+     "label": "8\u2663",
+     "best": true
+    },
+    {
+     "rank": 14,
+     "suit": "c",
+     "label": "A\u2663",
+     "best": true
+    },
+    {
+     "rank": 8,
+     "suit": "h",
+     "label": "8\u2665",
+     "best": true
+    },
+    {
+     "rank": 2,
+     "suit": "d",
+     "label": "2\u2666",
+     "best": false
+    },
+    {
+     "rank": 8,
+     "suit": "d",
+     "label": "8\u2666",
+     "best": true
+    },
+    {
+     "rank": 4,
+     "suit": "c",
+     "label": "4\u2663",
+     "best": false
+    },
+    {
+     "rank": 6,
+     "suit": "h",
+     "label": "6\u2665",
+     "best": false
+    },
+    {
+     "rank": 8,
+     "suit": "s",
+     "label": "8\u2660",
+     "best": true
+    },
+    {
+     "rank": 12,
+     "suit": "c",
+     "label": "Q\u2663",
+     "best": false
+    },
+    {
+     "rank": 9,
+     "suit": "c",
+     "label": "9\u2663",
+     "best": false
+    },
+    {
+     "rank": 2,
+     "suit": "c",
+     "label": "2\u2663",
+     "best": false
+    },
+    {
+     "rank": 9,
+     "suit": "h",
+     "label": "9\u2665",
+     "best": false
+    }
+   ],
+   "n_cards": 13,
+   "best": {
+    "name": "Four Eights",
+    "category": 7,
+    "five": [
+     {
+      "rank": 8,
+      "suit": "c",
+      "label": "8\u2663"
+     },
+     {
+      "rank": 14,
+      "suit": "c",
+      "label": "A\u2663"
+     },
+     {
+      "rank": 8,
+      "suit": "h",
+      "label": "8\u2665"
+     },
+     {
+      "rank": 8,
+      "suit": "d",
+      "label": "8\u2666"
+     },
+     {
+      "rank": 8,
+      "suit": "s",
+      "label": "8\u2660"
+     }
+    ]
+   },
+   "penalties": 0,
+   "penalty_amount": 0.0,
+   "net": 30.0,
+   "winner": true
+  },
+  {
+   "player_id": 1,
+   "name": "A",
+   "short_name": "A",
+   "cards": [
+    {
+     "rank": 12,
+     "suit": "s",
+     "label": "Q\u2660",
+     "best": true
+    },
+    {
+     "rank": 4,
+     "suit": "s",
+     "label": "4\u2660",
+     "best": false
+    },
+    {
+     "rank": 10,
+     "suit": "c",
+     "label": "10\u2663",
+     "best": false
+    },
+    {
+     "rank": 11,
+     "suit": "c",
+     "label": "J\u2663",
+     "best": false
+    },
+    {
+     "rank": 9,
+     "suit": "d",
+     "label": "9\u2666",
+     "best": false
+    },
+    {
+     "rank": 14,
+     "suit": "s",
+     "label": "A\u2660",
+     "best": true
+    },
+    {
+     "rank": 13,
+     "suit": "s",
+     "label": "K\u2660",
+     "best": true
+    },
+    {
+     "rank": 5,
+     "suit": "c",
+     "label": "5\u2663",
+     "best": false
+    },
+    {
+     "rank": 3,
+     "suit": "d",
+     "label": "3\u2666",
+     "best": false
+    },
+    {
+     "rank": 9,
+     "suit": "s",
+     "label": "9\u2660",
+     "best": true
+    },
+    {
+     "rank": 7,
+     "suit": "h",
+     "label": "7\u2665",
+     "best": false
+    },
+    {
+     "rank": 10,
+     "suit": "s",
+     "label": "10\u2660",
+     "best": true
+    },
+    {
+     "rank": 12,
+     "suit": "d",
+     "label": "Q\u2666",
+     "best": false
+    }
+   ],
+   "n_cards": 13,
+   "best": {
+    "name": "Flush, Ace high",
+    "category": 5,
+    "five": [
+     {
+      "rank": 12,
+      "suit": "s",
+      "label": "Q\u2660"
+     },
+     {
+      "rank": 14,
+      "suit": "s",
+      "label": "A\u2660"
+     },
+     {
+      "rank": 13,
+      "suit": "s",
+      "label": "K\u2660"
+     },
+     {
+      "rank": 9,
+      "suit": "s",
+      "label": "9\u2660"
+     },
+     {
+      "rank": 10,
+      "suit": "s",
+      "label": "10\u2660"
+     }
+    ]
+   },
+   "penalties": 0,
+   "penalty_amount": 0.0,
+   "net": -10.0,
+   "winner": false
+  },
+  {
+   "player_id": 3,
+   "name": "C",
+   "short_name": "C",
+   "cards": [
+    {
+     "rank": 11,
+     "suit": "s",
+     "label": "J\u2660",
+     "best": false
+    },
+    {
+     "rank": 14,
+     "suit": "h",
+     "label": "A\u2665",
+     "best": true
+    },
+    {
+     "rank": 13,
+     "suit": "c",
+     "label": "K\u2663",
+     "best": false
+    },
+    {
+     "rank": 2,
+     "suit": "h",
+     "label": "2\u2665",
+     "best": false
+    },
+    {
+     "rank": 13,
+     "suit": "h",
+     "label": "K\u2665",
+     "best": true
+    },
+    {
+     "rank": 10,
+     "suit": "h",
+     "label": "10\u2665",
+     "best": true
+    },
+    {
+     "rank": 12,
+     "suit": "h",
+     "label": "Q\u2665",
+     "best": true
+    },
+    {
+     "rank": 3,
+     "suit": "h",
+     "label": "3\u2665",
+     "best": true
+    },
+    {
+     "rank": 4,
+     "suit": "d",
+     "label": "4\u2666",
+     "best": false
+    },
+    {
+     "rank": 6,
+     "suit": "d",
+     "label": "6\u2666",
+     "best": false
+    },
+    {
+     "rank": 5,
+     "suit": "d",
+     "label": "5\u2666",
+     "best": false
+    },
+    {
+     "rank": 7,
+     "suit": "d",
+     "label": "7\u2666",
+     "best": false
+    },
+    {
+     "rank": 10,
+     "suit": "d",
+     "label": "10\u2666",
+     "best": false
+    }
+   ],
+   "n_cards": 13,
+   "best": {
+    "name": "Flush, Ace high",
+    "category": 5,
+    "five": [
+     {
+      "rank": 14,
+      "suit": "h",
+      "label": "A\u2665"
+     },
+     {
+      "rank": 13,
+      "suit": "h",
+      "label": "K\u2665"
+     },
+     {
+      "rank": 10,
+      "suit": "h",
+      "label": "10\u2665"
+     },
+     {
+      "rank": 12,
+      "suit": "h",
+      "label": "Q\u2665"
+     },
+     {
+      "rank": 3,
+      "suit": "h",
+      "label": "3\u2665"
+     }
+    ]
+   },
+   "penalties": 0,
+   "penalty_amount": 0.0,
+   "net": -10.0,
+   "winner": false
+  },
+  {
+   "player_id": 4,
+   "name": "D",
+   "short_name": "D",
+   "cards": [
+    {
+     "rank": 7,
+     "suit": "c",
+     "label": "7\u2663",
+     "best": true
+    },
+    {
+     "rank": 6,
+     "suit": "c",
+     "label": "6\u2663",
+     "best": true
+    },
+    {
+     "rank": 13,
+     "suit": "d",
+     "label": "K\u2666",
+     "best": false
+    },
+    {
+     "rank": 4,
+     "suit": "h",
+     "label": "4\u2665",
+     "best": true
+    },
+    {
+     "rank": 7,
+     "suit": "s",
+     "label": "7\u2660",
+     "best": false
+    },
+    {
+     "rank": 3,
+     "suit": "c",
+     "label": "3\u2663",
+     "best": true
+    },
+    {
+     "rank": 14,
+     "suit": "d",
+     "label": "A\u2666",
+     "best": false
+    },
+    {
+     "rank": 6,
+     "suit": "s",
+     "label": "6\u2660",
+     "best": false
+    },
+    {
+     "rank": 3,
+     "suit": "s",
+     "label": "3\u2660",
+     "best": false
+    },
+    {
+     "rank": 11,
+     "suit": "d",
+     "label": "J\u2666",
+     "best": false
+    },
+    {
+     "rank": 5,
+     "suit": "h",
+     "label": "5\u2665",
+     "best": true
+    },
+    {
+     "rank": 5,
+     "suit": "s",
+     "label": "5\u2660",
+     "best": false
+    },
+    {
+     "rank": 11,
+     "suit": "h",
+     "label": "J\u2665",
+     "best": false
+    }
+   ],
+   "n_cards": 13,
+   "best": {
+    "name": "Straight, Seven high",
+    "category": 4,
+    "five": [
+     {
+      "rank": 7,
+      "suit": "c",
+      "label": "7\u2663"
+     },
+     {
+      "rank": 6,
+      "suit": "c",
+      "label": "6\u2663"
+     },
+     {
+      "rank": 4,
+      "suit": "h",
+      "label": "4\u2665"
+     },
+     {
+      "rank": 3,
+      "suit": "c",
+      "label": "3\u2663"
+     },
+     {
+      "rank": 5,
+      "suit": "h",
+      "label": "5\u2665"
+     }
+    ]
+   },
+   "penalties": 0,
+   "penalty_amount": 0.0,
+   "net": -10.0,
+   "winner": false
+  }
+ ],
+ "holes": [
+  {
+   "hole": 1,
+   "events": [
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 12,
+       "suit": "s",
+       "label": "Q\u2660"
+      }
+     ]
+    },
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 4,
+       "suit": "s",
+       "label": "4\u2660"
+      }
+     ]
+    },
+    {
+     "player_id": 2,
+     "short_name": "B",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 2,
+       "suit": "s",
+       "label": "2\u2660"
+      }
+     ]
+    },
+    {
+     "player_id": 2,
+     "short_name": "B",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 8,
+       "suit": "c",
+       "label": "8\u2663"
+      }
+     ]
+    },
+    {
+     "player_id": 3,
+     "short_name": "C",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 11,
+       "suit": "s",
+       "label": "J\u2660"
+      }
+     ]
+    },
+    {
+     "player_id": 3,
+     "short_name": "C",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 14,
+       "suit": "h",
+       "label": "A\u2665"
+      }
+     ]
+    },
+    {
+     "player_id": 4,
+     "short_name": "D",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 7,
+       "suit": "c",
+       "label": "7\u2663"
+      }
+     ]
+    },
+    {
+     "player_id": 4,
+     "short_name": "D",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 6,
+       "suit": "c",
+       "label": "6\u2663"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "hole": 2,
+   "events": [
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 10,
+       "suit": "c",
+       "label": "10\u2663"
+      }
+     ]
+    },
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 11,
+       "suit": "c",
+       "label": "J\u2663"
+      }
+     ]
+    },
+    {
+     "player_id": 2,
+     "short_name": "B",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 14,
+       "suit": "c",
+       "label": "A\u2663"
+      }
+     ]
+    },
+    {
+     "player_id": 2,
+     "short_name": "B",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 8,
+       "suit": "h",
+       "label": "8\u2665"
+      }
+     ]
+    },
+    {
+     "player_id": 3,
+     "short_name": "C",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 13,
+       "suit": "c",
+       "label": "K\u2663"
+      }
+     ]
+    },
+    {
+     "player_id": 3,
+     "short_name": "C",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 2,
+       "suit": "h",
+       "label": "2\u2665"
+      }
+     ]
+    },
+    {
+     "player_id": 4,
+     "short_name": "D",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 13,
+       "suit": "d",
+       "label": "K\u2666"
+      }
+     ]
+    },
+    {
+     "player_id": 4,
+     "short_name": "D",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 4,
+       "suit": "h",
+       "label": "4\u2665"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "hole": 3,
+   "events": [
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 9,
+       "suit": "d",
+       "label": "9\u2666"
+      }
+     ]
+    },
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 14,
+       "suit": "s",
+       "label": "A\u2660"
+      }
+     ]
+    },
+    {
+     "player_id": 2,
+     "short_name": "B",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 2,
+       "suit": "d",
+       "label": "2\u2666"
+      }
+     ]
+    },
+    {
+     "player_id": 2,
+     "short_name": "B",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 8,
+       "suit": "d",
+       "label": "8\u2666"
+      }
+     ]
+    },
+    {
+     "player_id": 3,
+     "short_name": "C",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 13,
+       "suit": "h",
+       "label": "K\u2665"
+      }
+     ]
+    },
+    {
+     "player_id": 3,
+     "short_name": "C",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 10,
+       "suit": "h",
+       "label": "10\u2665"
+      }
+     ]
+    },
+    {
+     "player_id": 4,
+     "short_name": "D",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 7,
+       "suit": "s",
+       "label": "7\u2660"
+      }
+     ]
+    },
+    {
+     "player_id": 4,
+     "short_name": "D",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 3,
+       "suit": "c",
+       "label": "3\u2663"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "hole": 4,
+   "events": [
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "birdie",
+     "label": "Birdie",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 13,
+       "suit": "s",
+       "label": "K\u2660"
+      }
+     ]
+    },
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 5,
+       "suit": "c",
+       "label": "5\u2663"
+      }
+     ]
+    },
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 3,
+       "suit": "d",
+       "label": "3\u2666"
+      }
+     ]
+    },
+    {
+     "player_id": 2,
+     "short_name": "B",
+     "event": "birdie",
+     "label": "Birdie",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 4,
+       "suit": "c",
+       "label": "4\u2663"
+      }
+     ]
+    },
+    {
+     "player_id": 2,
+     "short_name": "B",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 6,
+       "suit": "h",
+       "label": "6\u2665"
+      }
+     ]
+    },
+    {
+     "player_id": 2,
+     "short_name": "B",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 8,
+       "suit": "s",
+       "label": "8\u2660"
+      }
+     ]
+    },
+    {
+     "player_id": 3,
+     "short_name": "C",
+     "event": "birdie",
+     "label": "Birdie",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 12,
+       "suit": "h",
+       "label": "Q\u2665"
+      }
+     ]
+    },
+    {
+     "player_id": 3,
+     "short_name": "C",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 3,
+       "suit": "h",
+       "label": "3\u2665"
+      }
+     ]
+    },
+    {
+     "player_id": 3,
+     "short_name": "C",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 4,
+       "suit": "d",
+       "label": "4\u2666"
+      }
+     ]
+    },
+    {
+     "player_id": 4,
+     "short_name": "D",
+     "event": "birdie",
+     "label": "Birdie",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 14,
+       "suit": "d",
+       "label": "A\u2666"
+      }
+     ]
+    },
+    {
+     "player_id": 4,
+     "short_name": "D",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 6,
+       "suit": "s",
+       "label": "6\u2660"
+      }
+     ]
+    },
+    {
+     "player_id": 4,
+     "short_name": "D",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 3,
+       "suit": "s",
+       "label": "3\u2660"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "hole": 5,
+   "events": [
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 9,
+       "suit": "s",
+       "label": "9\u2660"
+      }
+     ]
+    },
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 7,
+       "suit": "h",
+       "label": "7\u2665"
+      }
+     ]
+    },
+    {
+     "player_id": 2,
+     "short_name": "B",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 12,
+       "suit": "c",
+       "label": "Q\u2663"
+      }
+     ]
+    },
+    {
+     "player_id": 2,
+     "short_name": "B",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 9,
+       "suit": "c",
+       "label": "9\u2663"
+      }
+     ]
+    },
+    {
+     "player_id": 3,
+     "short_name": "C",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 6,
+       "suit": "d",
+       "label": "6\u2666"
+      }
+     ]
+    },
+    {
+     "player_id": 3,
+     "short_name": "C",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 5,
+       "suit": "d",
+       "label": "5\u2666"
+      }
+     ]
+    },
+    {
+     "player_id": 4,
+     "short_name": "D",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 11,
+       "suit": "d",
+       "label": "J\u2666"
+      }
+     ]
+    },
+    {
+     "player_id": 4,
+     "short_name": "D",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 5,
+       "suit": "h",
+       "label": "5\u2665"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "hole": 6,
+   "events": [
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 10,
+       "suit": "s",
+       "label": "10\u2660"
+      }
+     ]
+    },
+    {
+     "player_id": 1,
+     "short_name": "A",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 12,
+       "suit": "d",
+       "label": "Q\u2666"
+      }
+     ]
+    },
+    {
+     "player_id": 2,
+     "short_name": "B",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 2,
+       "suit": "c",
+       "label": "2\u2663"
+      }
+     ]
+    },
+    {
+     "player_id": 2,
+     "short_name": "B",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 9,
+       "suit": "h",
+       "label": "9\u2665"
+      }
+     ]
+    },
+    {
+     "player_id": 3,
+     "short_name": "C",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 7,
+       "suit": "d",
+       "label": "7\u2666"
+      }
+     ]
+    },
+    {
+     "player_id": 3,
+     "short_name": "C",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 10,
+       "suit": "d",
+       "label": "10\u2666"
+      }
+     ]
+    },
+    {
+     "player_id": 4,
+     "short_name": "D",
+     "event": "sandy",
+     "label": "Sandy",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 5,
+       "suit": "s",
+       "label": "5\u2660"
+      }
+     ]
+    },
+    {
+     "player_id": 4,
+     "short_name": "D",
+     "event": "oneputt",
+     "label": "One-putt",
+     "penalty": false,
+     "cards": [
+      {
+       "rank": 11,
+       "suit": "h",
+       "label": "J\u2665"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "lost": [
+  {
+   "hole": 7,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 7,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 7,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 7,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 7,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 7,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 7,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 7,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 8,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "birdie",
+   "label": "Birdie"
+  },
+  {
+   "hole": 8,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 8,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 8,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "birdie",
+   "label": "Birdie"
+  },
+  {
+   "hole": 8,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 8,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 8,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "birdie",
+   "label": "Birdie"
+  },
+  {
+   "hole": 8,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 8,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 8,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "birdie",
+   "label": "Birdie"
+  },
+  {
+   "hole": 8,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 8,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 9,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 9,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 9,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 9,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 9,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 9,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 9,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 9,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 10,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 10,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 10,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 10,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 10,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 10,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 10,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 10,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 11,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 11,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 11,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 11,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 11,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 11,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 11,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 11,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 12,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 12,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 12,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 12,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 12,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 12,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 12,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 12,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 13,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "birdie",
+   "label": "Birdie"
+  },
+  {
+   "hole": 13,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 13,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 13,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "birdie",
+   "label": "Birdie"
+  },
+  {
+   "hole": 13,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 13,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 13,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "birdie",
+   "label": "Birdie"
+  },
+  {
+   "hole": 13,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 13,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 13,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "birdie",
+   "label": "Birdie"
+  },
+  {
+   "hole": 13,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 13,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 14,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 14,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 14,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 14,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 14,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 14,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 14,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 14,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 15,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 15,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 15,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 15,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 15,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 15,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 15,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 15,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 16,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 16,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 16,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 16,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 16,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 16,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 16,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 16,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 17,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "birdie",
+   "label": "Birdie"
+  },
+  {
+   "hole": 17,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 17,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 17,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "birdie",
+   "label": "Birdie"
+  },
+  {
+   "hole": 17,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 17,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 17,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "birdie",
+   "label": "Birdie"
+  },
+  {
+   "hole": 17,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 17,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 17,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "birdie",
+   "label": "Birdie"
+  },
+  {
+   "hole": 17,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 17,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 18,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 18,
+   "player_id": 1,
+   "short_name": "A",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 18,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 18,
+   "player_id": 2,
+   "short_name": "B",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 18,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 18,
+   "player_id": 3,
+   "short_name": "C",
+   "event": "oneputt",
+   "label": "One-putt"
+  },
+  {
+   "hole": 18,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "sandy",
+   "label": "Sandy"
+  },
+  {
+   "hole": 18,
+   "player_id": 4,
+   "short_name": "D",
+   "event": "oneputt",
+   "label": "One-putt"
+  }
+ ],
+ "last_card": {
+  "hole": 6,
+  "player_id": 4,
+  "short_name": "D",
+  "card": {
+   "rank": 11,
+   "suit": "h",
+   "label": "J\u2665"
+  }
+ },
+ "ticks": [
+  {
+   "player_id": 1,
+   "hole": 1,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 1,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 1,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 1,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 1,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 1,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 1,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 1,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 2,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 2,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 2,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 2,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 2,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 2,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 2,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 2,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 3,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 3,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 3,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 3,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 3,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 3,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 3,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 3,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 4,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 4,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 4,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 4,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 4,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 4,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 4,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 4,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 5,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 5,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 5,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 5,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 5,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 5,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 5,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 5,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 6,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 6,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 6,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 6,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 6,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 6,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 6,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 6,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 7,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 7,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 7,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 7,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 7,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 7,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 7,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 7,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 8,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 8,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 8,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 8,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 8,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 8,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 8,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 8,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 9,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 9,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 9,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 9,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 9,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 9,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 9,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 9,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 10,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 10,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 10,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 10,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 10,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 10,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 10,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 10,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 11,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 11,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 11,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 11,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 11,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 11,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 11,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 11,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 12,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 12,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 12,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 12,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 12,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 12,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 12,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 12,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 13,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 13,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 13,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 13,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 13,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 13,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 13,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 13,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 14,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 14,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 14,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 14,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 14,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 14,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 14,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 14,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 15,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 15,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 15,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 15,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 15,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 15,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 15,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 15,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 16,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 16,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 16,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 16,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 16,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 16,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 16,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 16,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 17,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 17,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 17,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 17,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 17,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 17,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 17,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 17,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 1,
+   "hole": 18,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 1,
+   "hole": 18,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 2,
+   "hole": 18,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 2,
+   "hole": 18,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 3,
+   "hole": 18,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 3,
+   "hole": 18,
+   "kind": "sandy"
+  },
+  {
+   "player_id": 4,
+   "hole": 18,
+   "kind": "oneputt"
+  },
+  {
+   "player_id": 4,
+   "hole": 18,
+   "kind": "sandy"
+  }
+ ],
+ "greenie": {
+  "holes": [
+   {
+    "hole": 3,
+    "worth": 1,
+    "carried_from": null,
+    "winner_id": 1,
+    "decided": true,
+    "missed": true,
+    "pending_score": false,
+    "unclaimed": false,
+    "winner_short": "A"
+   },
+   {
+    "hole": 7,
+    "worth": 1,
+    "carried_from": null,
+    "winner_id": null,
+    "decided": true,
+    "missed": false,
+    "pending_score": false,
+    "unclaimed": true,
+    "winner_short": null
+   },
+   {
+    "hole": 12,
+    "worth": 1,
+    "carried_from": null,
+    "winner_id": null,
+    "decided": true,
+    "missed": false,
+    "pending_score": false,
+    "unclaimed": true,
+    "winner_short": null
+   },
+   {
+    "hole": 16,
+    "worth": 1,
+    "carried_from": null,
+    "winner_id": null,
+    "decided": true,
+    "missed": false,
+    "pending_score": false,
+    "unclaimed": true,
+    "winner_short": null
+   }
+  ],
+  "next": null
+ }
+}

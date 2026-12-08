@@ -23,6 +23,8 @@ import '../game_catalog.dart';
       return ('/nassau-setup-18', {'id': foursomeId, 'returnToHub': true});
     case GameIds.spots:
       return ('/spots-setup', {'id': foursomeId, 'returnToHub': true});
+    case GameIds.pokerGolf:
+      return ('/poker-golf-setup', {'id': foursomeId, 'returnToHub': true});
     case GameIds.honors:
       return ('/honors-setup', {'id': foursomeId, 'returnToHub': true});
     case GameIds.stableford:

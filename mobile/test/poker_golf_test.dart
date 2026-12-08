@@ -1,0 +1,176 @@
+// Poker Golf widgets, drawn from REAL engine output
+// (`REGEN_POKER_FIXTURES=1 manage.py test scoring.tests.test_poker_golf`).
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:golf_mobile/api/poker_golf_models.dart';
+import 'package:golf_mobile/game_catalog.dart';
+import 'package:golf_mobile/utils/side_game_routes.dart';
+import 'package:golf_mobile/widgets/playing_card.dart';
+import 'package:golf_mobile/widgets/poker_golf.dart';
+
+PokerGolfSummary _load(String name) => PokerGolfSummary.fromJson(
+    jsonDecode(File('test/fixtures/$name').readAsStringSync())
+        as Map<String, dynamic>);
+
+Widget _wrap(Widget w) => MaterialApp(
+    home: Scaffold(body: SingleChildScrollView(child: w)));
+
+void main() {
+  group('parsing the server\'s summary', () {
+    test('mid round', () {
+      final s = _load('poker_golf_mid.json');
+      expect(s.configured, isTrue);
+      expect(s.settled, isFalse);
+      expect(s.players, hasLength(4));
+      expect(s.dealt + s.left, 52);
+      expect(s.pot, greaterThan(0));
+    });
+
+    test('the deck ran out and the game settled', () {
+      final s = _load('poker_golf_settled.json');
+      expect(s.deckEmpty, isTrue);
+      expect(s.left, 0);
+      expect(s.settledOn, isNotNull);
+      expect(s.winners, hasLength(1));
+      expect(s.lastCard!.hole, s.settledOn);
+      // the figures the server settled are taken as they are, and sum to zero
+      expect(s.players.fold<double>(0, (a, p) => a + p.net), closeTo(0, .001));
+    });
+
+    test('the best five of a long hand are lit and the rest are not', () {
+      final s = _load('poker_golf_settled.json');
+      final p = s.players.first;
+      expect(p.cards.length, greaterThan(5));
+      expect(p.cards.where((c) => c.best).length, 5);
+    });
+  });
+
+  group('the card', () {
+    testWidgets('draws rank above suit, red for hearts and diamonds',
+        (t) async {
+      await t.pumpWidget(_wrap(const Row(children: [
+        PlayingCard(card: PokerCard(rank: 14, suit: 'h', label: 'A♥')),
+        PlayingCard(card: PokerCard(rank: 10, suit: 's', label: '10♠')),
+      ])));
+      expect(find.text('A'), findsOneWidget);
+      expect(find.text('♥'), findsOneWidget);
+      expect(find.text('10'), findsOneWidget);
+      final red = t.widget<Text>(find.text('A'));
+      expect(red.style!.color, kCardRed);
+      final ink = t.widget<Text>(find.text('10'));
+      expect(ink.style!.color, kCardInk);
+    });
+
+    testWidgets('sizes are the design\'s', (t) async {
+      await t.pumpWidget(_wrap(const Column(children: [
+        PlayingCard(card: PokerCard(rank: 2, suit: 'c', label: '2♣')),
+        PlayingCard(
+            card: PokerCard(rank: 2, suit: 'c', label: '2♣'),
+            size: PlayingCardSize.large),
+      ])));
+      final boxes = t
+          .widgetList<Container>(find.byType(Container))
+          .where((c) => c.constraints?.maxWidth == 24 ||
+              c.constraints?.maxWidth == 34)
+          .toList();
+      expect(boxes, hasLength(2));
+    });
+  });
+
+  group('the tray and the board', () {
+    testWidgets('the settled card says the deck is empty and names the winner',
+        (t) async {
+      final s = _load('poker_golf_settled.json');
+      await t.pumpWidget(_wrap(PokerSettledCard(summary: s)));
+      expect(find.text('DECK EMPTY · POKER IS SETTLED'), findsOneWidget);
+      final w = s.player(s.winners.first)!;
+      expect(find.textContaining('${w.shortName} wins'), findsOneWidget);
+      expect(find.text(w.best!.name), findsOneWidget);
+    });
+
+    testWidgets('on the hole the deck ran out, the tray is the settled card',
+        (t) async {
+      final s = _load('poker_golf_settled.json');
+      await t.pumpWidget(
+          _wrap(PokerHoleTray(summary: s, hole: s.settledOn!)));
+      expect(find.text('DECK EMPTY · POKER IS SETTLED'), findsOneWidget);
+    });
+
+    testWidgets('mid round the tray lists what was dealt and the pot',
+        (t) async {
+      final s = _load('poker_golf_mid.json');
+      await t.pumpWidget(_wrap(PokerHoleTray(summary: s, hole: 1)));
+      expect(find.text('HOLE 1 · POKER GOLF'), findsOneWidget);
+      expect(find.textContaining('Pot \$'), findsOneWidget);
+      expect(find.textContaining('left'), findsWidgets);
+    });
+
+    testWidgets('the board shows nets once settled', (t) async {
+      final s = _load('poker_golf_settled.json');
+      await t.pumpWidget(_wrap(PokerBoard(summary: s)));
+      expect(find.text('+\$30'), findsOneWidget);
+      expect(find.text('−\$10'), findsNWidgets(3));
+    });
+
+    testWidgets('an unconfigured game says so instead of drawing nothing',
+        (t) async {
+      const s = PokerGolfSummary(
+        configured: false, status: 'pending', ante: 10, penalty: 2,
+        types: [], catalogue: [], birdieBasis: 'gross', netPercent: 100,
+        dealt: 0, left: 52, settled: false, deckEmpty: false, settledOn: null,
+        antes: 0, anteCount: 0, penalties: 0, penaltyCount: 0, pot: 0,
+        winners: [], refunded: false, players: [], holes: [], lost: [],
+        lastCard: null, ticks: [], greenie: [],
+      );
+      await t.pumpWidget(_wrap(const PokerBoard(summary: s)));
+      expect(find.textContaining('not set up'), findsOneWidget);
+    });
+  });
+
+  group('the button', () {
+    testWidgets('reads Add when empty and badges when ticked', (t) async {
+      await t.pumpWidget(_wrap(PokerAddButton(
+          cards: 0, ticked: const [], penalties: const [], onTap: () {})));
+      expect(find.text('Add'), findsOneWidget);
+      await t.pumpWidget(_wrap(PokerAddButton(
+          cards: 1,
+          ticked: const ['One-putt'],
+          penalties: const ['3-putt'],
+          onTap: () {})));
+      expect(find.text('1 One-putt'), findsOneWidget);
+      expect(find.text('1 Penalty: 3-putt'), findsOneWidget);
+    });
+  });
+
+  group('the catalog', () {
+    test('Poker Golf is a side game that excludes Spots, and the reverse', () {
+      final m = gameMeta(GameIds.pokerGolf)!;
+      expect(m.sideGameOnly, isTrue);
+      expect(m.excludes, contains(GameIds.spots));
+      expect(gameMeta(GameIds.spots)!.excludes, contains(GameIds.pokerGolf));
+      expect(gamesCompatible(GameIds.pokerGolf, GameIds.spots), isFalse);
+    });
+
+    test('it has a setup route from the hub', () {
+      final r = sideGameSetupRoute(GameIds.pokerGolf, 7, 3);
+      expect(r!.$1, '/poker-golf-setup');
+    });
+  });
+
+  group('the screens carry it', () {
+    test('score entry draws the footer and loads the summary', () {
+      final src = File('lib/screens/score_entry_screen.dart').readAsStringSync();
+      expect(src, contains('PokerGolfCaptureMixin'));
+      expect(src, contains('pokerFooter(rp, widget.foursomeId'));
+      expect(src, contains('loadPokerGolf(widget.foursomeId)'));
+    });
+
+    test('the leaderboard has a Poker tab', () {
+      final src = File('lib/screens/leaderboard_screen.dart').readAsStringSync();
+      expect(src, contains("case 'poker_golf'"));
+    });
+  });
+}

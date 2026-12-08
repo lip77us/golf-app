@@ -91,6 +91,7 @@ import '../widgets/halved_mark.dart';
 import '../widgets/hole_grid_scorecard.dart';
 import '../widgets/junk_capture.dart';
 import '../widgets/spots_capture.dart';
+import '../widgets/poker_golf.dart';
 import '../widgets/icon_help_sheet.dart';
 import '../widgets/inline_message.dart';
 import '../widgets/inline_score_picker.dart';
@@ -180,7 +181,7 @@ class ScoreEntryScreen extends StatefulWidget {
 }
 
 class _ScoreEntryScreenState extends State<ScoreEntryScreen>
-    with SpotsCaptureMixin, JunkCaptureMixin {
+    with SpotsCaptureMixin, JunkCaptureMixin, PokerGolfCaptureMixin {
   /// Unsubmitted score edits: hole → playerId → gross.
   final Map<int, Map<int, int>> _pending = {};
 
@@ -561,6 +562,9 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
         configured.contains('spots') ||
         rp.spotsSummary != null) {
       futures.add(rp.loadSpots(widget.foursomeId));
+    }
+    if (games.contains('poker_golf') || configured.contains('poker_golf')) {
+      futures.add(rp.loadPokerGolf(widget.foursomeId));
     }
     // Multi-Group Skins is round-scoped (no foursome configured_games
     // entry), so gate purely on the round's active_games list.
@@ -5467,6 +5471,7 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
                 // pick; on any hole with something on it, the hole's own line.
                 cardFooter:
                     spotsFooter(rp, widget.foursomeId, _selectedHole) ??
+                    pokerFooter(rp, widget.foursomeId, _selectedHole) ??
                     junkFooter(rp, widget.foursomeId, _selectedHole),
                 bottomRow: (() {
                   if (!games.contains('irish_rumble')) return null;

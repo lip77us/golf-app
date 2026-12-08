@@ -50,6 +50,9 @@ class GameIds {
   static const String match18    = 'match_18';
   static const String skins      = 'skins';
   static const String spots      = 'spots';
+  /// Poker Golf — Spots that deal playing cards; the best hand takes the pot.
+  /// A side game for one foursome, and never beside Spots.
+  static const String pokerGolf  = 'poker_golf';
   /// Honors — a leaderboard-only overlay side game derived from the entered
   /// scores.  Win a hole outright (net) and you hold "the honor"; you keep it
   /// (and score 1 point) every hole until someone else wins a hole outright.
@@ -605,7 +608,23 @@ const List<GameMeta> kGameCatalog = [
     // Spots may run alongside Skins now (a side Skins has junk off → no
     // overlap). Still excluded from the team/round-wide games we don't host
     // Spots on (Vegas, Triple Cup, Multi-Skins).
-    excludes    : {GameIds.vegas, GameIds.tripleCup, GameIds.multiSkins},
+    excludes    : {GameIds.vegas, GameIds.tripleCup, GameIds.multiSkins,
+                   GameIds.pokerGolf},
+  ),
+  GameMeta(
+    id          : GameIds.pokerGolf,
+    displayName : 'Poker Golf',
+    summary     : 'Spots deal cards; best hand wins',
+    casual      : true,
+    minPlayers  : 2,
+    maxPlayers  : 4,
+    // Another version of Spots: the same events, captured the same way, but
+    // each deals a playing card and the best poker hand takes the pot.
+    canBeSideGame       : true,
+    capturesInScoreEntry: true,
+    sideGameOnly        : true,
+    excludes    : {GameIds.spots, GameIds.vegas, GameIds.tripleCup,
+                   GameIds.multiSkins},
   ),
   GameMeta(
     id          : GameIds.honors,

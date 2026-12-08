@@ -1600,6 +1600,10 @@ List<(String, String)> _sideGamePerFoursomeTargets(
   if (fsGames.contains('spots')) {
     out.add(('/spots-setup', label('spots', 'Spots')));
   }
+  // Poker Golf is always a side game (a version of Spots).
+  if (fsGames.contains('poker_golf')) {
+    out.add(('/poker-golf-setup', label('poker_golf', 'Poker Golf')));
+  }
   // Honors is always a side game (derived overlay) — gets its own setup button.
   if (fsGames.contains('honors')) {
     out.add(('/honors-setup', label('honors', 'Honors')));

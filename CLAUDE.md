@@ -13535,3 +13535,43 @@ off later does not look healthy forever. Read it with
 `railway ssh "/opt/venv/bin/python manage.py live_activity_report"` (read-only;
 `--days N`). **The phone half needs the next app release**; the Apple-answer half
 is live as soon as the server deploys.
+
+## Poker Golf (`poker_golf`) — built (server + app; lock screen and web view not built)
+
+`~/Downloads/handoff-poker-golf` (8 Dec 2026). **Spots that deal playing cards**:
+birdie 1 · eagle-or-better 2 · greenie 1 · sandy 1 · one-putt 1 each deal a card
+from ONE 52-card deck, and the best poker hand takes the pot. Side game for one
+foursome, **never beside Spots** (catalog `excludes` both ways; the server's
+`setup_poker_golf` refuses it too). Penalties (ball in pocket from the score,
+3-putt ticked) go into the same pot at their own price.
+
+- **Nothing dealt is stored.** `PokerGolfGame` holds the setup and a **seed**; the
+  deal is re-derived on every read (`services/poker_golf.deal`) from scores, ticks
+  and greenie picks, in hole order → card order of golfers → event order. A
+  correction quietly changes the hands (no "redealt" message). The seed survives a
+  setup edit, so changing the ante does not redeal. `PokerGolfTick` /
+  `PokerGolfGreenie` hold what is captured by hand (`games/0112`).
+- **Hands:** best five of what a golfer holds; fewer than five compare as they
+  are, kickers counted, longer wins only when equal so far (AA2 > AA; AA beats a
+  pair of 4s in 6). Straights/flushes need five. A golfer with no cards cannot win
+  while anyone holds one; nobody holding one refunds the pot.
+- **Deck empty settles the game on the spot**: spots and penalties after the 52nd
+  card deal nothing. This is LIKELY, not exotic (four golfers averaging 13 cards
+  use the deck): the design test round ends on hole 6.
+- Endpoints `foursomes/<id>/poker-golf/{,setup/,tick/,greenie/}`; leaderboard
+  `games['poker_golf']`; `services/settlement.py` nets it (zero until settled).
+- **App:** `widgets/playing_card.dart` (24×33 / 34×46 / 20×27, red hearts and
+  diamonds), `widgets/poker_golf.dart` (`PokerAddButton`, `PokerTickSheet`,
+  `PokerGreenieCard`, `DeckMeter`, `PokerHands`, `PokerHoleTray`,
+  `PokerSettledCard`, `PokerBoard`, `PokerGolfCaptureMixin`),
+  `screens/poker_golf_setup_screen.dart`, `api/poker_golf_models.dart`. Leaderboard
+  gets a Poker tab via `_PokerGroupCard`.
+- **Departure from the design:** the `+ Add` button and the after-hole tray live in a
+  **Poker Golf panel at the foot of the hole card** (one line a golfer), not on each
+  golfer's row and not in the bottom tray — the row and tray are the primary game's,
+  and threading a second capture through `_PlayerRow` was the riskier change.
+- **Not built:** the lock-screen card and the **POKER GOLF · SETTLED** frame, the web
+  watch-page tab, a receipt formatter. Not seen on a device.
+- Tests: `scoring/tests/test_poker_golf.py` (ranking, deal, pot, deck empty; fixture
+  writer `REGEN_POKER_FIXTURES=1`), `api/test_poker_golf.py`,
+  `mobile/test/poker_golf_test.dart`.

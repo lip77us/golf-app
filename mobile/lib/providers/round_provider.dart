@@ -20,6 +20,7 @@ import '../utils/result_hold.dart';
 import 'package:flutter/foundation.dart';
 import '../api/client.dart';
 import '../api/models.dart';
+import '../api/poker_golf_models.dart';
 import '../game_catalog.dart' show resolvePrimary, gameHasLiveActivity;
 import '../local/local_database.dart';
 import '../services/sixes_live_activity.dart';
@@ -160,6 +161,7 @@ class RoundProvider extends ChangeNotifier {
   FourballSummary? _fourballSummary;
   SkinsSummary?    _skinsSummary;
   SpotsSummary?    _spotsSummary;
+  PokerGolfSummary? _pokerGolfSummary;
   HonorsSummary?   _honorsSummary;
   WolfSummary?     _wolfSummary;
   RabbitSummary?   _rabbitSummary;
@@ -250,6 +252,7 @@ class RoundProvider extends ChangeNotifier {
   FourballSummary?  get fourballSummary     => _fourballSummary;
   SkinsSummary?     get skinsSummary       => _skinsSummary;
   SpotsSummary?     get spotsSummary       => _spotsSummary;
+  PokerGolfSummary? get pokerGolfSummary   => _pokerGolfSummary;
   HonorsSummary?    get honorsSummary      => _honorsSummary;
   WolfSummary?      get wolfSummary        => _wolfSummary;
   RabbitSummary?    get rabbitSummary      => _rabbitSummary;
@@ -341,6 +344,7 @@ class RoundProvider extends ChangeNotifier {
     _points531Summary        = null;
     _skinsSummary            = null;
     _spotsSummary            = null;
+    _pokerGolfSummary        = null;
     _honorsSummary           = null;
     _wolfSummary             = null;
     _rabbitSummary           = null;
@@ -471,6 +475,7 @@ class RoundProvider extends ChangeNotifier {
       _annandaleFridaySummary = null;
       _skinsSummary     = null;
       _spotsSummary     = null;
+      _pokerGolfSummary = null;
       _stablefordResult = null;
       _tripleCupSummary = null;
       _sixesSummary     = null;
@@ -1107,6 +1112,24 @@ class RoundProvider extends ChangeNotifier {
       _loadingSkins = false;
       notifyListeners();
     }
+  }
+
+  /// Poker Golf for the active foursome. Non-fatal offline, like Spots.
+  Future<void> loadPokerGolf(int foursomeId) async {
+    try {
+      _pokerGolfSummary = await _client.getPokerGolf(foursomeId);
+    } on NetworkException {
+      // keep what we had
+    } catch (e) {
+      debugPrint('loadPokerGolf error: $e');
+    } finally {
+      notifyListeners();
+    }
+  }
+
+  void setPokerGolfSummary(PokerGolfSummary s) {
+    _pokerGolfSummary = s;
+    notifyListeners();
   }
 
   /// Load the Spots summary for the active foursome. Non-fatal on network
