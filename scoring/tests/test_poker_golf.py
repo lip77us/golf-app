@@ -126,6 +126,45 @@ class DealTests(_Base):
         self.assertEqual({e['event'] for e in events}, {'birdie', 'oneputt'})
         self.assertEqual(self.hand('A')['n_cards'], 2)
 
+    def _needs_par(self, basis='gross'):
+        self.game = setup_poker_golf(self.fs, ante=10, penalty=2,
+                                     birdie_basis=basis)
+        self.game.seed = 101
+        self.game.save()
+        # the reverse one-to-one is cached on the instance
+        from tournament.models import Foursome
+        self.fs = Foursome.objects.get(pk=self.fs.pk)
+
+    def test_a_sandy_needs_par_or_better(self):
+        self._needs_par()
+        self.tick(1, 'A', 'sandy')
+        self.assertEqual(self.hand('A')['n_cards'], 0)     # no score yet
+        self.score(1, 'A', 5)                              # bogey on a par 4
+        self.assertEqual(self.hand('A')['n_cards'], 0)
+        self.score(1, 'A', 4)                              # par
+        self.assertEqual(self.hand('A')['n_cards'], 1)
+
+    def test_a_net_par_sandy_counts_in_net_mode_only(self):
+        """D (index 14) takes a stroke on hole 5 (stroke index 1) off the low
+        man in strokes-off, so a gross 5 is a net par there and a bogey in
+        gross."""
+        self._needs_par('gross')
+        self.tick(5, 'D', 'sandy')
+        self.score(5, 'A', 4)
+        self.score(5, 'D', 5)
+        self.assertEqual(self.hand('D')['n_cards'], 0)
+        self._needs_par('net_so')
+        self.assertEqual(self.hand('D')['n_cards'], 1)
+
+    def test_the_summary_says_who_made_par(self):
+        self._needs_par()
+        self.score(1, 'A', 4)
+        self.score(1, 'B', 6)
+        ok = {(x['player_id'], x['hole']): x['ok']
+              for x in poker_golf_summary(self.fs)['sandy_ok']}
+        self.assertTrue(ok[(self.pid['A'], 1)])
+        self.assertFalse(ok[(self.pid['B'], 1)])
+
     def test_a_chip_in_is_a_two_card_spot(self):
         self.tick(1, 'A', 'chipin')
         self.assertEqual(self.hand('A')['n_cards'], 2)
@@ -149,19 +188,19 @@ class DealTests(_Base):
 
     def test_deal_order_is_hole_then_card_order_then_event_order(self):
         d = deck(101)
-        self.tick(1, 'B', 'sandy')
-        self.tick(1, 'A', 'sandy')
-        self.tick(2, 'A', 'sandy')
+        self.tick(1, 'B', 'oneputt')
+        self.tick(1, 'A', 'oneputt')
+        self.tick(2, 'A', 'oneputt')
         self.assertEqual(self.hand('A')['cards'][0]['rank'], d[0][0])
         self.assertEqual(self.hand('B')['cards'][0]['rank'], d[1][0])
         self.assertEqual(self.hand('A')['cards'][1]['rank'], d[2][0])
 
     def test_a_correction_rederives_the_deal(self):
         d = deck(101)
-        self.tick(1, 'B', 'sandy')
-        self.tick(2, 'A', 'sandy')
+        self.tick(1, 'B', 'oneputt')
+        self.tick(2, 'A', 'oneputt')
         self.assertEqual(self.hand('B')['cards'][0]['rank'], d[0][0])
-        self.tick(1, 'A', 'sandy')          # an earlier spot appears
+        self.tick(1, 'A', 'oneputt')          # an earlier spot appears
         self.assertEqual(self.hand('A')['cards'][0]['rank'], d[0][0])
         self.assertEqual(self.hand('B')['cards'][0]['rank'], d[1][0])
 
@@ -190,8 +229,8 @@ class DealTests(_Base):
         self.assertEqual(self.hand('B')['n_cards'], 1)
 
     def test_only_ticked_kinds_are_accepted(self):
-        self.tick(1, 'A', 'birdie', 'greenie', 'pocket', 'sandy')
-        self.assertEqual(self.hand('A')['n_cards'], 1)     # sandy only
+        self.tick(1, 'A', 'birdie', 'greenie', 'pocket', 'oneputt')
+        self.assertEqual(self.hand('A')['n_cards'], 1)     # one-putt only
 
     def test_cannot_be_set_up_beside_spots(self):
         self.round.active_games = ['spots', 'poker_golf']
@@ -239,7 +278,7 @@ class DeckEmptyTests(_Base):
         # by giving every golfer a one-putt, sandy and an eagle on many holes.
         for h in range(1, 19):
             for n in 'ABCD':
-                self.tick(h, n, 'sandy', 'oneputt')
+                self.tick(h, n, 'oneputt', 'chipin')
                 self.score(h, n, 4)
 
     def test_settles_the_moment_the_52nd_card_goes_out(self):
@@ -248,7 +287,6 @@ class DeckEmptyTests(_Base):
         self.assertEqual(s['deck']['left'], 0)
         self.assertTrue(s['settled'])
         self.assertTrue(s['deck_empty'])
-        # 8 cards a hole, plus birdies on the par 5s, so it ends well early
         self.assertLess(s['settled_on'], 8)
         self.assertEqual(s['last_card']['hole'], s['settled_on'])
         self.assertEqual(s['deck']['dealt'], 52)
@@ -293,7 +331,7 @@ class PokerFixtureRegenTests(_Base):
                   indent=1)
         for h in range(1, 19):
             for n in 'ABCD':
-                self.tick(h, n, 'sandy', 'oneputt')
+                self.tick(h, n, 'oneputt', 'chipin')
                 self.score(h, n, 4)
         done = poker_golf_summary(self.fs)
         json.dump(done, open(os.path.join(out, 'poker_golf_settled.json'), 'w'),

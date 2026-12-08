@@ -73,9 +73,36 @@
  ],
  "birdie_basis": "gross",
  "net_percent": 100,
+ "sandy_ok": [
+  {
+   "player_id": 1,
+   "hole": 1,
+   "ok": true
+  },
+  {
+   "player_id": 1,
+   "hole": 3,
+   "ok": true
+  },
+  {
+   "player_id": 2,
+   "hole": 3,
+   "ok": false
+  },
+  {
+   "player_id": 3,
+   "hole": 3,
+   "ok": false
+  },
+  {
+   "player_id": 4,
+   "hole": 3,
+   "ok": false
+  }
+ ],
  "deck": {
-  "dealt": 4,
-  "left": 48,
+  "dealt": 3,
+  "left": 49,
   "total": 52
  },
  "settled": false,
@@ -111,9 +138,9 @@
      "best": true
     },
     {
-     "rank": 8,
-     "suit": "c",
-     "label": "8\u2663",
+     "rank": 2,
+     "suit": "s",
+     "label": "2\u2660",
      "best": true
     }
    ],
@@ -133,9 +160,9 @@
       "label": "4\u2660"
      },
      {
-      "rank": 8,
-      "suit": "c",
-      "label": "8\u2663"
+      "rank": 2,
+      "suit": "s",
+      "label": "2\u2660"
      }
     ]
    },
@@ -148,26 +175,9 @@
    "player_id": 2,
    "name": "B",
    "short_name": "B",
-   "cards": [
-    {
-     "rank": 2,
-     "suit": "s",
-     "label": "2\u2660",
-     "best": true
-    }
-   ],
-   "n_cards": 1,
-   "best": {
-    "name": "Two high",
-    "category": 0,
-    "five": [
-     {
-      "rank": 2,
-      "suit": "s",
-      "label": "2\u2660"
-     }
-    ]
-   },
+   "cards": [],
+   "n_cards": 0,
+   "best": null,
    "penalties": 1,
    "penalty_amount": 2.0,
    "net": 0.0,
@@ -233,20 +243,6 @@
     {
      "player_id": 2,
      "short_name": "B",
-     "event": "sandy",
-     "label": "Sandy",
-     "penalty": false,
-     "cards": [
-      {
-       "rank": 2,
-       "suit": "s",
-       "label": "2\u2660"
-      }
-     ]
-    },
-    {
-     "player_id": 2,
-     "short_name": "B",
      "event": "threeputt",
      "label": "3-putt",
      "penalty": true,
@@ -265,9 +261,9 @@
      "penalty": false,
      "cards": [
       {
-       "rank": 8,
-       "suit": "c",
-       "label": "8\u2663"
+       "rank": 2,
+       "suit": "s",
+       "label": "2\u2660"
       }
      ]
     }
@@ -280,9 +276,9 @@
   "player_id": 1,
   "short_name": "A",
   "card": {
-   "rank": 8,
-   "suit": "c",
-   "label": "8\u2663"
+   "rank": 2,
+   "suit": "s",
+   "label": "2\u2660"
   }
  },
  "ticks": [

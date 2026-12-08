@@ -196,20 +196,19 @@ class _PokerGolfSetupScreenState extends State<PokerGolfSetupScreen> {
             controlAffinity: ListTileControlAffinity.leading,
             dense: true,
           ),
-        _section('BIRDIES AND EAGLES COUNT'),
-        SegmentedButton<String>(
-          showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: 'gross', label: Text('Gross')),
-            ButtonSegment(value: 'net_so', label: Text('Net (SO)')),
-          ],
-          selected: {_basis},
-          onSelectionChanged: (s) => setState(() => _basis = s.first),
+        _section('BIRDIES, EAGLES AND SANDIES'),
+        CheckboxListTile(
+          value: _basis == 'net_so',
+          onChanged: (v) => setState(() => _basis = v == true ? 'net_so' : 'gross'),
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: const Text('Poker Golf uses strokes off'),
+          subtitle: Text(_basis == 'net_so'
+              ? 'Birdie, eagle and sandy are measured net, off the low golfer '
+                  '(the group\u2019s allowance). A sandy needs net par or better.'
+              : 'Unchecked plays it gross: birdie, eagle and sandy are measured '
+                  'on the score as hit. A sandy needs par or better.'),
         ),
-        const SizedBox(height: 4),
-        Text('The same rule as Spots: Net is at the group’s allowance.',
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         _section('PENALTIES, INTO THE POT'),
         for (final c in pens)
           CheckboxListTile(

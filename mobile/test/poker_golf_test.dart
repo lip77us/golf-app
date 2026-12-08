@@ -19,6 +19,8 @@ Widget _wrap(Widget w) => MaterialApp(
     home: Scaffold(body: SingleChildScrollView(child: w)));
 
 void main() {
+  sandyTests();
+  basisTests();
   group('parsing the server\'s summary', () {
     test('mid round', () {
       final s = _load('poker_golf_mid.json');
@@ -171,6 +173,89 @@ void main() {
     test('the leaderboard has a Poker tab', () {
       final src = File('lib/screens/leaderboard_screen.dart').readAsStringSync();
       expect(src, contains("case 'poker_golf'"));
+    });
+  });
+}
+
+void sandyTests() {
+  group('a sandy needs par', () {
+    PokerGolfSummary withOk(List<Map<String, Object>> ok) =>
+        PokerGolfSummary.fromJson({
+          ...jsonDecode(File('test/fixtures/poker_golf_mid.json').readAsStringSync())
+              as Map<String, dynamic>,
+          'sandy_ok': ok,
+        });
+
+    test('madeParOn is null until his score is in, then the server\'s answer',
+        () {
+      final s = withOk([
+        {'player_id': 1, 'hole': 1, 'ok': true},
+        {'player_id': 2, 'hole': 1, 'ok': false},
+      ]);
+      expect(s.madeParOn(1, 1), isTrue);
+      expect(s.madeParOn(2, 1), isFalse);
+      expect(s.madeParOn(3, 1), isNull);
+    });
+
+    testWidgets('the sandy row is disabled and says why', (t) async {
+      await t.pumpWidget(_wrap(const SizedBox(
+        height: 600,
+        child: PokerTickSheet(
+          title: 'Paul L · hole 5',
+          firstName: 'Paul',
+          offered: [
+            PokerCatalogEntry(
+                slug: 'sandy', label: 'Sandy', cards: 1, penalty: false, entry: 'tick'),
+            PokerCatalogEntry(
+                slug: 'oneputt', label: 'One-putt', cards: 1, penalty: false, entry: 'tick'),
+          ],
+          initial: {'sandy'},
+          penalty: 2,
+          sandyBlocked: 'Needs net par or better',
+        ),
+      )));
+      expect(find.text('Needs net par or better'), findsOneWidget);
+      final sandy = t.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'Sandy'));
+      expect(sandy.onChanged, isNull);
+      expect(sandy.value, isFalse);        // the blocked tick is not offered
+      final one = t.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'One-putt'));
+      expect(one.onChanged, isNotNull);
+    });
+
+    testWidgets('while the score is not in it is ticked but says it waits',
+        (t) async {
+      await t.pumpWidget(_wrap(const SizedBox(
+        height: 600,
+        child: PokerTickSheet(
+          title: 'x',
+          firstName: 'Paul',
+          offered: [
+            PokerCatalogEntry(
+                slug: 'sandy', label: 'Sandy', cards: 1, penalty: false, entry: 'tick'),
+          ],
+          initial: {},
+          penalty: 2,
+          sandyNote: 'counts once his score is in, at par or better',
+        ),
+      )));
+      expect(find.textContaining('counts once his score is in'), findsOneWidget);
+      final sandy = t.widget<CheckboxListTile>(find.byType(CheckboxListTile));
+      expect(sandy.onChanged, isNotNull);
+    });
+  });
+}
+
+void basisTests() {
+  group('the strokes-off checkbox', () {
+    test('the setup screen has one checkbox for birdie, eagle and sandy', () {
+      final src =
+          File('lib/screens/poker_golf_setup_screen.dart').readAsStringSync();
+      expect(src, contains('Poker Golf uses strokes off'));
+      expect(src, isNot(contains('Sandy needs par or better')));
+      expect(src, isNot(contains('sandyNeedsPar')));
+      // it maps to the server's own basis names
+      expect(src, contains("'net_so'"));
+      expect(src, contains("'gross'"));
     });
   });
 }

@@ -19,7 +19,9 @@ Events
   penalties    ball in pocket (from the score) · 3-putt (ticked)
 
 Each spot counts on its own: a one-putt birdie deals 2.  An eagle is 2, not
-2 + 1.  Birdie and eagle are read off the score — Gross or Net (strokes off).
+2 + 1.  Birdie, eagle and sandy are all measured on ONE basis the group picks at
+setup — Gross, or Net with strokes off — and a sandy (par or better after
+the bunker) deals only once the score is in and makes par on that basis.
 
 Hands: the best five of what a golfer holds.  Fewer than five compare as they
 are, in normal poker order with kickers counted, and a longer hand wins only
@@ -302,6 +304,28 @@ def _pockets(foursome, real_members, par_si) -> set:
     return out
 
 
+def par_check(foursome, game, real_members, par_si) -> dict:
+    """{(player_id, hole): True/False} — did he make par or better, on the
+    game's basis (gross, or net with strokes off)?  Only SCORED holes appear,
+    so a missing key means "the score is not in yet"."""
+    from scoring.models import HoleScore
+    from services.spot_types import so_strokes_by_hole
+    so = (so_strokes_by_hole(real_members, game.net_percent, par_si)
+          if game.birdie_basis == 'net_so' else {})
+    out = {}
+    rows = HoleScore.objects.filter(
+        foursome=foursome, player__is_phantom=False).exclude(gross_score=None)
+    for r in rows:
+        par = par_si.get(r.hole_number, (0, 0))[0]
+        if not par:
+            continue
+        score = int(r.gross_score)
+        if game.birdie_basis == 'net_so':
+            score -= so.get(r.player_id, {}).get(r.hole_number, 0)
+        out[(r.player_id, r.hole_number)] = score <= par
+    return out
+
+
 def _events_by_hole(foursome, game, real_members, par_si) -> dict:
     """{hole: {player_id: [event slug, ...]}} — every dealing and penalty
     event, each golfer's list already in the design's order."""
@@ -325,9 +349,17 @@ def _events_by_hole(foursome, game, real_members, par_si) -> dict:
         for hole, (pid, _worth) in plan['awards'].items():
             add(pid, hole, 'greenie')
 
+    pars = par_check(foursome, game, real_members, par_si)
     for t in game.ticks.all():
-        if t.kind in in_play:
-            add(t.player_id, t.hole_number, t.kind)
+        if t.kind not in in_play:
+            continue
+        # A sandy is a par or better after the bunker: it deals only once the
+        # score is in and qualifies. The tick is kept, so a corrected score
+        # brings the card back.
+        if (t.kind == 'sandy'
+                and not pars.get((t.player_id, t.hole_number), False)):
+            continue
+        add(t.player_id, t.hole_number, t.kind)
 
     if 'pocket' in in_play:
         for pid, hole in _pockets(foursome, real_members, par_si):
@@ -433,6 +465,7 @@ def _empty(foursome) -> dict:
         'ante': 10.0, 'penalty': 2.0, 'types': default_types(),
         'catalogue': _catalogue(),
         'birdie_basis': 'gross', 'net_percent': 100,
+        'sandy_ok': [],
         'deck': {'dealt': 0, 'left': DECK_SIZE, 'total': DECK_SIZE},
         'settled': False, 'settled_on': None,
         'pot': {'antes': 0.0, 'ante_count': len(members), 'penalties': 0.0,
@@ -544,6 +577,10 @@ def poker_golf_summary(foursome) -> dict:
         'ante': float(game.ante), 'penalty': float(game.penalty),
         'types': list(game.types or []), 'catalogue': _catalogue(),
         'birdie_basis': game.birdie_basis, 'net_percent': game.net_percent,
+        'sandy_ok': [{'player_id': pid, 'hole': h, 'ok': ok}
+                     for (pid, h), ok in sorted(
+                         par_check(foursome, game, real_members,
+                                   par_si).items())],
         'deck': {'dealt': d['dealt'], 'left': DECK_SIZE - d['dealt'],
                  'total': DECK_SIZE},
         'settled': settled, 'settled_on': d['empty_on'],

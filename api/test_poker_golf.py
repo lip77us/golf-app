@@ -69,6 +69,24 @@ class PokerGolfEndpointTests(TestCase):
         self.setup_game(ante='20')
         self.assertEqual(PokerGolfGame.objects.get(foursome=self.fs).seed, seed)
 
+    def test_basis_is_a_setup_option_and_is_reported(self):
+        self.assertEqual(self.setup_game(birdie_basis='net_so')
+                         .data['birdie_basis'], 'net_so')
+        self.assertEqual(self.setup_game().data['birdie_basis'], 'gross')
+
+    def test_a_sandy_without_a_par_deals_nothing_and_the_summary_says_so(self):
+        self.setup_game()
+        HoleScore.objects.create(foursome=self.fs, player_id=self.ids[0],
+                                 hole_number=2, gross_score=6)   # a double
+        r = self.client.post(self.url('api-poker-golf-tick'), {
+            'hole_number': 2,
+            'entries': [{'player_id': self.ids[0], 'kinds': ['sandy']}]},
+            format='json')
+        a = next(p for p in r.data['players'] if p['player_id'] == self.ids[0])
+        self.assertEqual(a['n_cards'], 0)
+        ok = {(x['player_id'], x['hole']): x['ok'] for x in r.data['sandy_ok']}
+        self.assertFalse(ok[(self.ids[0], 2)])
+
     def test_refused_beside_spots(self):
         self.round.active_games = ['spots', 'poker_golf']
         self.round.save()
@@ -78,6 +96,8 @@ class PokerGolfEndpointTests(TestCase):
 
     def test_tick_then_get_shows_the_card(self):
         self.setup_game()
+        HoleScore.objects.create(foursome=self.fs, player_id=self.ids[0],
+                                 hole_number=2, gross_score=4)   # a par
         r = self.client.post(self.url('api-poker-golf-tick'), {
             'hole_number': 2,
             'entries': [{'player_id': self.ids[0], 'kinds': ['sandy']}]},
@@ -118,6 +138,8 @@ class PokerGolfEndpointTests(TestCase):
     def test_it_settles_zero_sum_into_the_round(self):
         self.setup_game()
         from services.poker_golf import tally_ticks
+        HoleScore.objects.create(foursome=self.fs, player_id=self.ids[0],
+                                 hole_number=1, gross_score=4)
         tally_ticks(self.fs, 1, [{'player_id': self.ids[0],
                                   'kinds': ['sandy']}])
         self.round.status = 'complete'

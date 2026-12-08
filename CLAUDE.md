@@ -13551,6 +13551,12 @@ foursome, **never beside Spots** (catalog `excludes` both ways; the server's
   correction quietly changes the hands (no "redealt" message). The seed survives a
   setup edit, so changing the ante does not redeal. `PokerGolfTick` /
   `PokerGolfGreenie` hold what is captured by hand (`games/0112`).
+- **One basis for the score-based spots (Paul, 8 Dec):** a single setup checkbox,
+  **"Poker Golf uses strokes off"**, governs birdie, eagle AND sandy; unchecked plays
+  them gross. A **sandy deals only once the score is in and makes par or better on
+  that basis** (net par under strokes off); the tick is kept, so a corrected score
+  brings the card back. The sheet greys Sandy out (`sandy_ok` in the summary) when he
+  did not make it. A chip-in eagle deals both (eagle 2 + chip-in 2).
 - **Hands:** best five of what a golfer holds; fewer than five compare as they
   are, kickers counted, longer wins only when equal so far (AA2 > AA; AA beats a
   pair of 4s in 6). Straights/flushes need five. A golfer with no cards cannot win

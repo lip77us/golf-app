@@ -210,6 +210,10 @@ class PokerGolfSummary {
   final List<({int playerId, int hole, String kind})> ticks;
   final List<PokerGreenieHole> greenie;
 
+  /// A sandy only deals when the score makes par or better (gross, or net on
+  /// the game's basis). `sandyOk` is the server's answer per scored hole.
+  final List<({int playerId, int hole, bool ok})> sandyOk;
+
   const PokerGolfSummary({
     required this.configured,
     required this.status,
@@ -237,7 +241,16 @@ class PokerGolfSummary {
     required this.lastCard,
     required this.ticks,
     required this.greenie,
+    this.sandyOk = const [],
   });
+
+  /// Did he make par or better on the hole? Null while his score is not in.
+  bool? madeParOn(int playerId, int hole) {
+    for (final x in sandyOk) {
+      if (x.playerId == playerId && x.hole == hole) return x.ok;
+    }
+    return null;
+  }
 
   bool plays(String slug) => types.contains(slug);
 
@@ -349,6 +362,14 @@ class PokerGolfSummary {
       greenie: [
         for (final g in ((j['greenie'] as Map?)?['holes'] as List? ?? []))
           PokerGreenieHole.fromJson(g as Map<String, dynamic>)
+      ],
+      sandyOk: [
+        for (final x in (j['sandy_ok'] as List? ?? []))
+          (
+            playerId: ((x as Map)['player_id'] as num).toInt(),
+            hole: (x['hole'] as num).toInt(),
+            ok: x['ok'] as bool? ?? false,
+          )
       ],
     );
   }

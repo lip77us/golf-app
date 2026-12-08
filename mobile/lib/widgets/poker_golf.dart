@@ -114,6 +114,12 @@ class PokerTickSheet extends StatefulWidget {
   final double penalty;
   final bool greenieOnThisHole;
 
+  /// Why Sandy cannot be ticked (the golfer did not make par), or null.
+  final String? sandyBlocked;
+
+  /// Shown under Sandy while his score is not in yet.
+  final String? sandyNote;
+
   const PokerTickSheet({
     super.key,
     required this.title,
@@ -122,6 +128,8 @@ class PokerTickSheet extends StatefulWidget {
     required this.initial,
     required this.penalty,
     this.greenieOnThisHole = false,
+    this.sandyBlocked,
+    this.sandyNote,
   });
 
   @override
@@ -129,7 +137,10 @@ class PokerTickSheet extends StatefulWidget {
 }
 
 class _PokerTickSheetState extends State<PokerTickSheet> {
-  late final Set<String> _picked = {...widget.initial};
+  late final Set<String> _picked = {
+    for (final k in widget.initial)
+      if (!(k == 'sandy' && widget.sandyBlocked != null)) k
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -161,10 +172,18 @@ class _PokerTickSheetState extends State<PokerTickSheet> {
             for (final e in deals)
               CheckboxListTile(
                 value: _picked.contains(e.slug),
-                onChanged: (on) => setState(() =>
-                    on == true ? _picked.add(e.slug) : _picked.remove(e.slug)),
+                onChanged: (e.slug == 'sandy' && widget.sandyBlocked != null)
+                    ? null
+                    : (on) => setState(() => on == true
+                        ? _picked.add(e.slug)
+                        : _picked.remove(e.slug)),
                 title: Text(e.label),
-                subtitle: Text(_cards(e.cards)),
+                subtitle: Text(
+                    e.slug == 'sandy' && widget.sandyBlocked != null
+                        ? widget.sandyBlocked!
+                        : e.slug == 'sandy' && widget.sandyNote != null
+                            ? '${_cards(e.cards)} · ${widget.sandyNote}'
+                            : _cards(e.cards)),
                 controlAffinity: ListTileControlAffinity.trailing,
                 dense: true,
               ),
@@ -761,12 +780,24 @@ mixin PokerGolfCaptureMixin<T extends StatefulWidget> on State<T> {
       _pokerMoan('Nothing is ticked by hand in this round.');
       return;
     }
+    // A sandy is a par or better after the bunker: greyed out when his score
+    // is in and does not make it, with a note while the score is not in yet.
+    final basis = s.birdieBasis == 'net_so' ? 'net par' : 'par';
+    final made = s.madeParOn(pid, hole);
+    final blocked = (made == false)
+        ? 'Needs $basis or better'
+        : null;
+    final note = (made == null)
+        ? 'counts once his score is in, at $basis or better'
+        : null;
     setState(() => _pokerOpenFor = pid);
     final picked = await showModalBottomSheet<List<String>>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
       builder: (_) => PokerTickSheet(
+        sandyBlocked: blocked,
+        sandyNote: note,
         title: '$name · hole $hole',
         firstName: first,
         offered: offered,
