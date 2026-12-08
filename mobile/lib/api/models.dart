@@ -1110,6 +1110,9 @@ class Membership {
   /// (delegated cross-account score entry, Friends Phase 2b).
   final bool isScorer;
 
+  /// Hides this golfer's round from HIS followers (Follow a golfer).
+  final bool privateFromFollowers;
+
   /// Mid-round withdrawal: the last hole this player completed before
   /// withdrawing ("can't continue").  Null = played the full round.  They're
   /// not expected on holes after this; their earlier scores stand.
@@ -1141,6 +1144,7 @@ class Membership {
     this.cupTeamColour,
     this.cupTeamName,
     this.isScorer = false,
+    this.privateFromFollowers = false,
     this.withdrewAfterHole,
     this.withdrewKilledNextHole = false,
     this.comboTeeByHole = const {},
@@ -1160,6 +1164,7 @@ class Membership {
         cupTeamColour: j['cup_team_colour'] as String?,
         cupTeamName:   j['cup_team_name']   as String?,
         isScorer:      j['is_scorer'] as bool? ?? false,
+        privateFromFollowers: j['private_from_followers'] as bool? ?? false,
         withdrewAfterHole:      j['withdrew_after_hole'] as int?,
         withdrewKilledNextHole: j['withdrew_killed_next_hole'] as bool? ?? false,
         comboTeeByHole: {
@@ -13976,4 +13981,96 @@ class SoloHoleCard {
       finalNote: fin['note'] as String? ?? '',
     );
   }
+}
+
+
+/// One row of Settings > Following: somebody who follows me, I follow, or
+/// who is asking.  `status` is `requested` or `approved`.
+class FollowRow {
+  final int id;
+  final int userId;
+  final String name;
+  final String status;
+  /// Normalized phone of a golfer I follow, so the golfer sheet can match it
+  /// to a roster entry.  Empty on the requests and followers lists.
+  final String phone;
+  /// "Playing now · Claremont, thru 7" — only for a golfer I follow.
+  final String? playingNow;
+
+  const FollowRow({
+    required this.id,
+    required this.userId,
+    required this.name,
+    required this.status,
+    this.phone = '',
+    this.playingNow,
+  });
+
+  bool get isApproved => status == 'approved';
+
+  factory FollowRow.fromJson(Map<String, dynamic> j) {
+    final pn = j['playing_now'] as Map<String, dynamic>?;
+    return FollowRow(
+      id: j['id'] as int,
+      userId: j['user_id'] as int,
+      name: j['name'] as String? ?? '',
+      status: j['status'] as String? ?? 'requested',
+      phone: j['phone'] as String? ?? '',
+      playingNow: pn == null
+          ? null
+          : 'Playing now · ${pn['course']}, thru ${pn['thru']}',
+    );
+  }
+}
+
+/// GET /api/following/.
+class FollowingData {
+  final List<FollowRow> requests;
+  final List<FollowRow> following;
+  final List<FollowRow> followers;
+  final int followerCount;
+
+  const FollowingData({
+    this.requests = const [],
+    this.following = const [],
+    this.followers = const [],
+    this.followerCount = 0,
+  });
+
+  static const empty = FollowingData();
+
+  /// My follow of the golfer with this phone, or null.
+  FollowRow? followOf(String? phone) {
+    final n = normalizedPhone(phone);
+    if (n.isEmpty) return null;
+    for (final f in following) {
+      if (f.phone == n) return f;
+    }
+    return null;
+  }
+
+  factory FollowingData.fromJson(Map<String, dynamic> j) {
+    List<FollowRow> rows(String k) => [
+          for (final r in (j[k] as List? ?? const []))
+            FollowRow.fromJson(r as Map<String, dynamic>)
+        ];
+    return FollowingData(
+      requests: rows('requests'),
+      following: rows('following'),
+      followers: rows('followers'),
+      followerCount: j['follower_count'] as int? ?? 0,
+    );
+  }
+}
+
+/// A phone reduced to E.164 the way the server does (US default), so a roster
+/// number and a followed golfer's number compare equal.
+String normalizedPhone(String? raw) {
+  final d = (raw ?? '').replaceAll(RegExp(r'[^0-9+]'), '');
+  if (d.isEmpty) return '';
+  if (d.startsWith('+')) return d;
+  final digits = d.replaceAll('+', '');
+  if (digits.length == 10) return '+1$digits';
+  if (digits.length == 11 && digits.startsWith('1')) return '+$digits';
+  return '+$digits';
 }

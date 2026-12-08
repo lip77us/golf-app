@@ -323,6 +323,27 @@ class ApiClient {
     return InviteInfo.fromJson(data as Map<String, dynamic>);
   }
 
+  // ── Follow a golfer ────────────────────────────────────────────────────
+  Future<FollowingData> getFollowing() async =>
+      FollowingData.fromJson(await _get('/following/') as Map<String, dynamic>);
+
+  /// Ask to follow a roster golfer who is on Halved.  Returns the new status
+  /// (`approved` when each of you already has the other, else `requested`).
+  Future<String> requestFollow(int playerId) async {
+    final d = await _post('/following/request/', {'player_id': playerId});
+    return (d as Map<String, dynamic>)['status'] as String;
+  }
+
+  Future<void> approveFollow(int id) async => _post('/following/$id/', {});
+
+  /// Decline, unfollow or remove a follower — the same call for all three.
+  Future<void> deleteFollow(int id) async => _delete('/following/$id/');
+
+  Future<void> setPrivateFromFollowers(
+          int foursomeId, int playerId, bool isPrivate) async =>
+      _post('/foursomes/$foursomeId/private-from-followers/',
+          {'player_id': playerId, 'private': isPrivate});
+
   /// Submit a "suggest a new game" note. Stored server-side for review.
   Future<void> submitGameSuggestion({
     String gameName = '',

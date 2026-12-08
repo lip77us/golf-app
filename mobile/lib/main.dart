@@ -94,6 +94,7 @@ import 'screens/splash_screen.dart';
 import 'screens/quota_nassau_screen.dart';
 import 'screens/confirm_tees_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/following_screen.dart';
 import 'screens/manage_courses_screen.dart';
 
 /// The app-wide Halved brand theme (docs/Halved-Brand-Guidelines.md): light
@@ -649,6 +650,8 @@ class _GolfAppState extends State<GolfApp> {
         return page((_) => const GameSuggestionScreen());
       case '/settings':
         return page((_) => const SettingsScreen());
+      case '/following':
+        return page((_) => const FollowingScreen());
       case '/manage-courses':
         return page((_) => const ManageCoursesScreen());
       case '/round':

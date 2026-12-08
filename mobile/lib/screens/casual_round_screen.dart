@@ -26,6 +26,7 @@ import '../widgets/add_players_body.dart';
 import '../widgets/all_golfers_sheet.dart';
 import '../widgets/new_golfer_sheet.dart';
 import '../widgets/dashed_border.dart';
+import '../widgets/follow_widgets.dart';
 
 class CasualRoundScreen extends StatefulWidget {
   /// "Play it again" from the home: the golfers of a recent round and the game
@@ -45,6 +46,9 @@ class _CasualRoundScreenState extends State<CasualRoundScreen> {
   bool _loading = true;
   Object? _error;
   bool _creating = false;
+  /// Followers I have, and whether this round is hidden from them.
+  int _followerCount = 0;
+  bool _privateRound = false;
 
   /// The selection the screen made for ITSELF on load — the logged-in golfer.
   /// Backing out with only that picked loses nothing, so it is not "work" and
@@ -206,6 +210,14 @@ class _CasualRoundScreenState extends State<CasualRoundScreen> {
     _loadData();
     _loadGameHistory();
     _loadRegulars();
+    _loadFollowers();
+  }
+
+  Future<void> _loadFollowers() async {
+    try {
+      final f = await context.read<AuthProvider>().client.getFollowing();
+      if (mounted) setState(() => _followerCount = f.followerCount);
+    } catch (_) {/* no line rather than an error */}
   }
 
   /// Fetch the golfer's game history for the guess. Failing is fine — the
@@ -829,6 +841,18 @@ class _CasualRoundScreenState extends State<CasualRoundScreen> {
       );
 
       if (!mounted) return;
+      if (_privateRound && _followerCount > 0) {
+        // Best effort: a failure here must not stop the round being made.
+        try {
+          final me = context.read<AuthProvider>().player?.id;
+          final fs = launch.firstFoursome;
+          if (me != null && fs != null) {
+            await context.read<AuthProvider>().client
+                .setPrivateFromFollowers(fs.id, me, true);
+          }
+        } catch (_) {}
+        if (!mounted) return;
+      }
       // The game is texted at Start round, not when a golfer is added: one
       // Messages draft to every guest with a number, sent from his own phone.
       {
@@ -978,7 +1002,16 @@ class _CasualRoundScreenState extends State<CasualRoundScreen> {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: Row(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          // One quiet line, only for a golfer who has followers, on the last
+          // step: nothing to tap if you do not care.
+          if (_step == _teeStep && _followerCount > 0)
+            PrivateFromFollowersLine(
+              followers: _followerCount,
+              isPrivate: _privateRound,
+              onChanged: (v) => setState(() => _privateRound = v),
+            ),
+          Row(
           children: [
             if (_step > 0)
               OutlinedButton(
@@ -1052,6 +1085,7 @@ class _CasualRoundScreenState extends State<CasualRoundScreen> {
               ),
           ],
         ),
+        ]),
       ),
     );
   }

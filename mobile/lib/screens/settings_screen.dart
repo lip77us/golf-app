@@ -417,6 +417,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: _pickHomeCourse,
                   ),
                 ],
+                _sectionHeader('Following'),
+                ListTile(
+                  leading: const Icon(Icons.visibility_outlined),
+                  title: const Text('Following'),
+                  subtitle: Text(
+                    'Golfers you follow, and who follows you',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).pushNamed('/following'),
+                ),
                 _sectionHeader('Privacy'),
                 SwitchListTile(
                   title: const Text('Findable by name'),

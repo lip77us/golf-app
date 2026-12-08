@@ -2234,6 +2234,37 @@ class _FoursomeCard extends StatelessWidget {
   ///
   /// No confirmation: it is a label, it is reversible from the same menu, and
   /// it changes nothing that has been scored.
+  /// My own membership in this group, or null when I am not playing in it.
+  Membership? _myMembership(BuildContext context) {
+    final me = context.read<AuthProvider>().player?.id;
+    if (me == null) return null;
+    for (final m in foursome.memberships) {
+      if (m.player.id == me) return m;
+    }
+    return null;
+  }
+
+  Future<void> _togglePrivate(BuildContext context) async {
+    final m = _myMembership(context);
+    if (m == null) return;
+    final want = !m.privateFromFollowers;
+    try {
+      await context.read<AuthProvider>().client
+          .setPrivateFromFollowers(foursome.id, m.player.id, want);
+      onGamesChanged();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(want
+            ? 'Private: only your group can see this round.'
+            : 'Your followers can see this round again.'),
+      ));
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(friendlyError(e))));
+    }
+  }
+
   Future<void> _togglePaperCard(BuildContext context) async {
     final want = !foursome.paperCard;
     try {
@@ -2562,6 +2593,16 @@ class _FoursomeCard extends StatelessWidget {
         _SettingsItem(Icons.edit_outlined,
             isTeamPlayRound ? 'Rename team' : 'Rename group', '',
             () => _renameGroup(context, foursome)),
+      if (_myMembership(context) != null)
+        _SettingsItem(
+            _myMembership(context)!.privateFromFollowers
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
+            _myMembership(context)!.privateFromFollowers
+                ? 'Show this round to my followers'
+                : 'Hide this round from my followers',
+            '',
+            () => _togglePrivate(context)),
       if (canManage && allFoursomes.length > 1)
         _SettingsItem(Icons.flag_outlined, 'Set starting hole',
             foursome.startingHole == null

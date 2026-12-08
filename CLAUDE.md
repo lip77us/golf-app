@@ -13473,10 +13473,21 @@ category `follow`.
   `via_follow` rows, so a direct invite survives.
 - Tests: `api/test_follow_a_golfer.py`.
 
-**Not built:** the Following Live Activity (1 / 2-3 / 4+ states, Swift), every
-app screen (golfer sheet Follow card, My Golfers + Home request cards, Settings >
-Following, the setup Private switch and round-menu item). **Caveat:** iOS FCM
-tokens never register in production (push is Android-only) and activity
+**App screens built (8 Dec 2026):** `widgets/follow_widgets.dart` (`FollowCard`,
+`FollowRequestCard` dark/white, `PrivateFromFollowersLine`), the Follow card in
+the My Golfers golfer sheet (`IndexSheet.header`; shown only for On-Halved golfers
+other than you, matched to a follow by normalized phone), the dark request card
+at the top of My Golfers, the white request card at the top of Home (not part of
+the saved home, so a stale one is never drawn), `screens/following_screen.dart`
+(Settings > Following, route `/following`), the Private line above Configure
+Round (casual setup, only when `follower_count > 0`, applied after the round is
+created), and a "Hide/Show this round from my followers" item in the round hub's
+settings list. Tests: `mobile/test/follow_a_golfer_test.dart`.
+
+**Not built:** the Following Live Activity (1 / 2-3 / 4+ states, Swift). The
+Private line is on the CASUAL setup only (tournament wizard not wired). The
+"teed off" push needs a deploy of the server half, which is live. **Caveat:**
+iOS FCM tokens never register in production (push is Android-only) and activity
 push-to-start has never converted, so on iPhone the "teed off" notification and
 the lock-screen card are unproven end to end; the Watcher row and Shared with me
-work regardless.
+work regardless. Not seen on a device.

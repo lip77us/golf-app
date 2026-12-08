@@ -11,6 +11,7 @@ import '../theme/halved_brand.dart';
 import '../utils/home_data.dart';
 import '../utils/shared_round.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/follow_widgets.dart';
 import '../widgets/halved_marks.dart';
 import 'course_find_screen.dart';
 import 'profile_screen.dart';
@@ -79,9 +80,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await _refresh();
   }
 
+  /// Follow requests waiting on me.  Not part of the saved home: a stale
+  /// "wants to follow you" drawn from yesterday's cache would be wrong.
+  List<FollowRow> _requests = const [];
+
+  Future<void> _loadRequests() async {
+    try {
+      final f = await context.read<AuthProvider>().client.getFollowing();
+      if (mounted) setState(() => _requests = f.requests);
+    } catch (_) {/* no card rather than an error on the home */}
+  }
+
+  Future<void> _answerRequest(FollowRow r, {required bool approve}) async {
+    final c = context.read<AuthProvider>().client;
+    try {
+      approve ? await c.approveFollow(r.id) : await c.deleteFollow(r.id);
+    } catch (_) {}
+    await _loadRequests();
+  }
+
   Future<void> _refresh() async {
     final auth = context.read<AuthProvider>();
     final c = auth.client;
+    _loadRequests();
     try {
       // Rounds, tournaments and stats TOGETHER; the home is drawn from the
       // complete answer, so no empty state can appear while one is still out.
@@ -228,7 +249,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
-                  children: _sections(home),
+                  children: [
+                    // Above everything, scrolling with the page (not pinned),
+                    // and gone the moment nothing is waiting.
+                    FollowRequestCard(
+                      requests: _requests,
+                      onApprove: () =>
+                          _answerRequest(_requests.first, approve: true),
+                      onDecline: () =>
+                          _answerRequest(_requests.first, approve: false),
+                      onReview: () => Navigator.of(context)
+                          .pushNamed('/following')
+                          .then((_) => _loadRequests()),
+                    ),
+                    ..._sections(home),
+                  ],
                 ),
               ),
       ),

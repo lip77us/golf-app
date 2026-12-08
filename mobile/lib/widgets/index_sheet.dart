@@ -33,6 +33,7 @@ Future<IndexSheetResult?> showIndexSheet(
   String? nextFirstName,
   String? stepLabel,
   VoidCallback? onEditDetails,
+  Widget? header,
 }) =>
     showModalBottomSheet<IndexSheetResult>(
       context: context,
@@ -49,6 +50,7 @@ Future<IndexSheetResult?> showIndexSheet(
         nextFirstName: nextFirstName,
         stepLabel: stepLabel,
         onEditDetails: onEditDetails,
+        header: header,
       ),
     );
 
@@ -63,6 +65,9 @@ class IndexSheet extends StatefulWidget {
   final String? stepLabel;
   final VoidCallback? onEditDetails;
 
+  /// Drawn between the golfer's name and the index (the Follow card).
+  final Widget? header;
+
   const IndexSheet({
     super.key,
     required this.name,
@@ -73,6 +78,7 @@ class IndexSheet extends StatefulWidget {
     this.nextFirstName,
     this.stepLabel,
     this.onEditDetails,
+    this.header,
   });
 
   @override
@@ -192,6 +198,10 @@ class _IndexSheetState extends State<IndexSheet> {
                         color: Halved.pine, weight: FontWeight.w800))),
           ]),
           const SizedBox(height: 14),
+          if (widget.header != null) ...[
+            widget.header!,
+            const SizedBox(height: 10),
+          ],
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Text('INDEX',
                 style: Halved.body(color: Halved.muted, weight: FontWeight.w700)),

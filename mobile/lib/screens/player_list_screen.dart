@@ -17,6 +17,7 @@ import '../widgets/new_golfer_sheet.dart';
 import '../providers/auth_provider.dart';
 import '../utils/golfer_invite.dart';
 import '../widgets/error_view.dart';
+import '../widgets/follow_widgets.dart';
 import '../widgets/app_drawer.dart';
 import 'player_form_screen.dart';
 
@@ -35,6 +36,7 @@ class _PlayerListScreenState extends State<PlayerListScreen> {
   bool    _networkError = false;
   String  _search = '';
   RoundCounts _counts = const {};
+  FollowingData _follow = FollowingData.empty;
 
   @override
   void initState() {
@@ -52,6 +54,10 @@ class _PlayerListScreenState extends State<PlayerListScreen> {
         final c = await client.getRegulars();
         if (mounted) setState(() { _counts = c; });
       } catch (_) {/* no regulars yet */}
+      try {
+        final f = await client.getFollowing();
+        if (mounted) setState(() { _follow = f; });
+      } catch (_) {/* no follow cards rather than a failed roster */}
       // Best effort and deliberately AFTER the roster: this is a footnote
       // about where the list came from, and it must never be the reason the
       // list itself fails to draw.
@@ -74,6 +80,20 @@ class _PlayerListScreenState extends State<PlayerListScreen> {
   /// Shown HERE rather than behind a menu entry because this is the screen
   /// a handicap gets questioned on -- "that index is stale" is answered by
   /// the date the roster last came from Golf Genius.
+  Future<void> _answer(FollowRow r, {required bool approve}) async {
+    final client = context.read<AuthProvider>().client;
+    try {
+      approve ? await client.approveFollow(r.id) : await client.deleteFollow(r.id);
+      final f = await client.getFollowing();
+      if (mounted) setState(() { _follow = f; });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(friendlyError(e))));
+      }
+    }
+  }
+
   Widget _syncLine() {
     final imp = _lastImport;
     // Nothing at all until we know, and nothing ever for an account that has
@@ -218,8 +238,24 @@ class _PlayerListScreenState extends State<PlayerListScreen> {
   Future<void> _editIndex(PlayerProfile p) async {
     final auth = context.read<AuthProvider>();
     final me = auth.player;
+    final followed = _follow.followOf(p.phone);
+    final state = followed == null
+        ? FollowState.follow
+        : (followed.isApproved ? FollowState.following : FollowState.requested);
     final r = await showIndexSheet(
       context,
+      header: p.isOnApp && p.id != me?.id
+          ? _FollowHeader(
+              firstName: p.name.split(' ').first,
+              initial: state,
+              onFollow: () => auth.client.requestFollow(p.id),
+              onDone: () async {
+                try {
+                  final f = await auth.client.getFollowing();
+                  if (mounted) setState(() { _follow = f; });
+                } catch (_) {}
+              })
+          : null,
       name: p.name,
       currentStored: p.handicapIndex,
       owner: p.isOnApp ? IndexOwner.halved : (p.isGuest ? IndexOwner.guest : IndexOwner.saved),
@@ -355,6 +391,14 @@ class _PlayerListScreenState extends State<PlayerListScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
       children: [
+        FollowRequestCard(
+          dark: true,
+          requests: _follow.requests,
+          onApprove: () => _answer(_follow.requests.first, approve: true),
+          onDecline: () => _answer(_follow.requests.first, approve: false),
+          onReview: () => Navigator.of(context).pushNamed('/following')
+              .then((_) => _load()),
+        ),
         _syncLine(),
         if (regulars.isNotEmpty || isAdmin) ...[
           label('Your regulars', 'tap a golfer to update the index'),
@@ -460,4 +504,53 @@ class _PlayerListScreenState extends State<PlayerListScreen> {
       ],
     );
   }
+}
+
+
+/// The Follow card inside the golfer sheet.  Owns the tap so the sheet
+/// updates to Requested / Following at once, without closing.
+class _FollowHeader extends StatefulWidget {
+  final String firstName;
+  final FollowState initial;
+  final Future<String> Function() onFollow;
+  final Future<void> Function() onDone;
+  const _FollowHeader({
+    required this.firstName,
+    required this.initial,
+    required this.onFollow,
+    required this.onDone,
+  });
+
+  @override
+  State<_FollowHeader> createState() => _FollowHeaderState();
+}
+
+class _FollowHeaderState extends State<_FollowHeader> {
+  late FollowState _state = widget.initial;
+  bool _busy = false;
+
+  @override
+  Widget build(BuildContext context) => FollowCard(
+        firstName: widget.firstName,
+        state: _state,
+        busy: _busy,
+        onFollow: () async {
+          setState(() => _busy = true);
+          try {
+            final st = await widget.onFollow();
+            if (mounted) {
+              setState(() => _state =
+                  st == 'approved' ? FollowState.following : FollowState.requested);
+            }
+            await widget.onDone();
+          } catch (e) {
+            if (mounted) {
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(friendlyError(e))));
+            }
+          } finally {
+            if (mounted) setState(() => _busy = false);
+          }
+        },
+      );
 }
