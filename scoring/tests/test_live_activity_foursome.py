@@ -304,13 +304,12 @@ class TheContractTests(_Base):
         self.assertTrue(hasattr(mod, 'shamble_state'))
         self.assertNotIn('shamble', BUILDERS)
 
-    def test_the_card_is_gated_until_the_build_carrying_it_goes_out(self):
-        """A kind enters `UNSHIPPED_KINDS` with its builder and leaves in the
-        commit that bumps the build. These four games have NO card today, so
-        an ungated kind would replace nothing at all with a lock-screen nag
-        pointing at an update that does not exist."""
+    def test_the_card_is_no_longer_gated(self):
+        """Its layout has shipped since 2.9.x, and the gate was left on for
+        months after, so Scramble, Shamble, Better Ball and Irish Rumble built a
+        state and never sent it (found 8 Dec 2026)."""
         from services.live_activity_registry import UNSHIPPED_KINDS
-        self.assertIn(KIND, UNSHIPPED_KINDS)
+        self.assertNotIn(KIND, UNSHIPPED_KINDS)
 
     def test_every_slot_it_sends_decodes(self):
         from pathlib import Path

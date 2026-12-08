@@ -23,15 +23,16 @@ class _Lock(_PoolBase):
 
 
 class RegistrationTests(_Lock):
-    def test_its_own_kind_held_until_the_build_ships(self):
+    def test_its_own_kind_ships(self):
+        # Off the gate as of 3.1.0+72: the build carrying its layout is out.
         self.assertIn('multi_skins', BUILDERS)
         self.assertEqual(card_kind('multi_skins'), 'multi_skins')
-        self.assertIn('multi_skins', UNSHIPPED_KINDS)
+        self.assertNotIn('multi_skins', UNSHIPPED_KINDS)
 
-    def test_the_shipped_gate_withholds_it(self):
+    def test_the_round_has_a_board(self):
         self.round.primary_game = 'multi_skins'
         self.round.active_games = ['multi_skins']
-        self.assertFalse(round_has_board(self.round))
+        self.assertTrue(round_has_board(self.round))
 
 
 class BeforeAnyCloseTests(_Lock):

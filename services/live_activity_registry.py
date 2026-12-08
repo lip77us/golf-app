@@ -879,7 +879,12 @@ CARD_KIND = {'match_18': 'match', 'fourball': 'match',
 # lock-screen nag. It comes out in the commit that bumps the build carrying
 # the kind in `known` (the Swift side already lists it, drawn by the shared
 # board layout).
-UNSHIPPED_KINDS: set = {'foursome', 'multi_skins'}
+# Empty again as of 3.1.0+72 (8 Dec 2026). `foursome` had been left on the gate
+# for months after its layout shipped (the Swift has drawn it since 2.9.x), and
+# `multi_skins` came off with the first build carrying its layout — so Scramble,
+# Shamble, Better Ball, Irish Rumble and Multi-Group Skins were building a
+# state and never sending it.
+UNSHIPPED_KINDS: set = set()
 
 
 def card_kind(slug: str) -> str:
