@@ -138,6 +138,15 @@ class DealTests(_Base):
         self.tick(1, 'A', 'chipin')
         self.assertEqual(self.hand('A')['n_cards'], 3)      # birdie 1 + chip-in 2
 
+    def test_a_chip_in_eagle_deals_both(self):
+        """Eagle is 2 cards (off the score), chip-in is 2 more (ticked)."""
+        self.score(1, 'A', 2)                 # hole 1 is a par 4: an eagle
+        self.tick(1, 'A', 'chipin')
+        self.assertEqual(self.hand('A')['n_cards'], 4)
+        events = poker_golf_summary(self.fs)['holes'][0]['events']
+        self.assertEqual({e['event']: len(e['cards']) for e in events},
+                         {'eagle': 2, 'chipin': 2})
+
     def test_deal_order_is_hole_then_card_order_then_event_order(self):
         d = deck(101)
         self.tick(1, 'B', 'sandy')
