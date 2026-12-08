@@ -241,3 +241,57 @@ class OpeningFrameTests(_Base):
         c = APIClient(); c.force_authenticate(self.me)
         with mock.patch('services.live_activity_push.is_enabled', return_value=True):
             self.assertEqual(c.get('/api/live-activity/following-state/').data, {})
+
+
+class StartTokenDiagnosticsTests(_Base):
+    def _post(self, **body):
+        from rest_framework.test import APIClient
+        c = APIClient(); c.force_authenticate(self.me)
+        return c.post('/api/live-activity/start-token/',
+                      {'token': 'TOK1', **body}, format='json')
+
+    def test_the_phone_says_what_it_can_see(self):
+        self._post(ios_version='Version 17.4 (Build 21E219)',
+                   app_version='3.1.0+72', activities_enabled=False)
+        t = LiveActivityStartToken.objects.get(token='TOK1')
+        self.assertEqual(t.ios_version, 'Version 17.4 (Build 21E219)')
+        self.assertEqual(t.app_version, '3.1.0+72')
+        self.assertIs(t.activities_enabled, False)
+
+    def test_an_older_build_says_nothing_and_that_is_unknown_not_off(self):
+        self._post()
+        t = LiveActivityStartToken.objects.get(token='TOK1')
+        self.assertIsNone(t.activities_enabled)
+        self.assertEqual(t.ios_version, '')
+
+    def test_a_later_post_without_info_keeps_what_we_knew(self):
+        self._post(ios_version='17.4', activities_enabled=True)
+        self._post()
+        t = LiveActivityStartToken.objects.get(token='TOK1')
+        self.assertEqual(t.ios_version, '17.4')
+        self.assertIs(t.activities_enabled, True)
+
+    def test_apples_answer_is_kept_on_the_row(self):
+        from services import live_activity_push as push
+        LiveActivityStartToken.objects.create(user=self.me, token='TOK2')
+        resp = mock.Mock(status_code=400)
+        resp.json.return_value = {'reason': 'BadDeviceToken'}
+        push._record_start_result('TOK2', {'aps': {'event': 'start'}}, resp)
+        t = LiveActivityStartToken.objects.get(token='TOK2')
+        self.assertEqual((t.last_push_status, t.last_push_reason),
+                         (400, 'BadDeviceToken'))
+
+    def test_an_update_push_does_not_touch_it(self):
+        from services import live_activity_push as push
+        LiveActivityStartToken.objects.create(user=self.me, token='TOK3')
+        push._record_start_result('TOK3', {'aps': {'event': 'update'}},
+                                  mock.Mock(status_code=200))
+        self.assertIsNone(LiveActivityStartToken.objects.get(token='TOK3').last_push_status)
+
+    def test_the_report_runs(self):
+        from io import StringIO
+        from django.core.management import call_command
+        LiveActivityStartToken.objects.create(user=self.me, token='TOK4',
+                                              ios_version='17.4', activities_enabled=False)
+        out = StringIO(); call_command('live_activity_report', stdout=out)
+        self.assertIn('NO', out.getvalue())

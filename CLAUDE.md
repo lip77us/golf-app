@@ -13520,3 +13520,18 @@ however many golfers he follows:
   build carrying `FollowingBoardView`. Swift type-checks; **not seen on a device**, and
   not measured against the 160pt ceiling. iOS push-to-start has never converted in
   production, so expect to debug delivery.
+
+### Push-to-start diagnostics (8 Dec 2026)
+
+Why does a start push raise a card on some phones and not others? Production
+(8 Dec): 65 start tokens, 73 start pushes in 60 days, 18 followed by a registered
+activity. `LiveActivityStartToken` now carries what the phone says about itself
+(`ios_version`, `app_version`, `activities_enabled`; null = an older build said
+nothing, which is NOT "off") and what Apple answered to the last START push
+(`last_push_status`, `last_push_reason`, `last_push_at`; a dead token is deleted
+after, so its reason is also in the log). The app re-posts the diagnostics at
+every launch (`_refreshDiagnostics`), so a golfer who switches Live Activities
+off later does not look healthy forever. Read it with
+`railway ssh "/opt/venv/bin/python manage.py live_activity_report"` (read-only;
+`--days N`). **The phone half needs the next app release**; the Apple-answer half
+is live as soon as the server deploys.

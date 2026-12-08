@@ -13,10 +13,13 @@
 /// cap, and an abandoned round never leaves a ghost on a lock screen.
 library;
 
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../api/client.dart';
 
@@ -174,6 +177,20 @@ class SixesLiveActivity {
   /// Call on sign-in and app start; it is idempotent on both sides. Returns
   /// false on anything below iOS 17.2, where push-to-start does not exist —
   /// those phones keep today's behaviour rather than losing anything.
+  /// The last push-to-start token iOS gave us, kept so the diagnostics can be
+  /// refreshed on every launch: a golfer who switches Live Activities off AFTER
+  /// the token was issued would otherwise look healthy on the server forever.
+  String? _lastStartToken;
+
+  Future<void> _refreshDiagnostics() async {
+    final t = _lastStartToken;
+    if (t == null) return;
+    try {
+      await _client.registerLiveActivityStartToken(
+          token: t, diagnostics: await _diagnostics());
+    } catch (_) {}
+  }
+
   Future<bool> observeStartToken() async {
     // Narrated at every decision point. Each of these used to fail into a
     // silent catch, which made "iOS never issued a token" and "we never asked"
@@ -197,6 +214,7 @@ class SixesLiveActivity {
 
     try {
       final enabled = await _channel.invokeMethod<bool>('isSupported') ?? false;
+      unawaited(_refreshDiagnostics());
       if (!enabled) {
         return report('Live Activities are OFF for Halved '
             '(Settings > Halved > Live Activities), or iOS < 16.2');
@@ -214,6 +232,22 @@ class SixesLiveActivity {
     } on PlatformException catch (e) {
       return report('start-token observe failed: $e');
     }
+  }
+
+  /// What this phone can say about itself, sent with the push-to-start token:
+  /// the iOS version, the app build, and whether Live Activities are switched
+  /// on. These are the three things that make a start push do nothing while
+  /// Apple still answers 200.
+  Future<Map<String, dynamic>> _diagnostics() async {
+    final out = <String, dynamic>{
+      'ios_version': Platform.operatingSystemVersion,
+    };
+    try {
+      final info = await PackageInfo.fromPlatform();
+      out['app_version'] = '${info.version}+${info.buildNumber}';
+    } catch (_) {}
+    out['activities_enabled'] = await isSupported;
+    return out;
   }
 
   /// Drop the push-to-start token. Called on sign-out: the token outlives a
@@ -274,8 +308,10 @@ class SixesLiveActivity {
 
       case 'pushToStartToken':
         debugPrint('[LA] iOS issued a push-to-start token — registering');
+        _lastStartToken = token;
         try {
-          await _client.registerLiveActivityStartToken(token: token);
+          await _client.registerLiveActivityStartToken(
+              token: token, diagnostics: await _diagnostics());
           debugPrint('[LA] start token registered with the server');
         } catch (e) {
           debugPrint('[LA] start-token registration failed: $e');

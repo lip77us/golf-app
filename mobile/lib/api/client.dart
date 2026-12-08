@@ -3963,8 +3963,15 @@ class ApiClient {
   /// activity type, whether or not anything is running, and the server uses it
   /// to raise a card on a phone that has never opened the round. That is what
   /// puts the board on the lock screens of the golfers who are not scoring.
-  Future<void> registerLiveActivityStartToken({required String token}) =>
-      _post('/live-activity/start-token/', {'token': token});
+  ///
+  /// [diagnostics] is what the phone can see about itself (iOS version, app
+  /// build, whether Live Activities are on), so a push that raises no card can
+  /// be explained from the server.
+  Future<void> registerLiveActivityStartToken({
+    required String token,
+    Map<String, dynamic> diagnostics = const {},
+  }) =>
+      _post('/live-activity/start-token/', {'token': token, ...diagnostics});
 
   /// Drop it on sign-out — the token outlives the session.
   Future<void> clearLiveActivityStartToken() =>

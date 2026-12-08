@@ -1724,6 +1724,16 @@ class LiveActivityStartToken(models.Model):
                      related_name='live_activity_start_tokens')
     token      = models.TextField(unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # Diagnostics (8 Dec 2026): why does a start push raise a card on some
+    # phones and not others? The phone says what it can see when it registers,
+    # and the server records what Apple answered to the last start push.
+    ios_version      = models.CharField(max_length=60, blank=True, default='')
+    app_version      = models.CharField(max_length=30, blank=True, default='')
+    # None = the phone did not say (an older build).
+    activities_enabled = models.BooleanField(null=True, blank=True)
+    last_push_status = models.IntegerField(null=True, blank=True)
+    last_push_reason = models.CharField(max_length=60, blank=True, default='')
+    last_push_at     = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

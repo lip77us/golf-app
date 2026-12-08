@@ -14737,8 +14737,18 @@ class LiveActivityStartTokenView(APIView):
             return Response({'detail': 'token is required.'}, status=400)
         # Keyed on the token, not the user: a phone handed to a different
         # golfer must not leave the previous one addressable on it.
+        info = {'user': request.user}
+        # What the phone can see, so a card that never appears can be told
+        # apart: iOS too old, Live Activities switched off, or a push Apple
+        # accepted and the phone dropped. Older builds send none of it.
+        if request.data.get('ios_version') is not None:
+            info['ios_version'] = str(request.data.get('ios_version'))[:60]
+        if request.data.get('app_version') is not None:
+            info['app_version'] = str(request.data.get('app_version'))[:30]
+        if isinstance(request.data.get('activities_enabled'), bool):
+            info['activities_enabled'] = request.data['activities_enabled']
         LiveActivityStartToken.objects.update_or_create(
-            token=token, defaults={'user': request.user})
+            token=token, defaults=info)
         # Logged loudly on purpose: this arriving is the ONE signal that the
         # whole iOS half worked — the observer installed, iOS issued a
         # push-to-start token, and the phone reached this server. Its absence

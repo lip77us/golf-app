@@ -329,6 +329,7 @@ def _send_apns(device_token, payload) -> bool:  # pragma: no cover - needs creds
     resp = _http().post(f'{_host()}/3/device/{device_token}',
                         headers=_headers(token),
                         content=json.dumps(payload))
+    _record_start_result(device_token, payload, resp)
     if resp.status_code == 200:
         # **Log the ACCEPTED ones too.** Failures have always been logged and
         # dead tokens dropped, so a push that Apple rejects is already
@@ -350,6 +351,30 @@ def _send_apns(device_token, payload) -> bool:  # pragma: no cover - needs creds
                  resp.status_code, device_token[:12], resp.text)
     _forget_dead_token(device_token, resp)
     return False
+
+
+def _record_start_result(device_token, payload, resp) -> None:  # pragma: no cover
+    """Keep what Apple answered to the last START push on the token's row.
+
+    Only start pushes, which are rare; an update goes to a different token. A
+    row Apple calls dead is deleted straight after, so a rejection is also in
+    the log with its reason."""
+    if payload.get('aps', {}).get('event') != 'start':
+        return
+    try:
+        reason = ''
+        if resp.status_code != 200:
+            try:
+                reason = (resp.json() or {}).get('reason', '')
+            except Exception:
+                reason = ''
+        from django.utils import timezone
+        from tournament.models import LiveActivityStartToken
+        LiveActivityStartToken.objects.filter(token=device_token).update(
+            last_push_status=resp.status_code, last_push_reason=reason[:60],
+            last_push_at=timezone.now())
+    except Exception:
+        logger.exception('live_activity_push: could not record a start result')
 
 
 # Apple's way of saying "this address will never work again".
