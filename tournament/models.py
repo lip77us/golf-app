@@ -605,6 +605,11 @@ class FoursomeMembership(models.Model):
                                       'where the group IS the team.',
                         )
 
+    # Hides the round from THIS golfer's followers only (per golfer, not per
+    # round: the other golfers' followers still see it, because it is their
+    # round too).  Set at setup and changeable mid-round.
+    private_from_followers = models.BooleanField(default=False)
+
     class Meta:
         unique_together = ('foursome', 'player')
         # **Creation order, always.** There was no ordering at all, so every
@@ -1823,6 +1828,10 @@ class Watcher(models.Model):
     invited_by  = models.ForeignKey(
                     'core.Player', null=True, blank=True,
                     on_delete=models.SET_NULL, related_name='+')
+    # True when this row exists only because the watcher FOLLOWS a golfer in the
+    # round (services/following.py).  A row a person was invited to directly is
+    # False, and survives that golfer going private.
+    via_follow  = models.BooleanField(default=False)
     created_at  = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -13449,3 +13449,34 @@ on it — the money for a friend's round follows that row, not the caller's.
   does not walk every membership with a phone.
 
 Tests: `api/test_player_stats_scope.py` (17) and `mobile/test/stats_scope_test.dart`.
+
+## Follow a golfer — server half built (8 Dec 2026)
+
+`~/Downloads/handoff-follow-a-golfer`. You follow a golfer from My Golfers and he
+approves once; from his FIRST score of a round you are a watcher on it.
+
+**Built (server only):** `accounts.Follow` (follower, golfer, status, unique pair,
+no self-follow), `FoursomeMembership.private_from_followers`, `Watcher.via_follow`
+(migrations `accounts/0010`, `tournament/0088`), `services/following.py`, push
+category `follow`.
+- `GET /api/following/` (requests, following with `playing_now`, followers,
+  `follower_count`), `POST /api/following/request/ {player_id}`,
+  `POST /api/following/<id>/` (golfer approves), `DELETE` (either side; nobody
+  told), `POST /api/foursomes/<id>/private-from-followers/ {player_id, private}`.
+- **Auto-approve** when each user has the other in My Golfers (phone match);
+  otherwise the golfer is notified and approves. Only golfers ON Halved can be
+  followed (a real user is needed at both ends).
+- **Trigger:** both score endpoints compute `scorers_not_started` BEFORE writing,
+  then `on_first_scores` on commit: each approved follower not playing in that
+  round becomes a `Watcher(via_follow=True, invited_by=golfer)` and is pushed
+  "X teed off". Private golfers are skipped; going private deletes only
+  `via_follow` rows, so a direct invite survives.
+- Tests: `api/test_follow_a_golfer.py`.
+
+**Not built:** the Following Live Activity (1 / 2-3 / 4+ states, Swift), every
+app screen (golfer sheet Follow card, My Golfers + Home request cards, Settings >
+Following, the setup Private switch and round-menu item). **Caveat:** iOS FCM
+tokens never register in production (push is Android-only) and activity
+push-to-start has never converted, so on iPhone the "teed off" notification and
+the lock-screen card are unproven end to end; the Watcher row and Shared with me
+work regardless.

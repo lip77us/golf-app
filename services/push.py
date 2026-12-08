@@ -32,6 +32,7 @@ NOTIFICATION_CATEGORIES = {
     'birdie':         True,   # gross birdie / eagle / albatross / ace
     'withdrawal':     True,   # a player can't continue
     'match_result':   True,   # Nassau nine / Sixes segment / cup match decided
+    'follow':         True,   # someone follows you / a golfer you follow teed off
     'watch_invite':   True,   # someone invited you to watch their round/tournament
     'chat':           True,   # human chat (currently unused — no chat push yet)
     'board':          True,   # the Android lock-screen board, per hole

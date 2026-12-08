@@ -363,3 +363,39 @@ class SupportAccessLog(models.Model):
     def __str__(self):
         who = self.user.username if self.user else '?'
         return f'SupportAccess({who} → round {self.round_id} @ {self.created_at:%Y-%m-%d %H:%M})'
+
+
+class Follow(models.Model):
+    """One user following another user's rounds.
+
+    **Pull, with approval.** The follower asks and the golfer approves once; it
+    is automatic when each is already in the other's My Golfers.  Both ends are
+    real USERS (My Golfers is phone-matched with no permanent link, so only a
+    golfer who is on Halved can be followed).  Declining or removing deletes
+    the row, and nobody is told.
+    """
+    REQUESTED = 'requested'
+    APPROVED  = 'approved'
+    STATUSES  = [(REQUESTED, 'Requested'), (APPROVED, 'Approved')]
+
+    follower    = models.ForeignKey(
+                    'accounts.User', on_delete=models.CASCADE,
+                    related_name='following_set')
+    golfer      = models.ForeignKey(
+                    'accounts.User', on_delete=models.CASCADE,
+                    related_name='follower_set')
+    status      = models.CharField(max_length=10, choices=STATUSES,
+                                   default=REQUESTED)
+    created_at  = models.DateTimeField(auto_now_add=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['follower', 'golfer'],
+                                    name='uniq_follow_pair'),
+            models.CheckConstraint(condition=~models.Q(follower=models.F('golfer')),
+                                   name='follow_not_self'),
+        ]
+
+    def __str__(self):
+        return f'Follow({self.follower_id}->{self.golfer_id}, {self.status})'

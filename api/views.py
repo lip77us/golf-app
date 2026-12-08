@@ -7011,6 +7011,10 @@ class ScoreSubmitView(APIView):
                 player__is_phantom=False,
             ).exists()
         )
+        from services import following
+        newly_started = following.scorers_not_started(
+            foursome, [s['player_id'] for s in scores
+                       if s['gross_score'] is not None])
 
         phantom_foursomes = _write_hole_scores(
             foursome, membership_map, hole_number, scores)
@@ -7080,6 +7084,10 @@ class ScoreSubmitView(APIView):
 
         if first_score:
             activity_feed.round_started(foursome.round)
+
+        if newly_started:
+            transaction.on_commit(
+                lambda: following.on_first_scores(foursome, newly_started))
 
         # **No leaderboard here.** It cost 137 queries and most of the response
         # and no client has ever read it: both callers discard this body.
@@ -7163,6 +7171,10 @@ class FoursomeCardView(APIView):
                 player__is_phantom=False,
             ).exists()
         )
+        from services import following
+        newly_started = following.scorers_not_started(
+            foursome, [r['player_id'] for r in rows
+                       if r['gross_score'] is not None])
 
         by_hole: dict = defaultdict(list)
         for r in rows:
@@ -7188,6 +7200,10 @@ class FoursomeCardView(APIView):
 
         if first_score:
             activity_feed.round_started(foursome.round)
+
+        if newly_started:
+            transaction.on_commit(
+                lambda: following.on_first_scores(foursome, newly_started))
 
         return Response({
             'holes_written': len(rows),
@@ -15626,3 +15642,129 @@ class SwatResultView(APIView):
         round_obj = round_for_reader(request.user, pk)
         from services.swat import swat_summary
         return Response(swat_summary(round_obj))
+
+
+# ── Follow a golfer ─────────────────────────────────────────────────────────
+
+def _follow_row(f, *, other, with_phone=False):
+    """One row of Settings > Following, from the caller's side.  `other` is the
+    user at the far end.  Playing-now is the golfer's round in progress."""
+    from services.following import display_name
+    row = {'id': f.id, 'user_id': other.id, 'name': display_name(other),
+           'status': f.status, 'since': f.created_at.isoformat()}
+    if with_phone:
+        row['phone'] = other.phone
+    return row
+
+
+def _playing_now(user):
+    """{'course', 'thru', 'round_id'} for the user's round in progress, else
+    None.  `thru` counts holes he has a score on."""
+    from core.models import Player
+    from scoring.models import HoleScore
+    from tournament.models import Round
+    pids = list(Player.objects.filter(user=user).values_list('id', flat=True))
+    if not pids:
+        return None
+    rnd = (Round.objects.filter(status='in_progress',
+                                foursomes__memberships__player_id__in=pids)
+           .select_related('course').order_by('-id').first())
+    if rnd is None:
+        return None
+    thru = (HoleScore.objects.filter(foursome__round_id=rnd.id,
+                                     player_id__in=pids)
+            .values('hole_number').distinct().count())
+    if not thru:
+        return None
+    return {'round_id': rnd.id, 'course': rnd.course.name, 'thru': thru}
+
+
+class FollowingView(APIView):
+    """GET /api/following/ — requests waiting on me, golfers I follow, and my
+    followers.  `follower_count` feeds the round-setup line."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from accounts.models import Follow
+        u = request.user
+        requests_ = Follow.objects.filter(golfer=u, status=Follow.REQUESTED)
+        followers = Follow.objects.filter(golfer=u, status=Follow.APPROVED)
+        following = Follow.objects.filter(follower=u)
+        out_following = []
+        for f in following.select_related('golfer'):
+            row = _follow_row(f, other=f.golfer, with_phone=True)
+            if f.status == Follow.APPROVED:
+                row['playing_now'] = _playing_now(f.golfer)
+            out_following.append(row)
+        return Response({
+            'requests':       [_follow_row(f, other=f.follower)
+                               for f in requests_.select_related('follower')],
+            'following':      out_following,
+            'followers':      [_follow_row(f, other=f.follower)
+                               for f in followers.select_related('follower')],
+            'follower_count': followers.count(),
+        })
+
+
+class FollowRequestView(APIView):
+    """POST /api/following/request/ {player_id} — ask to follow a roster golfer
+    who is on Halved.  Returns the follow and whether it took effect at once."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        from core.models import Player
+        from services import following
+        player = account_get_or_404(
+            Player, request.user.account, pk=request.data.get('player_id'))
+        try:
+            f, created = following.request_follow(request.user, player)
+        except following.FollowError as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'id': f.id, 'status': f.status, 'created': created},
+                        status=status.HTTP_201_CREATED if created
+                        else status.HTTP_200_OK)
+
+
+class FollowDetailView(APIView):
+    """POST /api/following/<id>/ — approve (golfer only).
+    DELETE — decline, unfollow or remove a follower (either side); the other
+    side is not told."""
+    permission_classes = [IsAuthenticated]
+
+    def _get(self, request, pk):
+        from django.db.models import Q
+        from accounts.models import Follow
+        f = Follow.objects.filter(pk=pk).filter(
+            Q(follower=request.user) | Q(golfer=request.user)).first()
+        if f is None:
+            raise Http404
+        return f
+
+    def post(self, request, pk):
+        from services import following
+        f = self._get(request, pk)
+        try:
+            following.approve(f, request.user)
+        except following.FollowError as e:
+            return Response({'detail': str(e)}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'id': f.id, 'status': f.status})
+
+    def delete(self, request, pk):
+        from services import following
+        f = self._get(request, pk)
+        following.remove(f, request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class FoursomePrivateView(APIView):
+    """POST /api/foursomes/<id>/private-from-followers/ {player_id, private} —
+    hide (or show) this golfer's round from HIS followers."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        from services import following
+        foursome = foursome_for_scorer(request.user, pk)
+        m = get_object_or_404(foursome.memberships, player_id=request.data.get('player_id'))
+        following.set_private(m, bool(request.data.get('private')))
+        return Response({'player_id': m.player_id,
+                         'private': m.private_from_followers})

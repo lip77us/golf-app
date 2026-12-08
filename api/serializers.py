@@ -473,7 +473,7 @@ class MembershipSerializer(serializers.ModelSerializer):
             'id', 'player', 'player_id', 'tee',
             'course_handicap', 'playing_handicap',
             'playing_handicap_override',
-            'cup_team_colour', 'cup_team_name', 'is_scorer',
+            'cup_team_colour', 'cup_team_name', 'is_scorer', 'private_from_followers',
             'withdrew_after_hole', 'withdrew_killed_next_hole',
             'combo_tee_by_hole',
         ]
@@ -482,7 +482,7 @@ class MembershipSerializer(serializers.ModelSerializer):
             # Written through the tees endpoint, which is the one place that
             # also keeps course/playing handicap consistent with it.
             'playing_handicap_override',
-            'cup_team_colour', 'cup_team_name', 'is_scorer',
+            'cup_team_colour', 'cup_team_name', 'is_scorer', 'private_from_followers',
             'withdrew_after_hole', 'withdrew_killed_next_hole',
         ]
 
