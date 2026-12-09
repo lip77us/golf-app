@@ -1,6 +1,6 @@
 /// widgets/poker_golf.dart
 /// -----------------------
-/// Everything Poker Golf draws outside its setup screen: the `+ Add` button
+/// Everything Poker Golf draws outside its setup screen: the `+ Spot` button
 /// and tick sheet, the greenie pick, the after-hole tray, the deck meter, and
 /// the leaderboard board. **None of it ranks a hand or works out money** —
 /// the server deals, ranks and settles (`services/poker_golf.py`), and a
@@ -31,7 +31,7 @@ String pokerMoney(double v, {bool sign = false}) {
 
 String _cards(int n) => '$n card${n == 1 ? '' : 's'}';
 
-/// What a golfer's button reads: `+ Add`, or green / orange count badges.
+/// What a golfer's button reads: `+ Spot`, or green / orange count badges.
 class PokerAddButton extends StatelessWidget {
   final int cards;
   final List<String> ticked;      // hand-ticked cards-dealing labels
@@ -74,7 +74,7 @@ class PokerAddButton extends StatelessWidget {
                 Icon(Icons.add_circle_outline,
                     size: 17, color: theme.colorScheme.primary),
                 const SizedBox(width: 5),
-                Text('Add',
+                Text('Spot',
                     style: theme.textTheme.labelMedium?.copyWith(
                         color: theme.colorScheme.primary,
                         fontWeight: FontWeight.w600)),
@@ -773,7 +773,7 @@ mixin PokerGolfCaptureMixin<T extends StatefulWidget> on State<T> {
 
   /// What Poker Golf adds at the foot of a hole card: the greenie pick on a
   /// par 3 and — once cards are out — the after-hole tray (what was dealt,
-  /// the pot, the deck, hands). The `+ Add` button is NOT here: it is on each
+  /// the pot, the deck, hands). The `+ Spot` button is NOT here: it is on each
   /// golfer's own scoring line (`pokerButtonFor`).
   Widget? pokerFooter(RoundProvider rp, int foursomeId, int hole) {
     final s = rp.pokerGolfSummary;

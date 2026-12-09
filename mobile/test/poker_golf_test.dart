@@ -139,7 +139,7 @@ void main() {
     testWidgets('reads Add when empty and badges when ticked', (t) async {
       await t.pumpWidget(_wrap(PokerAddButton(
           cards: 0, ticked: const [], penalties: const [], onTap: () {})));
-      expect(find.text('Add'), findsOneWidget);
+      expect(find.text('Spot'), findsOneWidget);
       await t.pumpWidget(_wrap(PokerAddButton(
           cards: 1,
           ticked: const ['One-putt'],
@@ -166,7 +166,7 @@ void main() {
   });
 
   group('the screens carry it', () {
-    test('the + Add button is on the golfer\'s row, not in a panel below', () {
+    test('the + Spot button is on the golfer\'s row, not in a panel below', () {
       final src = File('lib/screens/score_entry_screen.dart').readAsStringSync();
       expect(src, contains('pokerButton: pokerButtonFor?.call(m.player.id)'));
       expect(src, contains('if (pokerButton != null)'));
