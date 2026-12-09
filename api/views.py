@@ -4565,6 +4565,17 @@ class RoundAddSideGameView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         games = list(round_obj.active_games or [])
+        # Spots and Poker Golf are two versions of one idea — the same spots,
+        # paid in stakes or dealt as cards — so a round plays one of them.
+        pair = {'spots': 'Spots', 'poker_golf': 'Poker Golf'}
+        if game in pair:
+            other = next((g for g in pair if g != game and g in games), None)
+            if other:
+                return Response(
+                    {'detail': f'{pair[game]} cannot be played with '
+                               f'{pair[other]} — turn {pair[other]} off '
+                               f'first.'},
+                    status=status.HTTP_400_BAD_REQUEST)
         if game not in games:
             games.append(game)
             round_obj.active_games = games
@@ -9746,6 +9757,11 @@ class SpotsSetupView(APIView):
     """
     def post(self, request, pk):
         foursome = foursome_for_scorer(request.user, pk)
+        if 'poker_golf' in (foursome.round.active_games or []):
+            return Response(
+                {'detail': 'Spots cannot be played with Poker Golf — turn '
+                           'Poker Golf off first.'},
+                status=status.HTTP_400_BAD_REQUEST)
         from api.serializers import SpotsSetupSerializer
         ser = SpotsSetupSerializer(data=request.data)
         ser.is_valid(raise_exception=True)

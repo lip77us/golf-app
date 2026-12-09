@@ -5447,6 +5447,11 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
                 onSpotsTap: (pid) =>
                     openSpotsSheet(widget.foursomeId, pid, _selectedHole),
                 spotsSheetOpen: spotsSheetOpenFor,
+                // Poker Golf's `+ Add`, on the golfer's own scoring line.
+                pokerButtonFor: pokerActive(rp)
+                    ? (pid) => pokerButtonFor(
+                        rp, widget.foursomeId, pid, _selectedHole)
+                    : null,
                 // Long-press a player to record / undo a mid-round withdrawal.
                 // Disabled once the round is final.
                 onWithdrawTap: isComplete
@@ -5747,6 +5752,8 @@ class _HoleScoreCard extends StatelessWidget {
   final List<SpotTypeInfo> Function(int pid) spotsTypesFor;
   final void Function(int pid) onSpotsTap;
   final bool Function(int pid) spotsSheetOpen;
+  /// Poker Golf's `+ Add` for a golfer, drawn on his row. Null when off.
+  final Widget Function(int pid)? pokerButtonFor;
 
   /// Long-press a player row to manage a mid-round withdrawal.  Null when
   /// the viewer can't manage the foursome (not TD / not the scorer).
@@ -5872,6 +5879,7 @@ class _HoleScoreCard extends StatelessWidget {
     this.spotsTypesFor = _zeroSpots,
     this.onSpotsTap    = _noopPid,
     this.spotsSheetOpen = _zeroSpotsClosed,
+    this.pokerButtonFor,
     this.onWithdrawTap,
     this.phantomMembership,
     this.phantomInit,
@@ -6635,6 +6643,7 @@ class _HoleScoreCard extends StatelessWidget {
                 spotsTypes:   spotsActive ? spotsTypesFor(m.player.id) : const [],
                 onSpotsTap:   spotsActive ? () => onSpotsTap(m.player.id) : null,
                 spotsSheetOpen: spotsActive && spotsSheetOpen(m.player.id),
+                pokerButton: pokerButtonFor?.call(m.player.id),
               ),
             );
             if (!isHot) return [...teamHead, rowWidget];
@@ -7417,6 +7426,8 @@ class _PlayerRow extends StatelessWidget {
   final List<SpotTypeInfo> spotsTypes;
   final VoidCallback?      onSpotsTap;
   final bool               spotsSheetOpen;
+  /// Poker Golf's button, under the name like Spots'.
+  final Widget?            pokerButton;
 
   /// True for the dimmed partner in a Triple Cup foursomes (alt-shot)
   /// hole — only the active player tees off this hole, so their
@@ -7478,6 +7489,7 @@ class _PlayerRow extends StatelessWidget {
     this.spotsTypes = const [],
     this.onSpotsTap,
     this.spotsSheetOpen = false,
+    this.pokerButton,
     this.dimmed = false,
     this.deemphasized = false,
     this.withdrawn = false,
@@ -7685,6 +7697,13 @@ class _PlayerRow extends StatelessWidget {
                   onTap:   onSpotsTap ?? () {},
                   focused: spotsSheetOpen,
                 ),
+              ],
+              // Poker Golf: the same slot, the same gesture — a `+ Add` that
+              // opens the tick sheet. On the golfer's own line because a
+              // panel below the list was not found by anybody.
+              if (pokerButton != null) ...[
+                const SizedBox(height: 2),
+                pokerButton!,
               ],
             ],
           ),

@@ -21,6 +21,7 @@ Widget _wrap(Widget w) => MaterialApp(
 void main() {
   sandyTests();
   basisTests();
+  hubTests();
   group('parsing the server\'s summary', () {
     test('mid round', () {
       final s = _load('poker_golf_mid.json');
@@ -163,6 +164,15 @@ void main() {
   });
 
   group('the screens carry it', () {
+    test('the + Add button is on the golfer\'s row, not in a panel below', () {
+      final src = File('lib/screens/score_entry_screen.dart').readAsStringSync();
+      expect(src, contains('pokerButton: pokerButtonFor?.call(m.player.id)'));
+      expect(src, contains('if (pokerButton != null)'));
+      final w = File('lib/widgets/poker_golf.dart').readAsStringSync();
+      expect(w, isNot(contains("'POKER GOLF',")),
+          reason: 'the per-golfer panel under the hole card is gone');
+    });
+
     test('score entry draws the footer and loads the summary', () {
       final src = File('lib/screens/score_entry_screen.dart').readAsStringSync();
       expect(src, contains('PokerGolfCaptureMixin'));
@@ -256,6 +266,31 @@ void basisTests() {
       // it maps to the server's own basis names
       expect(src, contains("'net_so'"));
       expect(src, contains("'gross'"));
+    });
+  });
+}
+
+void hubTests() {
+  group('the hub does not offer a conflicting side game', () {
+    test('Add side game filters against the side games already on', () {
+      final src = File('lib/screens/round_screen.dart').readAsStringSync();
+      final at = src.indexOf("final eligible = sideGamesFor(primary,");
+      expect(at, greaterThan(0));
+      final window = src.substring(at, src.indexOf('.toList();', at));
+      expect(window, contains('gamesCompatible(m.id, g)'));
+    });
+
+    test('so Spots is not offered once Poker Golf is on, and the reverse', () {
+      for (final primary in [GameIds.skins, GameIds.strokePlay, GameIds.nassau]) {
+        final offered = sideGamesFor(primary, size: 4)
+            .where((m) => gamesCompatible(m.id, GameIds.pokerGolf))
+            .map((m) => m.id);
+        expect(offered, isNot(contains(GameIds.spots)));
+        final offered2 = sideGamesFor(primary, size: 4)
+            .where((m) => gamesCompatible(m.id, GameIds.spots))
+            .map((m) => m.id);
+        expect(offered2, isNot(contains(GameIds.pokerGolf)));
+      }
     });
   });
 }

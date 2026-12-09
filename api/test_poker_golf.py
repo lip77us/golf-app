@@ -87,6 +87,36 @@ class PokerGolfEndpointTests(TestCase):
         ok = {(x['player_id'], x['hole']): x['ok'] for x in r.data['sandy_ok']}
         self.assertFalse(ok[(self.ids[0], 2)])
 
+    def test_adding_spots_to_a_poker_golf_round_is_refused(self):
+        """Reported from testing: Spots was added to a Poker Golf round from
+        the hub's Add side game."""
+        r = self.client.post(
+            reverse('api-round-add-side-game', args=[self.round.id]),
+            {'game': 'spots'}, format='json')
+        self.assertEqual(r.status_code, 400)
+        self.assertIn('Poker Golf', r.data['detail'])
+        self.round.refresh_from_db()
+        self.assertNotIn('spots', self.round.active_games)
+
+    def test_adding_poker_golf_to_a_spots_round_is_refused(self):
+        self.round.active_games = ['low_net_round', 'spots']
+        self.round.save()
+        r = self.client.post(
+            reverse('api-round-add-side-game', args=[self.round.id]),
+            {'game': 'poker_golf'}, format='json')
+        self.assertEqual(r.status_code, 400)
+
+    def test_other_side_games_still_add(self):
+        r = self.client.post(
+            reverse('api-round-add-side-game', args=[self.round.id]),
+            {'game': 'skins'}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+
+    def test_spots_setup_is_refused_on_a_poker_golf_round(self):
+        r = self.client.post(self.url('api-spots-setup'),
+                             {'bet_unit': '1.00'}, format='json')
+        self.assertEqual(r.status_code, 400)
+
     def test_refused_beside_spots(self):
         self.round.active_games = ['spots', 'poker_golf']
         self.round.save()

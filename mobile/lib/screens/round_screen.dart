@@ -2552,9 +2552,16 @@ class _FoursomeCard extends StatelessWidget {
               () => go(t.$1, {'id': roundId, 'returnToHub': true})),
       if (canManage && editable && primary != null)
         ...(() {
+          // Not offered when it conflicts with a side game already on —
+          // Poker Golf and Spots are two versions of one idea, and the list
+          // used to check only the MAIN game, so Spots could be added to a
+          // Poker Golf round.
           final eligible = sideGamesFor(primary,
                   size: foursome.realPlayers.length)
               .where((m) => !merged.contains(m.id))
+              .where((m) => merged
+                  .where((g) => g != primary)
+                  .every((g) => gamesCompatible(m.id, g)))
               .toList();
           if (eligible.isEmpty) return <_SettingsItem>[];
           return [

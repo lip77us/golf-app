@@ -13572,10 +13572,15 @@ foursome, **never beside Spots** (catalog `excludes` both ways; the server's
   `PokerSettledCard`, `PokerBoard`, `PokerGolfCaptureMixin`),
   `screens/poker_golf_setup_screen.dart`, `api/poker_golf_models.dart`. Leaderboard
   gets a Poker tab via `_PokerGroupCard`.
-- **Departure from the design:** the `+ Add` button and the after-hole tray live in a
-  **Poker Golf panel at the foot of the hole card** (one line a golfer), not on each
-  golfer's row and not in the bottom tray — the row and tray are the primary game's,
-  and threading a second capture through `_PlayerRow` was the riskier change.
+- **`+ Add` is on each golfer's own scoring row** (next to where Spots' button sits;
+  `pokerButtonFor` → `_PlayerRow.pokerButton`) — a first version put it in a panel
+  below the golfers and nobody found it (Paul, 8 Dec). The after-hole tray and the
+  greenie pick are still at the foot of the hole card, not in the primary game's bottom
+  tray.
+- **Mutually exclusive with Spots on every path:** catalog `excludes` (casual picker),
+  the hub's Add side game list filters against side games already on, and the server
+  refuses it — `RoundAddSideGameView`, `SpotsSetupView`, `setup_poker_golf`. The hub list
+  used to check only the MAIN game, so Spots could be added to a Poker Golf round.
 - **Not built:** the lock-screen card and the **POKER GOLF · SETTLED** frame, the web
   watch-page tab, a receipt formatter. Not seen on a device.
 - Tests: `scoring/tests/test_poker_golf.py` (ranking, deal, pot, deck empty; fixture

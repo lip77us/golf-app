@@ -658,9 +658,10 @@ mixin PokerGolfCaptureMixin<T extends StatefulWidget> on State<T> {
     );
   }
 
-  /// Everything Poker Golf adds at the foot of a hole card: a line a golfer
-  /// with his `+ Add` button, the greenie pick on a par 3, and — once cards
-  /// are out — the after-hole tray (what was dealt, the pot, the deck, hands).
+  /// What Poker Golf adds at the foot of a hole card: the greenie pick on a
+  /// par 3 and — once cards are out — the after-hole tray (what was dealt,
+  /// the pot, the deck, hands). The `+ Add` button is NOT here: it is on each
+  /// golfer's own scoring line (`pokerButtonFor`).
   Widget? pokerFooter(RoundProvider rp, int foursomeId, int hole) {
     final s = rp.pokerGolfSummary;
     if (s == null || !pokerActive(rp)) return null;
@@ -688,45 +689,12 @@ mixin PokerGolfCaptureMixin<T extends StatefulWidget> on State<T> {
                 g.decided ? () => _pokerClearGreenie(foursomeId, hole) : null,
           );
 
-    final theme = Theme.of(context);
-    final panel = Container(
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: .35),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Text('POKER GOLF',
-              style: TextStyle(
-                  fontSize: 11, letterSpacing: .6, fontWeight: FontWeight.w800)),
-          const Spacer(),
-          Text('Pot ${pokerMoney(s.pot)}',
-              style: const TextStyle(fontWeight: FontWeight.w800)),
-        ]),
-        const SizedBox(height: 6),
-        for (final m in members)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(children: [
-              Expanded(
-                child: Text(
-                    m.player.shortName.isNotEmpty
-                        ? m.player.shortName
-                        : m.player.name,
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
-              ),
-              pokerButtonFor(rp, foursomeId, m.player.id, hole),
-            ]),
-          ),
-      ]),
-    );
-
     final showTray = s.dealt > 0 || (s.holeLog(hole)?.events.isNotEmpty ?? false);
+    // Nothing to draw (no par 3, nothing dealt): leave the footer slot free
+    // for the next game's, rather than an empty column that shadows it.
+    if (greenie == null && !showTray) return null;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (greenie != null) greenie,
-      panel,
       if (showTray)
         Padding(
           padding: const EdgeInsets.only(top: 10),
