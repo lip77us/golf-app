@@ -455,6 +455,38 @@ class PokerHoleTray extends StatelessWidget {
   }
 }
 
+/// The cards dealt on THIS hole, and nothing else: a slim dark strip at the
+/// foot of the hole card that appears only once a card has been dealt there
+/// (Paul, 9 Dec 2026). The pot, deck and hands stay on the Poker tab.
+bool pokerHasDeal(PokerGolfSummary s, int hole) =>
+    s.holeLog(hole)?.events.isNotEmpty ?? false;
+
+class PokerNewCards extends StatelessWidget {
+  final PokerGolfSummary summary;
+  final int hole;
+  const PokerNewCards({super.key, required this.summary, required this.hole});
+
+  @override
+  Widget build(BuildContext context) {
+    final events = summary.holeLog(hole)?.events ?? const <PokerEvent>[];
+    if (events.isEmpty) return const SizedBox.shrink();
+    return Container(
+      color: Halved.deepPine,
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('DEALT THIS HOLE',
+            style: TextStyle(
+                color: Colors.white70,
+                fontSize: 11,
+                letterSpacing: .6,
+                fontWeight: FontWeight.w800)),
+        const SizedBox(height: 6),
+        for (final e in events) _EventLine(e),
+      ]),
+    );
+  }
+}
+
 class _EventLine extends StatelessWidget {
   final PokerEvent e;
   const _EventLine(this.e);
@@ -802,10 +834,20 @@ mixin PokerGolfCaptureMixin<T extends StatefulWidget> on State<T> {
                 g.decided ? () => _pokerClearGreenie(foursomeId, hole) : null,
           );
 
-    // The dark "cards this hole" tray that used to sit here is gone (Paul,
-    // 9 Dec 2026): it listed under the golfer rows what the Poker tab and
-    // each golfer's own button already say. Only the greenie pick stays.
-    return greenie;
+    // Only the cards dealt on this hole, once there are any.
+    final dealtHere = pokerHasDeal(s, hole);
+    if (greenie == null && !dealtHere) return null;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (greenie != null) greenie,
+      if (dealtHere)
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: PokerNewCards(summary: s, hole: hole),
+          ),
+        ),
+    ]);
   }
 
   Future<void> _pokerGreenie(int foursomeId, int hole, int? pid) async {
