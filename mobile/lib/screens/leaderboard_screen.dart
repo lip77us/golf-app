@@ -65,15 +65,6 @@ import '../api/poker_golf_models.dart';
 import '../utils/sequoya_board_model.dart';
 import '../utils/points_board_model.dart';
 
-/// What the leaderboard needs to offer Stop watching for the round it shows.
-class WatchingInfo {
-  final String name;
-  final bool viaFollow;
-  final String? followedName;
-  const WatchingInfo(
-      {required this.name, this.viaFollow = false, this.followedName});
-}
-
 class LeaderboardScreen extends StatefulWidget {
   final int roundId;
   /// Pre-select a specific tab on first load.  Matched against the

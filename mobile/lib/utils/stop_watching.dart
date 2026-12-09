@@ -23,6 +23,16 @@ import '../providers/auth_provider.dart';
 import '../theme/halved_brand.dart';
 import '../widgets/error_view.dart';
 
+/// What a watched board needs to offer Stop watching for what it shows — the
+/// round or tournament leaderboard's ⋯ menu.
+class WatchingInfo {
+  final String name;
+  final bool viaFollow;
+  final String? followedName;
+  const WatchingInfo(
+      {required this.name, this.viaFollow = false, this.followedName});
+}
+
 /// The two answers the follow sheet can give.
 enum StopChoice { thisRound, unfollow }
 

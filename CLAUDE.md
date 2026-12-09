@@ -13627,7 +13627,9 @@ the row exactly.
   Remove-from-my-list on watched rounds; rounds you play in keep it. A follow's row says
   `following <Name>`. The round leaderboard's ⋯ menu ends with Stop watching when the
   viewer is only watching (`LeaderboardScreen.watching`, passed by `openWatchedRound`).
-- **Not built:** Stop watching in the TOURNAMENT leaderboard's own menu (the Observing
-  card has it), and a `WatchStop` clean-up when an invite revives the watch (harmless —
+- The **tournament leaderboard** has a ⋯ menu with Stop watching too (only when opened
+  from the list as a watcher — a watch-link deep link does not pass `watching`, so it has
+  no menu, since the person tapping might be a player or the TD).
+- **Not built:** a `WatchStop` clean-up when an invite revives the watch (harmless —
   it only blocks the automatic follow). Not seen on a device.
-- Tests: `api/test_stop_watching.py` (22), `mobile/test/stop_watching_test.dart` (12).
+- Tests: `api/test_stop_watching.py` (22), `mobile/test/stop_watching_test.dart` (14).

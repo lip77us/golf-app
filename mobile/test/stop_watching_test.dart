@@ -109,6 +109,22 @@ void main() {
       expect(s, contains('if (stopped && mounted) nav.pop();'));
     });
 
+    test('the tournament board has the same menu item and passes it on', () {
+      final t = _src('lib/screens/tournament_leaderboard_screen.dart');
+      expect(t, contains("value: 'stop_watching'"));
+      expect(t, contains('if (widget.watching != null)'));
+      expect(t, contains('tournament: true,'));
+      expect(t, contains('if (stopped && mounted) nav.pop();'));
+      final o = _src('lib/utils/shared_round.dart');
+      expect(o, contains('watching: WatchingInfo('));
+    });
+
+    test('there is ONE WatchingInfo, in the util', () {
+      expect(_src('lib/utils/stop_watching.dart'), contains('class WatchingInfo'));
+      expect(_src('lib/screens/leaderboard_screen.dart'),
+          isNot(contains('class WatchingInfo')));
+    });
+
     test('the watcher\'s open passes the facts the menu needs', () {
       final s = _src('lib/utils/shared_round.dart');
       expect(s, contains("'watchingName': r.courseName"));

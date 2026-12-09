@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../api/models.dart';
+import 'stop_watching.dart';
 import '../providers/auth_provider.dart';
 import '../screens/tournament_leaderboard_screen.dart';
 import 'round_leaderboard_route.dart';
@@ -46,7 +47,14 @@ Future<void> openWatchedRound(
   if (r.isTournament) {
     nav.push(MaterialPageRoute(
       builder: (_) => TournamentLeaderboardScreen(
-          tournamentId: r.id, tournamentName: r.groupLabel),
+        tournamentId: r.id,
+        tournamentName: r.groupLabel,
+        // He is only watching: the ⋯ menu offers Stop watching.
+        watching: WatchingInfo(
+            name: r.groupLabel,
+            viaFollow: r.viaFollow,
+            followedName: r.followedName),
+      ),
     ));
   } else {
     // **Through the shared helper, not `/leaderboard` by hand.** A Foursome

@@ -66,6 +66,7 @@ import 'screens/annandale_friday_setup_screen.dart';
 import 'screens/triple_nassau_screen.dart';
 import 'screens/nassau_screen.dart';
 import 'screens/leaderboard_screen.dart';
+import 'utils/stop_watching.dart';
 import 'screens/casual_rounds_list_screen.dart';
 import 'screens/support_lookup_screen.dart';
 import 'screens/game_suggestion_screen.dart';

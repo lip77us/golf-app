@@ -10,8 +10,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../game_catalog.dart';
 import '../providers/auth_provider.dart';
+import '../theme/halved_brand.dart';
 import '../utils/golf_colors.dart';
 import '../utils/route_observer.dart';
+import '../utils/stop_watching.dart';
 import '../widgets/error_view.dart';
 import '../widgets/inline_message.dart';
 import '../widgets/stroke_play_strip.dart';
@@ -29,10 +31,15 @@ class TournamentLeaderboardScreen extends StatefulWidget {
   final int    tournamentId;
   final String tournamentName;
 
+  /// Set when the viewer is only WATCHING this event: a ⋯ menu then offers
+  /// Stop watching, which really stops (see `utils/stop_watching.dart`).
+  final WatchingInfo? watching;
+
   const TournamentLeaderboardScreen({
     super.key,
     required this.tournamentId,
     required this.tournamentName,
+    this.watching,
   });
 
   @override
@@ -223,6 +230,26 @@ class _TournamentLeaderboardScreenState
             )),
           ),
           IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
+          // A watcher's way out — the only item, so it is a ⋯ menu rather than
+          // another icon. Pine, not danger red: nothing is deleted, and it
+          // really ends the lock-screen card and the notifications.
+          if (widget.watching != null)
+            PopupMenuButton<String>(
+              tooltip: 'More',
+              icon: const Icon(Icons.more_vert),
+              onSelected: (_) => _stopWatching(),
+              itemBuilder: (_) => const [
+                PopupMenuItem(
+                  value: 'stop_watching',
+                  child: ListTile(
+                    leading: Icon(Icons.visibility_off, color: Halved.pine),
+                    title: Text('Stop watching',
+                        style: TextStyle(color: Halved.pine)),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ],
+            ),
           // Not `activeGames.isNotEmpty`: a tournament with nothing
           // configured is exactly the one that needs the menu.
           if (isStaff && (activeGames.isNotEmpty ||
@@ -283,6 +310,20 @@ class _TournamentLeaderboardScreenState
       ),
       body: _buildBody(),
     );
+  }
+
+  Future<void> _stopWatching() async {
+    final w = widget.watching!;
+    final nav = Navigator.of(context);
+    final stopped = await stopWatching(
+      context,
+      id: widget.tournamentId,
+      tournament: true,
+      name: w.name,
+      viaFollow: w.viaFollow,
+      followedName: w.followedName,
+    );
+    if (stopped && mounted) nav.pop();
   }
 
   Widget _buildBody() {
