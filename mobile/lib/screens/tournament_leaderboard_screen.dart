@@ -237,7 +237,13 @@ class _TournamentLeaderboardScreenState
             PopupMenuButton<String>(
               tooltip: 'More',
               icon: const Icon(Icons.more_vert),
-              onSelected: (_) => _stopWatching(),
+              onSelected: (value) {
+                switch (value) {
+                  case 'stop_watching':
+                    _stopWatching();
+                    break;
+                }
+              },
               itemBuilder: (_) => const [
                 PopupMenuItem(
                   value: 'stop_watching',
