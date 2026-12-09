@@ -61,6 +61,16 @@ Future<void> openWatchedRound(
       isTeamPlayRound : r.isTeamPlayRound,
       tournamentId    : r.tournamentId,
     );
-    nav.pushNamed(dest.route, arguments: dest.arguments);
+    // The plain round board gets the watching facts, so its ⋯ menu can offer
+    // Stop watching; the team board's route is unchanged.
+    final args = dest.route == '/leaderboard'
+        ? <String, dynamic>{
+            'roundId': r.id,
+            'watchingName': r.courseName,
+            'watchingViaFollow': r.viaFollow,
+            'watchingFollowed': r.followedName,
+          }
+        : dest.arguments;
+    nav.pushNamed(dest.route, arguments: args);
   }
 }

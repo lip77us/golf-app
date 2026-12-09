@@ -2260,6 +2260,22 @@ class ApiClient {
     }
   }
 
+  /// POST /api/rounds/{id}/stop-watching/ (or /tournaments/{id}/…) — REALLY
+  /// stop watching: the watcher row goes, the Live Activity ends, nobody is
+  /// told. [unfollow] also unfollows the golfer (only for a follow-sourced
+  /// watch). Unlike [setRoundHidden], which only hides the round.
+  Future<void> stopWatching(int id,
+      {required bool tournament, bool unfollow = false}) async {
+    await _post(
+        '/${tournament ? 'tournaments' : 'rounds'}/$id/stop-watching/',
+        {'mode': unfollow ? 'unfollow' : 'round'});
+  }
+
+  /// DELETE …/stop-watching/ — Undo: re-creates the watcher row exactly.
+  Future<void> undoStopWatching(int id, {required bool tournament}) async {
+    await _delete('/${tournament ? 'tournaments' : 'rounds'}/$id/stop-watching/');
+  }
+
   /// GET /api/foursomes/{id}/sixes/hole/{hole}/
   ///
   /// One hole's score-entry card. A save already returns this shape under

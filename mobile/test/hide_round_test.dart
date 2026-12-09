@@ -17,15 +17,22 @@ void main() {
   final client = File('lib/api/client.dart').readAsStringSync();
 
   group('it is offered where it is needed', () {
-    test('on a round I play in, and on one I only watch', () {
-      // Both are cross-account and neither ages off.
-      for (final builder in ['_sharedItem', '_watchedItem']) {
-        final at = list.indexOf('_RoundItem $builder');
-        expect(at, greaterThan(0), reason: '$builder moved');
-        final body = list.substring(at, list.indexOf('\n  }', at));
-        expect(body, contains('onRemove:'),
-            reason: '$builder must offer the way out');
-      }
+    test('on a round I play in; a watched round gets Stop watching instead', () {
+      // A round I PLAY in is cross-account and never ages off, so it keeps
+      // Remove from my list...
+      final at = list.indexOf('_RoundItem _sharedItem');
+      expect(at, greaterThan(0), reason: '_sharedItem moved');
+      expect(list.substring(at, list.indexOf('\n  }', at)),
+          contains('onRemove:'));
+      // ...but a round I only WATCH is not hidden any more: Remove from my
+      // list left the Watcher row, so the lock-screen card and notifications
+      // kept coming. Stop watching (handoff-stop-watching) really stops, and
+      // REPLACES it there.
+      final w = list.indexOf('_RoundItem _watchedItem');
+      expect(w, greaterThan(0), reason: '_watchedItem moved');
+      final body = list.substring(w, list.indexOf('\n  }', w));
+      expect(body, contains('onStopWatching:'));
+      expect(body, isNot(contains('onRemove:')));
     });
 
     test('and NOT on my own rounds, which the server refuses', () {

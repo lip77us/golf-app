@@ -836,9 +836,17 @@ class _GolfAppState extends State<GolfApp> {
         final roundId = args is Map ? args['roundId'] as int : args as int;
         final initialTabKey =
             args is Map ? args['initialTabKey'] as String? : null;
+        // Present only when the viewer is just WATCHING the round.
+        final watchingName = args is Map ? args['watchingName'] as String? : null;
         return page((_) => LeaderboardScreen(
               roundId: roundId,
               initialTabKey: initialTabKey,
+              watching: watchingName == null
+                  ? null
+                  : WatchingInfo(
+                      name: watchingName,
+                      viaFollow: (args as Map)['watchingViaFollow'] == true,
+                      followedName: args['watchingFollowed'] as String?),
             ));
       case '/irish-rumble-setup':
         final roundId = settings.arguments as int;

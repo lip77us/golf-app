@@ -59,10 +59,20 @@ import '../widgets/sequoya_board.dart';
 import '../utils/rabbit_board_model.dart';
 import '../utils/stroke_play_board_model.dart';
 import '../widgets/points_board.dart';
+import '../utils/stop_watching.dart';
 import '../widgets/poker_golf.dart';
 import '../api/poker_golf_models.dart';
 import '../utils/sequoya_board_model.dart';
 import '../utils/points_board_model.dart';
+
+/// What the leaderboard needs to offer Stop watching for the round it shows.
+class WatchingInfo {
+  final String name;
+  final bool viaFollow;
+  final String? followedName;
+  const WatchingInfo(
+      {required this.name, this.viaFollow = false, this.followedName});
+}
 
 class LeaderboardScreen extends StatefulWidget {
   final int roundId;
@@ -72,10 +82,15 @@ class LeaderboardScreen extends StatefulWidget {
   /// default (first tab).  Used by Championship Leaderboard to drop
   /// users straight onto the Cup tab for cup tournaments.
   final String? initialTabKey;
+
+  /// Set when the viewer is only WATCHING this round: the ⋯ menu then ends
+  /// with Stop watching, which really stops (see `utils/stop_watching.dart`).
+  final WatchingInfo? watching;
   const LeaderboardScreen({
     super.key,
     required this.roundId,
     this.initialTabKey,
+    this.watching,
   });
 
   @override
@@ -349,6 +364,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           case 'reopen':
             if (!rp.submitting) _confirmReopen(context);
             break;
+          case 'stop_watching':
+            _stopWatching(context);
+            break;
         }
       },
       itemBuilder: (_) => [
@@ -422,8 +440,34 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
               contentPadding: EdgeInsets.zero,
             ),
           ),
+        // A watcher's way out. Last, in pine (not danger red): nothing is
+        // deleted, and it really ends the lock-screen card and notifications.
+        if (widget.watching != null)
+          const PopupMenuItem(
+            value: 'stop_watching',
+            child: ListTile(
+              leading: Icon(Icons.visibility_off, color: Halved.pine),
+              title: Text('Stop watching',
+                  style: TextStyle(color: Halved.pine)),
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
       ],
     );
+  }
+
+  Future<void> _stopWatching(BuildContext context) async {
+    final w = widget.watching!;
+    final nav = Navigator.of(context);
+    final stopped = await stopWatching(
+      context,
+      id: widget.roundId,
+      tournament: false,
+      name: w.name,
+      viaFollow: w.viaFollow,
+      followedName: w.followedName,
+    );
+    if (stopped && mounted) nav.pop();
   }
 
   Future<void> _confirmReopen(BuildContext context) async {

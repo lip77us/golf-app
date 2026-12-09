@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../api/models.dart';
+import '../utils/stop_watching.dart';
 import '../theme/halved_brand.dart';
 import '../ui_labels.dart';
 import '../game_catalog.dart';
@@ -638,8 +639,20 @@ class _CasualRoundsListScreenState extends State<CasualRoundsListScreen>
       currentHole:  r.currentHole,
       contextLabel: r.groupLabel,
       isWatched:    true,
+      followedName: r.viaFollow ? r.followedName : null,
       onTap:        () async { await openWatchedRound(context, r); _load(); },
-      onRemove:     () => _removeFromMyList(r.id, r.courseName),
+      onStopWatching: () async {
+        final stopped = await stopWatching(
+          context,
+          id: r.id,
+          tournament: r.isTournament,
+          name: r.courseName,
+          viaFollow: r.viaFollow,
+          followedName: r.followedName,
+          onUndone: () { if (mounted) _load(); },
+        );
+        if (stopped && mounted) _load();
+      },
     );
   }
 }
@@ -744,6 +757,14 @@ class _RoundItem {
   /// I am shown, never their round.
   final VoidCallback? onRemove;
 
+  /// A WATCHED round: really stop watching it (ends the lock-screen card and
+  /// the notifications). Replaces `onRemove` on watched rounds, which only
+  /// hid them.
+  final VoidCallback? onStopWatching;
+
+  /// `following <Name>` under the players, when the round came from a follow.
+  final String? followedName;
+
   const _RoundItem({
     required this.sortDate,
     required this.dateLabel,
@@ -762,6 +783,8 @@ class _RoundItem {
     required this.onTap,
     this.onDelete,
     this.onRemove,
+    this.onStopWatching,
+    this.followedName,
   });
 }
 
@@ -832,6 +855,31 @@ class _RoundCard extends StatelessWidget {
                   icon: const Icon(Icons.delete_outline, size: 19, color: _danger),
                   tooltip: 'Delete round',
                   onPressed: item.onDelete,
+                ),
+              ),
+            // **Stop watching**: an eye with a line through it, pine and not
+            // danger red, because nothing is deleted. It REALLY stops — the
+            // lock-screen card and the notifications end — where Remove from
+            // my list only hid the round.
+            if (item.onStopWatching != null)
+              Container(
+                margin: const EdgeInsets.only(top: 2),
+                decoration: BoxDecoration(
+                  color: Halved.mint.withValues(alpha: .12),
+                  shape: BoxShape.circle,
+                ),
+                child: SizedBox(
+                  width: 32,
+                  height: 32,
+                  child: IconButton(
+                    key: const ValueKey('stop-watching'),
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.visibility_off,
+                        size: 19, color: Halved.pine),
+                    tooltip: 'Stop watching',
+                    onPressed: item.onStopWatching,
+                  ),
                 ),
               ),
             // Not the danger colour and not a bin: this removes the round
@@ -905,7 +953,19 @@ class _RoundCard extends StatelessWidget {
   // Row 3 — players (me first, my gross on completed) + settlement / eye.
   Widget _row3(BuildContext context) {
     return Row(children: [
-      Expanded(child: _players(context)),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _players(context),
+          if (item.followedName != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text('following ${item.followedName}',
+                  key: const ValueKey('following-label'),
+                  style: Halved.body(color: Halved.mint, weight: FontWeight.w600)
+                      .copyWith(fontSize: 12)),
+            ),
+        ]),
+      ),
       const SizedBox(width: 12),
       _result(context),
     ]);

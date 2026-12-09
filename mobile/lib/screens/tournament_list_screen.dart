@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/stop_watching.dart';
 import 'package:provider/provider.dart';
 import '../api/client.dart';
 import '../api/models.dart';
@@ -505,11 +506,36 @@ class _TournamentListScreenState extends State<TournamentListScreen>
         // for an event. A watched tournament is unchanged: it has no
         // tournament_id of its own and falls back to `groupLabel`, which for
         // that row already IS the event name.
-        subtitle: Text('Observing · ${r.listLabel}',
-            maxLines: 2, overflow: TextOverflow.ellipsis),
-        trailing: r.status == 'in_progress'
-            ? const HalvedLivePill()
-            : const Icon(Icons.chevron_right, color: Halved.muted),
+        subtitle: Text(
+            'Observing · ${r.listLabel}'
+            '${r.viaFollow && r.followedName != null ? '\nfollowing ${r.followedName}' : ''}',
+            maxLines: 3, overflow: TextOverflow.ellipsis),
+        // `following <Name>` when the event came from a follow.
+        isThreeLine: r.viaFollow && r.followedName != null,
+        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          r.status == 'in_progress'
+              ? const HalvedLivePill()
+              : const Icon(Icons.chevron_right, color: Halved.muted),
+          // Really stops watching (ends the lock-screen card and the
+          // notifications) — pine, not danger red, because nothing is deleted.
+          IconButton(
+            key: const ValueKey('stop-watching'),
+            tooltip: 'Stop watching',
+            icon: const Icon(Icons.visibility_off, color: Halved.pine),
+            onPressed: () async {
+              final stopped = await stopWatching(
+                context,
+                id: r.id,
+                tournament: r.isTournament,
+                name: title,
+                viaFollow: r.viaFollow,
+                followedName: r.followedName,
+                onUndone: () { if (mounted) _load(); },
+              );
+              if (stopped && mounted) _load();
+            },
+          ),
+        ]),
         onTap: () async {
           await openWatchedRound(context, r);
           _load();

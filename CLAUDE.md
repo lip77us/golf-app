@@ -13597,3 +13597,37 @@ foursome, **never beside Spots** (catalog `excludes` both ways; the server's
 - Tests: `scoring/tests/test_poker_golf.py` (ranking, deal, pot, deck empty; fixture
   writer `REGEN_POKER_FIXTURES=1`), `api/test_poker_golf.py`,
   `mobile/test/poker_golf_test.dart`.
+
+## Stop watching — really stops (`handoff-stop-watching`, 8 Dec 2026)
+
+A watcher could only **Remove from my list** (`HiddenRound`), which hid the round but
+left the `Watcher` row, so the lock-screen card and notifications kept coming. **Stop
+watching** ends it for real: `POST /api/rounds/<pk>/stop-watching/` (and
+`/tournaments/<pk>/stop-watching/`) deletes the caller's `Watcher` row(s), sends an
+`end` to his Live Activity for it, drops him from `board_recipients()`, and **tells
+nobody**. `DELETE` on the same URL is **Undo** (six seconds in the app) and re-creates
+the row exactly.
+
+- **`tournament.WatchStop`** (`tournament/0092`) holds what the deleted row carried
+  (`name`, `invited_by`, `via_follow`, a tournament's round ids, and whether the golfer
+  was unfollowed). Two jobs: **Undo is authorised by it, not by `round_for_reader`**
+  (once he has stopped he can no longer read the round, so a reader check would make
+  Undo impossible), and **"this round only" must stick** — `following.on_first_scores`
+  and the Following card (`_golfer_rows`) both skip a round he stopped, or his next
+  score would make him a watcher again. A new INVITE is never blocked by it.
+- **A tournament watch link writes two kinds of row** (the tournament's and one per
+  round), so stopping a tournament takes them all and ends every round's activity.
+- **Follow-sourced watch (`via_follow`):** `mode: 'unfollow'` also deletes the `Follow`
+  (refused with a 404 for a watch that is not a follow, so nothing is half-done); Undo
+  restores it. The Rounds/Tournaments list rows carry `via_follow` and `followed_name`.
+- **App:** `utils/stop_watching.dart` is the one flow (shared by the Rounds list, the
+  Tournaments Observing card and a watched round's ⋯ menu): no confirmation, a six-second
+  Undo, and a sheet — *Stop watching this round / Unfollow <Name> / Cancel* — only for a
+  follow. A pine eye-with-a-line (not danger red: nothing is deleted) **replaces**
+  Remove-from-my-list on watched rounds; rounds you play in keep it. A follow's row says
+  `following <Name>`. The round leaderboard's ⋯ menu ends with Stop watching when the
+  viewer is only watching (`LeaderboardScreen.watching`, passed by `openWatchedRound`).
+- **Not built:** Stop watching in the TOURNAMENT leaderboard's own menu (the Observing
+  card has it), and a `WatchStop` clean-up when an invite revives the watch (harmless —
+  it only blocks the automatic follow). Not seen on a device.
+- Tests: `api/test_stop_watching.py` (22), `mobile/test/stop_watching_test.dart` (12).

@@ -63,6 +63,8 @@ def _golfer_rows(user):
             if normalize(m.player.phone or '') == user.phone:
                 playing_in.add(m.foursome.round_id)
 
+    from services.watching import stopped_round_ids
+    stopped = stopped_round_ids(user)       # "stop watching this round"
     out = []
     follows = (Follow.objects.filter(follower=user, status=Follow.APPROVED)
                .select_related('golfer'))
@@ -76,7 +78,7 @@ def _golfer_rows(user):
               .order_by('-foursome__round_id'))
         for m in ms:
             rnd = m.foursome.round
-            if rnd.id in playing_in:
+            if rnd.id in playing_in or rnd.id in stopped:
                 continue
             scored = (HoleScore.objects
                       .filter(foursome=m.foursome, player=m.player)

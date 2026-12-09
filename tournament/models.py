@@ -1858,6 +1858,65 @@ class Watcher(models.Model):
         return f'Watcher {self.phone} → {target}'
 
 
+class WatchStop(models.Model):
+    """One user's STOP WATCHING of one round or tournament (design:
+    handoff-stop-watching, 8 Dec 2026).
+
+    Stopping deletes the `Watcher` row, so this keeps what is needed for the
+    two things the row's absence would otherwise lose:
+
+    * **Undo** (six seconds in the app) re-creates the row EXACTLY — the same
+      `name`, `invited_by` and `via_follow` — which is why they are copied
+      here rather than re-derived.  The caller can no longer read the round
+      once he has stopped, so undo is authorised by this row, not by
+      `round_for_reader`.
+    * **"This round only" must stick** — the follow trigger
+      (`services.following.on_first_scores`) must not make him a watcher of
+      this round again on the golfer's next score, so it checks for one.
+
+    A new invite brings him back (it writes a fresh `Watcher`); this row
+    never blocks an invite, only the automatic follow.
+    """
+    user        = models.ForeignKey(
+                    'accounts.User', on_delete=models.CASCADE,
+                    related_name='watch_stops')
+    round       = models.ForeignKey(
+                    'Round', null=True, blank=True, on_delete=models.CASCADE,
+                    related_name='watch_stops')
+    tournament  = models.ForeignKey(
+                    'Tournament', null=True, blank=True,
+                    on_delete=models.CASCADE, related_name='watch_stops')
+    phone       = models.CharField(max_length=32)
+    name        = models.CharField(max_length=100, blank=True)
+    invited_by  = models.ForeignKey(
+                    'core.Player', null=True, blank=True,
+                    on_delete=models.SET_NULL, related_name='+')
+    via_follow  = models.BooleanField(default=False)
+    #: A tournament watch is one row per round plus the tournament's own;
+    #: these are the round ids to restore on undo.
+    round_ids   = models.JSONField(default=list, blank=True)
+    #: Set when the golfer was UNFOLLOWED as well, so undo restores the follow.
+    unfollowed  = models.ForeignKey(
+                    'accounts.User', null=True, blank=True,
+                    on_delete=models.SET_NULL, related_name='+')
+    created_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'round'], name='uniq_watchstop_round'),
+            models.UniqueConstraint(
+                fields=['user', 'tournament'],
+                name='uniq_watchstop_tournament'),
+            models.CheckConstraint(
+                condition=(models.Q(round__isnull=False,
+                                    tournament__isnull=True)
+                           | models.Q(round__isnull=True,
+                                      tournament__isnull=False)),
+                name='watchstop_exactly_one_parent'),
+        ]
+
+
 # ---------------------------------------------------------------------------
 # MESSAGING (in-app feed: human chat + server event announcements)
 # ---------------------------------------------------------------------------

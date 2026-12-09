@@ -877,6 +877,12 @@ class SharedRoundSummary {
   /// and it falls through to "No championship games configured".
   final bool    isTeamPlayRound;
 
+  /// True when the row is here because I FOLLOW a golfer in it (rather than
+  /// being invited). Changes what Stop watching asks — see
+  /// `utils/stop_watching.dart` — and puts `following <Name>` on the row.
+  final bool    viaFollow;
+  final String? followedName;
+
   /// Where this row belongs: the Tournaments list, or Casual Rounds.
   ///
   /// The one place the two screens ask, so they cannot drift into showing a
@@ -909,6 +915,8 @@ class SharedRoundSummary {
     this.tournamentName,
     this.roundNumber,
     this.isTeamPlayRound = false,
+    this.viaFollow = false,
+    this.followedName,
   });
 
   factory SharedRoundSummary.fromJson(Map<String, dynamic> j) =>
@@ -930,6 +938,8 @@ class SharedRoundSummary {
         tournamentName: j['tournament_name'] as String?,
         roundNumber:    j['round_number'] as int?,
         isTeamPlayRound: j['is_team_play_round'] as bool? ?? false,
+        viaFollow:    j['via_follow'] as bool? ?? false,
+        followedName: j['followed_name'] as String?,
       );
 }
 

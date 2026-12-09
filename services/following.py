@@ -161,6 +161,11 @@ def _on_first_scores(foursome, player_ids):
             fu = f.follower
             if not fu.phone or fu.phone in playing_phones:
                 continue
+            # He chose "stop watching THIS round" — it must stick, or his next
+            # score would make him a watcher of it again.
+            from services.watching import has_stopped
+            if has_stopped(fu, round_id=rnd.id):
+                continue
             w, created = Watcher.objects.get_or_create(
                 round=rnd, phone=fu.phone,
                 defaults={'name': display_name(fu), 'invited_by': m.player,

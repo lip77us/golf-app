@@ -4881,6 +4881,17 @@ class SharedRoundsView(APIView):
         def _recent_enough(s, d):
             return s != 'complete' or (d is not None and d >= cutoff)
 
+        # Why each watched round / tournament is on the list: a follow puts
+        # `following <Name>` on the row and changes what Stop watching asks.
+        why_r, why_t = {}, {}
+        for w in (Watcher.objects.filter(phone=my_phone)
+                  .select_related('invited_by')):
+            row = {'via_follow': w.via_follow,
+                   'followed_name': (w.invited_by.name
+                                     if w.via_follow and w.invited_by_id else None)}
+            (why_t if w.tournament_id else why_r)[
+                w.tournament_id or w.round_id] = row
+
         results = []
         seen_rounds = set()
         # Tournament rows are built FIRST (they suppress round rows) and
@@ -4937,6 +4948,7 @@ class SharedRoundsView(APIView):
                 # one place that decision lives, and it needs this to make it
                 # — the watcher path could not ask before.
                 'is_team_play_round': _is_team_play_round(r),
+                **why_r.get(r.id, {'via_follow': False, 'followed_name': None}),
             }
 
         # **The tournaments read FIRST, because they suppress round rows.**
@@ -4984,6 +4996,8 @@ class SharedRoundsView(APIView):
                     'group_label':   t.name,
                     'your_name':     None,
                     'is_tournament': True,
+                    **why_t.get(t.id, {'via_follow': False,
+                                       'followed_name': None}),
                 })
                 shown_t.add(t.id)
 
@@ -5421,6 +5435,68 @@ class RoundHideView(APIView):
         rnd = round_for_reader(request.user, pk)
         HiddenRound.objects.filter(user=request.user, round=rnd).delete()
         return Response({'hidden': False})
+
+
+class RoundStopWatchingView(APIView):
+    """
+    POST   /api/rounds/{id}/stop-watching/   body {mode?: 'round'|'unfollow'}
+    DELETE /api/rounds/{id}/stop-watching/   — undo (re-creates the row exactly)
+
+    **Really stops watching** — unlike `RoundHideView`, which only hides the
+    round and leaves the `Watcher` row, so the lock-screen card and the
+    notifications kept coming.  Deletes the caller's watcher row, ends his
+    Live Activity, and tells nobody.  `mode: 'unfollow'` (only for a watch
+    that exists because he follows the golfer) also deletes the follow.
+
+    Authorised by the Watcher row itself, not `round_for_reader`: the point
+    is that afterwards he can no longer read the round, which is also why undo
+    cannot use it either.
+    """
+    def post(self, request, pk):
+        from services.watching import StopWatchingError, stop_round
+        rnd = get_object_or_404(Round, pk=pk)
+        mode = request.data.get('mode') or 'round'
+        if mode not in ('round', 'unfollow'):
+            return Response({'detail': 'mode must be round or unfollow.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        try:
+            return Response(stop_round(request.user, rnd, mode))
+        except StopWatchingError as exc:
+            return Response({'detail': str(exc)},
+                            status=status.HTTP_404_NOT_FOUND)
+
+    def delete(self, request, pk):
+        from services.watching import StopWatchingError, undo
+        try:
+            return Response(undo(request.user, round_id=pk))
+        except StopWatchingError as exc:
+            return Response({'detail': str(exc)},
+                            status=status.HTTP_404_NOT_FOUND)
+
+
+class TournamentStopWatchingView(APIView):
+    """The same for a tournament: POST stops (every round's row too), DELETE
+    undoes."""
+    def post(self, request, pk):
+        from services.watching import StopWatchingError, stop_tournament
+        t = get_object_or_404(Tournament, pk=pk)
+        mode = request.data.get('mode') or 'round'
+        if mode not in ('round', 'unfollow'):
+            return Response({'detail': 'mode must be round or unfollow.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        try:
+            return Response(stop_tournament(request.user, t, mode))
+        except StopWatchingError as exc:
+            return Response({'detail': str(exc)},
+                            status=status.HTTP_404_NOT_FOUND)
+
+    def delete(self, request, pk):
+        from services.watching import StopWatchingError, undo
+        try:
+            return Response(undo(request.user, tournament_id=pk))
+        except StopWatchingError as exc:
+            return Response({'detail': str(exc)},
+                            status=status.HTTP_404_NOT_FOUND)
 
 
 class RoundJoinView(APIView):
