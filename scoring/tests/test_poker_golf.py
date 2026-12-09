@@ -239,6 +239,112 @@ class DealTests(_Base):
             setup_poker_golf(self.fs)
 
 
+class GreenieAndOnePuttTests(_Base):
+    """Reported from testing: Jim had a greenie and a one-putt on a par 3
+    with a 3. A greenie is on in one, so a 3 is two putts."""
+
+    def _greenie(self, name, gross, hole=3):
+        pick_greenie(self.fs, hole, self.pid[name])
+        self.score(hole, name, gross)
+
+    def test_a_greenie_and_a_one_putt_with_a_three_deals_only_the_greenie(self):
+        """The score arriving AFTER both are recorded (or data from before
+        the rule): the one-putt is kept but deals nothing."""
+        pick_greenie(self.fs, 3, self.pid['A'])
+        self.tick(3, 'A', 'oneputt')           # fine: no score to contradict
+        self.score(3, 'A', 3)
+        events = [e['event'] for h in poker_golf_summary(self.fs)['holes']
+                  for e in h['events'] if e['player_id'] == self.pid['A']]
+        self.assertEqual(events, ['greenie'])
+        self.assertEqual(self.hand('A')['n_cards'], 1)
+
+    def test_the_summary_says_why(self):
+        self._greenie('A', 3)
+        b = [x for x in poker_golf_summary(self.fs)['tick_blocked']
+             if x['kind'] == 'oneputt']
+        self.assertEqual(len(b), 1)
+        self.assertIn('2 putts', b[0]['reason'])
+
+    def test_a_two_is_the_one_score_they_agree_on(self):
+        pick_greenie(self.fs, 3, self.pid['A'])
+        self.score(3, 'A', 2)                   # on in one, one putt
+        self.tick(3, 'A', 'oneputt')
+        # greenie 1 + birdie 1 (a 2 on a par 3) + one-putt 1
+        self.assertEqual(self.hand('A')['n_cards'], 3)
+        self.assertEqual([x for x in poker_golf_summary(self.fs)['tick_blocked']
+                          if x['kind'] == 'oneputt'], [])
+
+    def test_before_the_score_is_in_nothing_is_contradicted(self):
+        pick_greenie(self.fs, 3, self.pid['A'])
+        self.tick(3, 'A', 'oneputt')
+        self.assertEqual([x for x in poker_golf_summary(self.fs)['tick_blocked']
+                          if x['kind'] == 'oneputt'], [])
+
+    def test_a_one_putt_is_refused_on_a_greenie_with_a_three(self):
+        self._greenie('A', 3)
+        with self.assertRaises(ValueError):
+            tally_ticks(self.fs, 3, [{'player_id': self.pid['A'],
+                                      'kinds': ['oneputt']}])
+
+    def test_a_greenie_is_refused_on_a_one_putt_with_a_three(self):
+        self.tick(3, 'A', 'oneputt')
+        self.score(3, 'A', 3)
+        with self.assertRaises(ValueError):
+            pick_greenie(self.fs, 3, self.pid['A'])
+
+    def test_someone_elses_one_putt_is_unaffected(self):
+        self._greenie('A', 3)
+        self.tick(3, 'B', 'oneputt')
+        self.score(3, 'B', 3)                   # a one-putt par, no greenie
+        self.assertEqual(self.hand('B')['n_cards'], 1)
+
+
+class ThreePuttOnAParThreeTests(_Base):
+    """Paul, 8 Dec: you cannot have a 3-putt penalty with a par or a greenie
+    on a par 3."""
+
+    def test_a_three_putt_is_refused_when_the_score_is_par_or_better(self):
+        self.score(3, 'A', 3)
+        with self.assertRaises(ValueError):
+            tally_ticks(self.fs, 3, [{'player_id': self.pid['A'],
+                                      'kinds': ['threeputt']}])
+        self.score(7, 'B', 2)
+        with self.assertRaises(ValueError):
+            tally_ticks(self.fs, 7, [{'player_id': self.pid['B'],
+                                      'kinds': ['threeputt']}])
+
+    def test_a_bogey_with_three_putts_is_fine(self):
+        self.score(3, 'A', 4)
+        self.tick(3, 'A', 'threeputt')
+        self.assertEqual(poker_golf_summary(self.fs)['pot']['penalty_count'], 1)
+
+    def test_it_is_only_a_par_three_rule(self):
+        self.score(1, 'A', 4)                    # a par 4 par
+        self.tick(1, 'A', 'threeputt')
+        self.assertEqual(poker_golf_summary(self.fs)['pot']['penalty_count'], 1)
+
+    def test_a_three_putt_is_refused_beside_a_greenie(self):
+        pick_greenie(self.fs, 3, self.pid['A'])
+        with self.assertRaises(ValueError):
+            tally_ticks(self.fs, 3, [{'player_id': self.pid['A'],
+                                      'kinds': ['threeputt']}])
+
+    def test_a_greenie_is_refused_beside_a_three_putt(self):
+        self.tick(3, 'A', 'threeputt')
+        with self.assertRaises(ValueError):
+            pick_greenie(self.fs, 3, self.pid['A'])
+
+    def test_a_score_that_arrives_later_drops_the_penalty(self):
+        """The tick predates the score: it is kept and charges nothing."""
+        self.tick(3, 'A', 'threeputt')
+        self.assertEqual(poker_golf_summary(self.fs)['pot']['penalty_count'], 1)
+        self.score(3, 'A', 3)
+        s = poker_golf_summary(self.fs)
+        self.assertEqual(s['pot']['penalty_count'], 0)
+        why = [x['reason'] for x in s['tick_blocked'] if x['kind'] == 'threeputt']
+        self.assertTrue(why)
+
+
 class SettleTests(_Base):
     def _hands(self):
         return {1: H('As', 'Ad'), 2: H('4s', '4d'), 3: [], 4: H('9s')}

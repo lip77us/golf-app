@@ -73,6 +73,20 @@
  ],
  "birdie_basis": "gross",
  "net_percent": 100,
+ "tick_blocked": [
+  {
+   "player_id": 1,
+   "hole": 3,
+   "kind": "oneputt",
+   "reason": "A greenie is on in one, so a 3 is 2 putts \u2014 not a one-putt."
+  },
+  {
+   "player_id": 1,
+   "hole": 3,
+   "kind": "threeputt",
+   "reason": "A 3-putt on a par 3 cannot be a 3 \u2014 that is par or better."
+  }
+ ],
  "sandy_ok": [
   {
    "player_id": 1,

@@ -214,6 +214,11 @@ class PokerGolfSummary {
   /// the game's basis). `sandyOk` is the server's answer per scored hole.
   final List<({int playerId, int hole, bool ok})> sandyOk;
 
+  /// Ticks that cannot be true (a one-putt beside a greenie and a 3; a 3-putt
+  /// on a par 3 with a par or a greenie), with the server's reason.
+  final List<({int playerId, int hole, String kind, String reason})>
+      tickBlocked;
+
   const PokerGolfSummary({
     required this.configured,
     required this.status,
@@ -242,7 +247,18 @@ class PokerGolfSummary {
     required this.ticks,
     required this.greenie,
     this.sandyOk = const [],
+    this.tickBlocked = const [],
   });
+
+  /// Why [kind] cannot be ticked for him on [hole], or null if it can.
+  String? blockedReason(int playerId, int hole, String kind) {
+    for (final x in tickBlocked) {
+      if (x.playerId == playerId && x.hole == hole && x.kind == kind) {
+        return x.reason;
+      }
+    }
+    return null;
+  }
 
   /// Did he make par or better on the hole? Null while his score is not in.
   bool? madeParOn(int playerId, int hole) {
@@ -362,6 +378,15 @@ class PokerGolfSummary {
       greenie: [
         for (final g in ((j['greenie'] as Map?)?['holes'] as List? ?? []))
           PokerGreenieHole.fromJson(g as Map<String, dynamic>)
+      ],
+      tickBlocked: [
+        for (final x in (j['tick_blocked'] as List? ?? []))
+          (
+            playerId: ((x as Map)['player_id'] as num).toInt(),
+            hole: (x['hole'] as num).toInt(),
+            kind: x['kind'] as String? ?? '',
+            reason: x['reason'] as String? ?? '',
+          )
       ],
       sandyOk: [
         for (final x in (j['sandy_ok'] as List? ?? []))

@@ -22,6 +22,8 @@ void main() {
   sandyTests();
   basisTests();
   hubTests();
+  dealLogTests();
+  onePuttTests();
   group('parsing the server\'s summary', () {
     test('mid round', () {
       final s = _load('poker_golf_mid.json');
@@ -291,6 +293,103 @@ void hubTests() {
             .map((m) => m.id);
         expect(offered2, isNot(contains(GameIds.pokerGolf)));
       }
+    });
+  });
+}
+
+void dealLogTests() {
+  group('the Poker tab says what each card was for', () {
+    testWidgets('a line per spot with the hole, golfer and event', (t) async {
+      final s = _load('poker_golf_mid.json');
+      await t.pumpWidget(_wrap(PokerBoard(summary: s)));
+      expect(find.text('HOW THE CARDS WERE DEALT'), findsOneWidget);
+      // every event the server logged is named on the tab
+      for (final h in s.holes) {
+        for (final e in h.events) {
+          expect(find.text(e.label), findsWidgets);
+        }
+        expect(find.text('Hole ${h.hole}'), findsWidgets);
+      }
+    });
+
+    testWidgets('penalties are in the log too, with their price', (t) async {
+      final s = _load('poker_golf_mid.json');
+      final withPen = s.holes.expand((h) => h.events).any((e) => e.penalty);
+      await t.pumpWidget(_wrap(PokerBoard(summary: s)));
+      if (withPen) expect(find.textContaining('\u2212\$'), findsWidgets);
+    });
+  });
+}
+
+void onePuttTests() {
+  group('an impossible one-putt', () {
+    test('the summary reports where, and why', () {
+      final s = PokerGolfSummary.fromJson({
+        ...jsonDecode(File('test/fixtures/poker_golf_mid.json').readAsStringSync())
+            as Map<String, dynamic>,
+        'tick_blocked': [
+          {'player_id': 7, 'hole': 3, 'kind': 'oneputt',
+           'reason': 'A greenie is on in one, so a 3 is 2 putts'},
+          {'player_id': 7, 'hole': 3, 'kind': 'threeputt',
+           'reason': 'A 3-putt on a par 3 cannot be a 3'},
+        ],
+      });
+      expect(s.blockedReason(7, 3, 'oneputt'), contains('2 putts'));
+      expect(s.blockedReason(7, 3, 'threeputt'), contains('par 3'));
+      expect(s.blockedReason(7, 4, 'oneputt'), isNull);
+      expect(s.blockedReason(8, 3, 'oneputt'), isNull);
+    });
+
+    testWidgets('the sheet disables One-putt and says why', (t) async {
+      await t.pumpWidget(_wrap(const SizedBox(
+        height: 600,
+        child: PokerTickSheet(
+          title: 'Jim · hole 3',
+          firstName: 'Jim',
+          offered: [
+            PokerCatalogEntry(
+                slug: 'oneputt', label: 'One-putt', cards: 1, penalty: false, entry: 'tick'),
+            PokerCatalogEntry(
+                slug: 'chipin', label: 'Chip-in', cards: 2, penalty: false, entry: 'tick'),
+          ],
+          initial: {'oneputt'},
+          penalty: 2,
+          blocked: {'oneputt': 'A greenie is on in one, so a 3 is 2 putts'},
+        ),
+      )));
+      expect(find.textContaining('2 putts'), findsOneWidget);
+      final one = t.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'One-putt'));
+      expect(one.onChanged, isNull);
+      expect(one.value, isFalse);
+      final chip = t.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'Chip-in'));
+      expect(chip.onChanged, isNotNull);
+    });
+
+    testWidgets('a 3-putt is disabled the same way, penalty rows included',
+        (t) async {
+      await t.pumpWidget(_wrap(const SizedBox(
+        height: 600,
+        child: PokerTickSheet(
+          title: 'Jim · hole 3',
+          firstName: 'Jim',
+          offered: [
+            PokerCatalogEntry(
+                slug: 'threeputt', label: '3-putt', cards: 0, penalty: true, entry: 'tick'),
+          ],
+          initial: {'threeputt'},
+          penalty: 2,
+          blocked: {'threeputt': 'A 3-putt on a par 3 cannot be a 3'},
+        ),
+      )));
+      expect(find.textContaining('par 3 cannot'), findsOneWidget);
+      final w = t.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, '3-putt'));
+      expect(w.onChanged, isNull);
+      expect(w.value, isFalse);
+    });
+
+    test('a refusal from the server is shown, not a generic message', () {
+      final w = File('lib/widgets/poker_golf.dart').readAsStringSync();
+      expect(w, contains('_pokerMoan(friendlyError(e))'));
     });
   });
 }

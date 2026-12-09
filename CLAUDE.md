@@ -13557,6 +13557,16 @@ foursome, **never beside Spots** (catalog `excludes` both ways; the server's
   that basis** (net par under strokes off); the tick is kept, so a corrected score
   brings the card back. The sheet greys Sandy out (`sandy_ok` in the summary) when he
   did not make it. A chip-in eagle deals both (eagle 2 + chip-in 2).
+- **Ticks that cannot be true** (`services.poker_golf.tick_blocked`, Paul 8 Dec): a
+  **one-putt beside a greenie** unless the score is a 2 (a greenie is on in ONE, so a 3 is
+  two putts — Jim had both with a 3), and a **3-putt on a par 3** beside a par or better
+  or a greenie. Once the score is in the summary's `tick_blocked` names each (player,
+  hole, kind, reason); the tick is KEPT but deals/charges nothing, the sheet greys it out
+  with the reason, and `tally_ticks` / `pick_greenie` refuse a new contradiction (a 400
+  whose `detail` the app shows). A 3-putt on a par 4 or 5 is unaffected. Sandy and chip-in
+  beside a greenie are the same family and are NOT ruled on yet.
+- **The Poker tab lists what each card was for** (`PokerDealLog`): a line per spot with
+  the hole, golfer, event and its cards, penalties in orange, and what came too late.
 - **Hands:** best five of what a golfer holds; fewer than five compare as they
   are, kickers counted, longer wins only when equal so far (AA2 > AA; AA beats a
   pair of 4s in 6). Straights/flushes need five. A golfer with no cards cannot win

@@ -15,6 +15,7 @@ import '../api/poker_golf_models.dart';
 import '../providers/auth_provider.dart';
 import '../providers/round_provider.dart';
 import '../theme/halved_brand.dart';
+import 'error_view.dart';
 import 'playing_card.dart';
 
 const Color _kPenalty = Color(0xFFD9822B);
@@ -120,6 +121,10 @@ class PokerTickSheet extends StatefulWidget {
   /// Shown under Sandy while his score is not in yet.
   final String? sandyNote;
 
+  /// Why a kind cannot be ticked (slug -> reason): a one-putt beside a
+  /// greenie and a 3, a 3-putt on a par 3 with a par or a greenie.
+  final Map<String, String> blocked;
+
   const PokerTickSheet({
     super.key,
     required this.title,
@@ -130,6 +135,7 @@ class PokerTickSheet extends StatefulWidget {
     this.greenieOnThisHole = false,
     this.sandyBlocked,
     this.sandyNote,
+    this.blocked = const {},
   });
 
   @override
@@ -139,7 +145,9 @@ class PokerTickSheet extends StatefulWidget {
 class _PokerTickSheetState extends State<PokerTickSheet> {
   late final Set<String> _picked = {
     for (final k in widget.initial)
-      if (!(k == 'sandy' && widget.sandyBlocked != null)) k
+      if (!(k == 'sandy' && widget.sandyBlocked != null) &&
+          !widget.blocked.containsKey(k))
+        k
   };
 
   @override
@@ -172,14 +180,16 @@ class _PokerTickSheetState extends State<PokerTickSheet> {
             for (final e in deals)
               CheckboxListTile(
                 value: _picked.contains(e.slug),
-                onChanged: (e.slug == 'sandy' && widget.sandyBlocked != null)
+                onChanged: _blocked(e.slug)
                     ? null
                     : (on) => setState(() => on == true
                         ? _picked.add(e.slug)
                         : _picked.remove(e.slug)),
                 title: Text(e.label),
                 subtitle: Text(
-                    e.slug == 'sandy' && widget.sandyBlocked != null
+                    widget.blocked.containsKey(e.slug)
+                        ? widget.blocked[e.slug]!
+                    : e.slug == 'sandy' && widget.sandyBlocked != null
                         ? widget.sandyBlocked!
                         : e.slug == 'sandy' && widget.sandyNote != null
                             ? '${_cards(e.cards)} · ${widget.sandyNote}'
@@ -194,9 +204,15 @@ class _PokerTickSheetState extends State<PokerTickSheet> {
             for (final e in pens)
               CheckboxListTile(
                 value: _picked.contains(e.slug),
-                onChanged: (on) => setState(() =>
-                    on == true ? _picked.add(e.slug) : _picked.remove(e.slug)),
+                onChanged: _blocked(e.slug)
+                    ? null
+                    : (on) => setState(() => on == true
+                        ? _picked.add(e.slug)
+                        : _picked.remove(e.slug)),
                 title: Text(e.label),
+                subtitle: widget.blocked.containsKey(e.slug)
+                    ? Text(widget.blocked[e.slug]!)
+                    : null,
                 controlAffinity: ListTileControlAffinity.trailing,
                 dense: true,
               ),
@@ -223,6 +239,10 @@ class _PokerTickSheetState extends State<PokerTickSheet> {
       ),
     );
   }
+
+  bool _blocked(String slug) =>
+      (slug == 'sandy' && widget.sandyBlocked != null) ||
+      widget.blocked.containsKey(slug);
 
   Widget _label(String t, Color c) => Padding(
         padding: const EdgeInsets.only(top: 6, bottom: 2),
@@ -542,6 +562,80 @@ class PokerSettledCard extends StatelessWidget {
   }
 }
 
+/// **What each card was for**: a line per spot, in the order it was dealt —
+/// `Hole 3 · Jim · Greenie  [card]`, penalties in orange. The hands show what
+/// a golfer holds and this says how he came to hold it; without it the tab was
+/// a pile of cards with no way to check them against the round.
+class PokerDealLog extends StatelessWidget {
+  final PokerGolfSummary summary;
+  const PokerDealLog({super.key, required this.summary});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    if (summary.holes.isEmpty) {
+      return Text('Nothing has been dealt yet.',
+          style: theme.textTheme.bodySmall
+              ?.copyWith(color: theme.colorScheme.onSurfaceVariant));
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (final h in summary.holes)
+        for (final e in h.events)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(children: [
+              SizedBox(
+                width: 54,
+                child: Text('Hole ${h.hole}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant)),
+              ),
+              SizedBox(
+                width: 64,
+                child: Text(e.shortName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 13)),
+              ),
+              Expanded(
+                child: Text(e.label,
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: e.penalty ? _kPenalty : null)),
+              ),
+              if (e.penalty)
+                Text('\u2212${pokerMoney(summary.penalty)}',
+                    style: const TextStyle(
+                        color: _kPenalty,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12))
+              else
+                for (final c in e.cards)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 3),
+                    child: PlayingCard(card: c),
+                  ),
+            ]),
+          ),
+      if (summary.lost.isNotEmpty) ...[
+        const Divider(height: 18),
+        Text('Too late — the deck was empty',
+            style: theme.textTheme.labelSmall
+                ?.copyWith(fontWeight: FontWeight.w800)),
+        for (final x in summary.lost)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text('Hole ${x.hole} · ${x.shortName} · ${x.label}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant)),
+          ),
+      ],
+    ]);
+  }
+}
+
 /// The leaderboard's Poker tab: a row a golfer, best hand first, then the
 /// pot and the deck; settled, each golfer's net.
 class PokerBoard extends StatelessWidget {
@@ -594,6 +688,25 @@ class PokerBoard extends StatelessWidget {
                   ]),
                 ),
             ],
+          ]),
+        ),
+      ),
+      const SizedBox(height: 12),
+      Card(
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: theme.colorScheme.outlineVariant)),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('HOW THE CARDS WERE DEALT',
+                style: TextStyle(
+                    fontSize: 11,
+                    letterSpacing: .6,
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            PokerDealLog(summary: summary),
           ]),
         ),
       ),
@@ -712,8 +825,8 @@ mixin PokerGolfCaptureMixin<T extends StatefulWidget> on State<T> {
     try {
       rp.setPokerGolfSummary(await client.postPokerGolfGreenie(foursomeId,
           holeNumber: hole, playerId: pid));
-    } catch (_) {
-      _pokerMoan('Could not save the greenie. Tap again to retry.');
+    } catch (e) {
+      _pokerMoan(friendlyError(e));
     }
   }
 
@@ -766,6 +879,11 @@ mixin PokerGolfCaptureMixin<T extends StatefulWidget> on State<T> {
       builder: (_) => PokerTickSheet(
         sandyBlocked: blocked,
         sandyNote: note,
+        blocked: {
+          for (final c in offered)
+            if (s.blockedReason(pid, hole, c.slug) != null)
+              c.slug: s.blockedReason(pid, hole, c.slug)!,
+        },
         title: '$name · hole $hole',
         firstName: first,
         offered: offered,
@@ -783,8 +901,8 @@ mixin PokerGolfCaptureMixin<T extends StatefulWidget> on State<T> {
           .postPokerGolfTick(foursomeId, holeNumber: hole, entries: [
         {'player_id': pid, 'kinds': picked}
       ]));
-    } catch (_) {
-      _pokerMoan('Could not save. Tap again to retry.');
+    } catch (e) {
+      _pokerMoan(friendlyError(e));
     }
   }
 

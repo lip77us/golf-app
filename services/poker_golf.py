@@ -246,11 +246,15 @@ def tally_ticks(foursome, hole_number: int, entries: list) -> PokerGolfGame:
     game = _game_or_default(foursome)
     real = _real_ids(foursome)
     allowed = set(TICK_EVENTS) & set(game.types or [])
+    blocked = tick_blocked(foursome, game)
     for e in entries:
         pid = e.get('player_id')
         if pid not in real:
             continue
         picked = {str(k) for k in (e.get('kinds') or [])} & allowed
+        for k in sorted(picked):
+            if (pid, hole_number, k) in blocked:
+                raise ValueError(blocked[(pid, hole_number, k)])
         qs = PokerGolfTick.objects.filter(
             game=game, player_id=pid, hole_number=hole_number)
         qs.filter(kind__in=allowed).exclude(kind__in=picked).delete()
@@ -268,6 +272,21 @@ def pick_greenie(foursome, hole_number: int, player_id=None) -> PokerGolfGame:
     game = _game_or_default(foursome)
     if player_id is not None and player_id not in _real_ids(foursome):
         raise ValueError('That golfer is not playing in this group.')
+    if player_id is not None:
+        # Would this pick contradict a tick he already has on the hole?
+        sc = _gross_scores(foursome).get((player_id, hole_number))
+        ticks = set(PokerGolfTick.objects.filter(
+            game=game, player_id=player_id, hole_number=hole_number
+        ).values_list('kind', flat=True))
+        if 'oneputt' in ticks and sc is not None \
+                and sc != ONE_PUTT_GREENIE_SCORE:
+            raise ValueError(
+                f'He has a one-putt on this hole, and a greenie is on in '
+                f'one — a {sc} is {sc - 1} putts. Untick the one-putt first.')
+        if 'threeputt' in ticks:
+            raise ValueError(
+                'He has a 3-putt on this hole, and a greenie is on in one — '
+                'three putts would make it a bogey. Untick the 3-putt first.')
     PokerGolfGreenie.objects.update_or_create(
         game=game, hole_number=hole_number, defaults={'player_id': player_id})
     if game.status == MatchStatus.PENDING:
@@ -301,6 +320,56 @@ def _pockets(foursome, real_members, par_si) -> set:
             continue
         if int(r.gross_score) - int(r.handicap_strokes or 0) > par + 2:
             out.add((r.player_id, r.hole_number))
+    return out
+
+
+ONE_PUTT_GREENIE_SCORE = 2
+
+
+def _gross_scores(foursome) -> dict:
+    from scoring.models import HoleScore
+    return {(r.player_id, r.hole_number): int(r.gross_score)
+            for r in HoleScore.objects.filter(
+                foursome=foursome, player__is_phantom=False
+            ).exclude(gross_score=None)}
+
+
+def tick_blocked(foursome, game, par_si=None) -> dict:
+    """{(player_id, hole, kind): reason} — ticks that cannot be true.
+
+    * **One-putt beside a greenie.**  A greenie is on the green in ONE, so
+      the score is 1 + his putts: a 3 is two putts, and the only score a
+      greenie and a one-putt agree on is a 2.  (Paul, 8 Dec: Jim had both on
+      a par 3 with a 3.)
+    * **A 3-putt on a par 3** (Paul, 8 Dec) cannot sit beside a par or
+      better — he would have had to be on in none — or beside a greenie.
+
+    Asked only where there is something to contradict: the one-putt rule
+    waits for the score, the 3-putt rule fires at once on a greenie.
+    """
+    out = {}
+    scores = _gross_scores(foursome)
+    if par_si is None:
+        real_members = list(foursome.memberships.select_related('player', 'tee')
+                            .filter(player__is_phantom=False))
+        par_si = par_si_by_hole(real_members)
+    greenie_of = {g.hole_number: g.player_id for g in game.greenies.all()
+                  if g.player_id is not None}
+    for hole, pid in greenie_of.items():
+        sc = scores.get((pid, hole))
+        if sc is not None and sc != ONE_PUTT_GREENIE_SCORE:
+            out[(pid, hole, 'oneputt')] = (
+                f'A greenie is on in one, so a {sc} is '
+                f'{sc - 1} putts — not a one-putt.')
+        if par_si.get(hole, (0, 0))[0] == 3:
+            out[(pid, hole, 'threeputt')] = (
+                'On a par 3 a greenie is on in one — three putts would '
+                'make it a bogey, not a greenie.')
+    for (pid, hole), sc in scores.items():
+        if par_si.get(hole, (0, 0))[0] == 3 and sc <= 3:
+            out[(pid, hole, 'threeputt')] = (
+                f'A 3-putt on a par 3 cannot be a {sc} — that is par or '
+                f'better.')
     return out
 
 
@@ -350,8 +419,13 @@ def _events_by_hole(foursome, game, real_members, par_si) -> dict:
             add(pid, hole, 'greenie')
 
     pars = par_check(foursome, game, real_members, par_si)
+    blocked = tick_blocked(foursome, game, par_si)
     for t in game.ticks.all():
         if t.kind not in in_play:
+            continue
+        # An impossible tick (a one-putt beside a greenie and a 3, a 3-putt
+        # on a par 3 with a par) deals nothing and charges nothing.
+        if (t.player_id, t.hole_number, t.kind) in blocked:
             continue
         # A sandy is a par or better after the bunker: it deals only once the
         # score is in and qualifies. The tick is kept, so a corrected score
@@ -465,7 +539,7 @@ def _empty(foursome) -> dict:
         'ante': 10.0, 'penalty': 2.0, 'types': default_types(),
         'catalogue': _catalogue(),
         'birdie_basis': 'gross', 'net_percent': 100,
-        'sandy_ok': [],
+        'sandy_ok': [], 'tick_blocked': [],
         'deck': {'dealt': 0, 'left': DECK_SIZE, 'total': DECK_SIZE},
         'settled': False, 'settled_on': None,
         'pot': {'antes': 0.0, 'ante_count': len(members), 'penalties': 0.0,
@@ -577,6 +651,10 @@ def poker_golf_summary(foursome) -> dict:
         'ante': float(game.ante), 'penalty': float(game.penalty),
         'types': list(game.types or []), 'catalogue': _catalogue(),
         'birdie_basis': game.birdie_basis, 'net_percent': game.net_percent,
+        'tick_blocked': [
+            {'player_id': pid, 'hole': h, 'kind': k, 'reason': why}
+            for (pid, h, k), why in sorted(
+                tick_blocked(foursome, game, par_si).items())],
         'sandy_ok': [{'player_id': pid, 'hole': h, 'ok': ok}
                      for (pid, h), ok in sorted(
                          par_check(foursome, game, real_members,

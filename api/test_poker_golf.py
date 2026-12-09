@@ -117,6 +117,20 @@ class PokerGolfEndpointTests(TestCase):
                              {'bet_unit': '1.00'}, format='json')
         self.assertEqual(r.status_code, 400)
 
+    def test_the_tick_endpoint_explains_an_impossible_one_putt(self):
+        self.setup_game()
+        self.client.post(self.url('api-poker-golf-greenie'),
+                         {'hole_number': 3, 'player_id': self.ids[0]},
+                         format='json')
+        HoleScore.objects.create(foursome=self.fs, player_id=self.ids[0],
+                                 hole_number=3, gross_score=3)
+        r = self.client.post(self.url('api-poker-golf-tick'), {
+            'hole_number': 3,
+            'entries': [{'player_id': self.ids[0], 'kinds': ['oneputt']}]},
+            format='json')
+        self.assertEqual(r.status_code, 400)
+        self.assertIn('putts', r.data['detail'])
+
     def test_refused_beside_spots(self):
         self.round.active_games = ['spots', 'poker_golf']
         self.round.save()

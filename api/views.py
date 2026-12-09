@@ -9923,8 +9923,12 @@ class PokerGolfTickView(APIView):
         ser = PokerGolfTickSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         from services.poker_golf import poker_golf_summary, tally_ticks
-        tally_ticks(foursome, ser.validated_data['hole_number'],
-                    ser.validated_data['entries'])
+        try:
+            tally_ticks(foursome, ser.validated_data['hole_number'],
+                        ser.validated_data['entries'])
+        except ValueError as exc:
+            return Response({'detail': str(exc)},
+                            status=status.HTTP_400_BAD_REQUEST)
         return Response(poker_golf_summary(foursome))
 
 
