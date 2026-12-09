@@ -13563,8 +13563,9 @@ foursome, **never beside Spots** (catalog `excludes` both ways; the server's
   or a greenie. Once the score is in the summary's `tick_blocked` names each (player,
   hole, kind, reason); the tick is KEPT but deals/charges nothing, the sheet greys it out
   with the reason, and `tally_ticks` / `pick_greenie` refuse a new contradiction (a 400
-  whose `detail` the app shows). A 3-putt on a par 4 or 5 is unaffected. Sandy and chip-in
-  beside a greenie are the same family and are NOT ruled on yet.
+  whose `detail` the app shows). A 3-putt on a par 4 or 5 is unaffected. A **sandy or a
+  chip-in beside a greenie** is blocked too, with no score needed (a greenie is on the
+  green from the tee, so neither can be true).
 - **The Poker tab lists what each card was for** (`PokerDealLog`): a line per spot with
   the hole, golfer, event and its cards, penalties in orange, and what came too late.
 - **Hands:** best five of what a golfer holds; fewer than five compare as they

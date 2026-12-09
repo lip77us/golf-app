@@ -11,6 +11,8 @@ where they are about the DEAL.
 
 from django.test import TestCase
 
+from games.models import PokerGolfGreenie
+
 from scoring.models import HoleScore
 from services.poker_golf import (best_hand, deal, deck, poker_golf_summary,
                                  pick_greenie, setup_poker_golf, settle,
@@ -297,6 +299,44 @@ class GreenieAndOnePuttTests(_Base):
         self.tick(3, 'B', 'oneputt')
         self.score(3, 'B', 3)                   # a one-putt par, no greenie
         self.assertEqual(self.hand('B')['n_cards'], 1)
+
+
+class GreenieExcludesSandyAndChipInTests(_Base):
+    """Paul, 8 Dec: block a sandy and a chip-in beside a greenie too."""
+
+    def test_a_sandy_and_a_chip_in_are_refused_beside_a_greenie(self):
+        pick_greenie(self.fs, 3, self.pid['A'])
+        for kind in ('sandy', 'chipin'):
+            with self.assertRaises(ValueError):
+                tally_ticks(self.fs, 3, [{'player_id': self.pid['A'],
+                                          'kinds': [kind]}])
+
+    def test_a_greenie_is_refused_beside_a_sandy_or_a_chip_in(self):
+        for kind in ('sandy', 'chipin'):
+            tally_ticks(self.fs, 3, [{'player_id': self.pid['B'],
+                                      'kinds': [kind]}])
+            with self.assertRaises(ValueError):
+                pick_greenie(self.fs, 3, self.pid['B'])
+            tally_ticks(self.fs, 3, [{'player_id': self.pid['B'], 'kinds': []}])
+
+    def test_it_needs_no_score(self):
+        pick_greenie(self.fs, 3, self.pid['A'])
+        b = {x['kind'] for x in poker_golf_summary(self.fs)['tick_blocked']
+             if x['player_id'] == self.pid['A']}
+        self.assertTrue({'sandy', 'chipin'} <= b)
+
+    def test_a_chip_in_for_another_golfer_is_fine(self):
+        pick_greenie(self.fs, 3, self.pid['A'])
+        self.tick(3, 'B', 'chipin')
+        self.assertEqual(self.hand('B')['n_cards'], 2)
+
+    def test_old_data_deals_nothing(self):
+        """Ticks recorded before the pick: kept, but they deal nothing."""
+        self.tick(3, 'A', 'chipin')
+        self.assertEqual(self.hand('A')['n_cards'], 2)
+        PokerGolfGreenie.objects.create(game=self.game, hole_number=3,
+                                        player_id=self.pid['A'])
+        self.assertEqual(self.hand('A')['n_cards'], 0)
 
 
 class ThreePuttOnAParThreeTests(_Base):

@@ -387,6 +387,36 @@ void onePuttTests() {
       expect(w.value, isFalse);
     });
 
+    testWidgets('a sandy and a chip-in are disabled beside a greenie',
+        (t) async {
+      const why = 'A greenie is on the green from the tee';
+      await t.pumpWidget(_wrap(const SizedBox(
+        height: 600,
+        child: PokerTickSheet(
+          title: 'Jim · hole 3',
+          firstName: 'Jim',
+          offered: [
+            PokerCatalogEntry(
+                slug: 'sandy', label: 'Sandy', cards: 1, penalty: false, entry: 'tick'),
+            PokerCatalogEntry(
+                slug: 'chipin', label: 'Chip-in', cards: 2, penalty: false, entry: 'tick'),
+            PokerCatalogEntry(
+                slug: 'oneputt', label: 'One-putt', cards: 1, penalty: false, entry: 'tick'),
+          ],
+          initial: {'sandy', 'chipin'},
+          penalty: 2,
+          blocked: {'sandy': why, 'chipin': why},
+        ),
+      )));
+      for (final label in ['Sandy', 'Chip-in']) {
+        final w = t.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, label));
+        expect(w.onChanged, isNull, reason: label);
+        expect(w.value, isFalse, reason: label);
+      }
+      final one = t.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'One-putt'));
+      expect(one.onChanged, isNotNull);
+    });
+
     test('a refusal from the server is shown, not a generic message', () {
       final w = File('lib/widgets/poker_golf.dart').readAsStringSync();
       expect(w, contains('_pokerMoan(friendlyError(e))'));

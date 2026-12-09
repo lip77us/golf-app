@@ -283,6 +283,13 @@ def pick_greenie(foursome, hole_number: int, player_id=None) -> PokerGolfGame:
             raise ValueError(
                 f'He has a one-putt on this hole, and a greenie is on in '
                 f'one — a {sc} is {sc - 1} putts. Untick the one-putt first.')
+        for k, why in (('sandy', 'was in a bunker'),
+                       ('chipin', 'chipped in from off the green')):
+            if k in ticks:
+                raise ValueError(
+                    f'He has a {LABEL[k]} on this hole, and a greenie is on '
+                    f'the green from the tee — he cannot have {why}. Untick '
+                    f'the {LABEL[k]} first.')
         if 'threeputt' in ticks:
             raise ValueError(
                 'He has a 3-putt on this hole, and a greenie is on in one — '
@@ -341,6 +348,9 @@ def tick_blocked(foursome, game, par_si=None) -> dict:
       the score is 1 + his putts: a 3 is two putts, and the only score a
       greenie and a one-putt agree on is a 2.  (Paul, 8 Dec: Jim had both on
       a par 3 with a 3.)
+    * **A sandy or a chip-in beside a greenie** (Paul, 8 Dec): a greenie is on
+      the green from the tee, so he was neither in a bunker nor chipping in
+      from off the green.  No score needed.
     * **A 3-putt on a par 3** (Paul, 8 Dec) cannot sit beside a par or
       better — he would have had to be on in none — or beside a greenie.
 
@@ -361,6 +371,11 @@ def tick_blocked(foursome, game, par_si=None) -> dict:
             out[(pid, hole, 'oneputt')] = (
                 f'A greenie is on in one, so a {sc} is '
                 f'{sc - 1} putts — not a one-putt.')
+        out[(pid, hole, 'sandy')] = (
+            'A greenie is on the green from the tee — not in a bunker.')
+        out[(pid, hole, 'chipin')] = (
+            'A greenie is on the green from the tee — not holed from off '
+            'the green.')
         if par_si.get(hole, (0, 0))[0] == 3:
             out[(pid, hole, 'threeputt')] = (
                 'On a par 3 a greenie is on in one — three putts would '
