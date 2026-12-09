@@ -50,9 +50,9 @@
   "modified": "2026-12-07"
  },
  "games/find-a-game/index.html": {
-  "hash": "f2e25a1a0b2b2e8c",
+  "hash": "a0b6723bd908663b",
   "published": "2026-11-24",
-  "modified": "2026-12-07"
+  "modified": "2026-12-09"
  },
  "games/fourball/index.html": {
   "hash": "347c3f8f232a80b6",
@@ -70,9 +70,9 @@
   "modified": "2026-12-07"
  },
  "games/index.html": {
-  "hash": "769c089950396a8d",
+  "hash": "4d0f54af6f7f3d40",
   "published": "2026-09-13",
-  "modified": "2026-12-07"
+  "modified": "2026-12-09"
  },
  "games/irish-rumble/index.html": {
   "hash": "5453e2563d25be57",
@@ -118,6 +118,11 @@
   "hash": "117beee3d876a9a3",
   "published": "2026-09-13",
   "modified": "2026-12-03"
+ },
+ "games/poker-golf/index.html": {
+  "hash": "216b972656cc9f39",
+  "published": "2026-12-09",
+  "modified": "2026-12-09"
  },
  "games/rabbit/index.html": {
   "hash": "2a2321fb4a07436e",

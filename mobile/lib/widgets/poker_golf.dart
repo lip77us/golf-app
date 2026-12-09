@@ -802,21 +802,10 @@ mixin PokerGolfCaptureMixin<T extends StatefulWidget> on State<T> {
                 g.decided ? () => _pokerClearGreenie(foursomeId, hole) : null,
           );
 
-    final showTray = s.dealt > 0 || (s.holeLog(hole)?.events.isNotEmpty ?? false);
-    // Nothing to draw (no par 3, nothing dealt): leave the footer slot free
-    // for the next game's, rather than an empty column that shadows it.
-    if (greenie == null && !showTray) return null;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (greenie != null) greenie,
-      if (showTray)
-        Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: PokerHoleTray(summary: s, hole: hole),
-          ),
-        ),
-    ]);
+    // The dark "cards this hole" tray that used to sit here is gone (Paul,
+    // 9 Dec 2026): it listed under the golfer rows what the Poker tab and
+    // each golfer's own button already say. Only the greenie pick stays.
+    return greenie;
   }
 
   Future<void> _pokerGreenie(int foursomeId, int hole, int? pid) async {

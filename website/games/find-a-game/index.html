@@ -171,7 +171,7 @@ div.gcard:hover{transform:none;box-shadow:none;border-color:#DCE5DD}
    "image": "https://halved.golf/og.png",
    "inLanguage": "en-US",
    "datePublished": "2026-11-24",
-   "dateModified": "2026-12-07",
+   "dateModified": "2026-12-09",
    "author": {
     "@id": "https://halved.golf/#organization"
    },
@@ -439,7 +439,7 @@ var G={
   wide:'Every match is net, head to head, so each one gets its own strokes.',
   vibe:{2:'Match play drama inside every foursome, without anyone losing their round.',3:'Lose and you are out of the bracket. Win and you play for the title.'}}
 };
-var SIDE={spots:{n:'Spots',ic:'★',d:'Greenies, sandies, one-putts: whatever the group agrees to pay for. Tap them in on the hole.'},
+var SIDE={'poker-golf':{n:'Poker Golf',ic:'♠',d:'The same spots, dealt as playing cards. The best poker hand takes one pot. A foursome only.'},spots:{n:'Spots',ic:'★',d:'Greenies, sandies, one-putts: whatever the group agrees to pay for. Tap them in on the hole.'},
           honors:{n:'Honors',ic:'◆',d:'A point for every hole you hold the honor. A tie never takes it from the holder.'}};
 
 var LBL={vol:'Action',sp:'Handles a wide spread',hi:'Kind to high handicaps'};
@@ -625,7 +625,8 @@ function vRes(){var P=plan(),st=stats(),main=rank(P.main),top=main[0],alts=main.
  if(P.second){var sec=rank(P.second);if(sec.length)h+='<div class="sec">'+P.secondT+'</div><div class="alts">'+sec.slice(0,2).map(function(k,i){return card(k,i?'':'Best fit')}).join('')+'</div>'}
  if(alts.length)h+='<div class="sec">Also a good fit</div><div class="alts">'+alts.map(function(k){return card(k)}).join('')+'</div>';
  if(S.n<=4&&!ev()){var sk=S.act===1?'honors':'spots',s=SIDE[sk];
-  h+='<div class="sec">Add a side game</div><a class="gcard side" href="../'+sk+'/index.html"><span class="ic">'+s.ic+'</span><div><h3 style="margin:0 0 3px;font-size:19px">'+s.n+'</h3><p>'+s.d+'</p></div><span class="more">How to play →</span></a>'}
+  h+='<div class="sec">Add a side game</div><a class="gcard side" href="../'+sk+'/index.html"><span class="ic">'+s.ic+'</span><div><h3 style="margin:0 0 3px;font-size:19px">'+s.n+'</h3><p>'+s.d+'</p></div><span class="more">How to play →</span></a>'
+  if(S.n===4&&sk==='spots'){var pg=SIDE['poker-golf'];h+='<a class="gcard side" href="/games/poker-golf/"><span class="ic">'+pg.ic+'</span><div><h3 style="margin:0 0 3px;font-size:19px">'+pg.n+'</h3><p>'+pg.d+'</p></div><span class="more">How to play →</span></a>'}}
  h+=how(P.main.concat(P.second||[],sideOK?P.side:[]));
  h+='<div class="again"><button type="button" class="btn" data-restart="1" style="background:#fff;color:#0F6E56;box-shadow:inset 0 0 0 1.5px #0F6E56">Start over</button><button type="button" class="lnk" data-edit="1">Change my answers</button><a class="lnk" href="/games/" style="text-decoration:none">Browse all games →</a></div>';
  return h}
