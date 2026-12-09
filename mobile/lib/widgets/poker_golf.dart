@@ -834,20 +834,9 @@ mixin PokerGolfCaptureMixin<T extends StatefulWidget> on State<T> {
                 g.decided ? () => _pokerClearGreenie(foursomeId, hole) : null,
           );
 
-    // Only the cards dealt on this hole, once there are any.
-    final dealtHere = pokerHasDeal(s, hole);
-    if (greenie == null && !dealtHere) return null;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (greenie != null) greenie,
-      if (dealtHere)
-        Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: PokerNewCards(summary: s, hole: hole),
-          ),
-        ),
-    ]);
+    // The cards dealt on this hole ride at the foot of the tray that rises
+    // when the hole is complete (see score_entry_screen), not here.
+    return greenie;
   }
 
   Future<void> _pokerGreenie(int foursomeId, int hole, int? pid) async {

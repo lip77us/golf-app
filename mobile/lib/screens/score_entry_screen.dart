@@ -4894,6 +4894,15 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
           // hole. Two pagers at the bottom is what a phone showed; the design
           // has the tray overlaying this row, so this is the half that goes
           // (Paul, 30 Oct 2026).
+          // Poker Golf: the cards just dealt on this hole, at the foot of
+          // the dark tray that overlays the score buttons (Paul, 9 Dec 2026).
+          // Only once the hole is complete and a card was dealt on it.
+          if (pokerActive(rp) &&
+              fbActive && allDone && _editHotPid == null && !_trayEditing &&
+              rp.pokerGolfSummary != null &&
+              pokerHasDeal(rp.pokerGolfSummary!, _selectedHole))
+            PokerNewCards(
+                summary: rp.pokerGolfSummary!, hole: _selectedHole),
           if (!sixTray && !spTray && !vgTray && !fourTray && !nasTray
               && !skTray && !bkTray && !tcTray && !msTray && !m3Tray && !ptsTray && !soloTray && !swatTray
               && !genTray)
