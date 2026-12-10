@@ -1688,6 +1688,15 @@ class OtpVerifyView(APIView):
             from services import activity_feed
             activity_feed.user_registered(
                 user, platform=request.data.get('platform'))
+            # The funnel's first step.  `invite_code` is optional: an app build
+            # that opened from an /i/<code>/ link can pass it, so the timeline
+            # says who brought this golfer in.  Today's builds don't send it.
+            from funnel.events import track
+            props = {'platform': request.data.get('platform') or 'unknown'}
+            invite = str(request.data.get('invite_code') or '').strip()[:12]
+            if invite:
+                props['invite_code'] = invite
+            track(user, 'signed_up', props=props)
 
         token, _ = Token.objects.get_or_create(user=user)
         body = {
@@ -2046,6 +2055,7 @@ class PlayerDetailView(APIView):
             )
         before_index = player.handicap_index
         before_name = player.name
+        before_home = player.home_course_id
         # Only a CHANGE of number is checked, so an unrelated edit to a golfer
         # who already shares a number (older data, or a couple's home phone)
         # is not suddenly refused.
@@ -2065,6 +2075,18 @@ class PlayerDetailView(APIView):
         if (is_own and before_name == activity_feed.DEFAULT_PLAYER_NAME
                 and player.name != before_name):
             activity_feed.profile_completed(request.user, player)
+        if is_own:
+            from funnel.events import track
+            if (before_name == activity_feed.DEFAULT_PLAYER_NAME
+                    and player.name != before_name):
+                track(request.user, 'name_set')
+            # New accounts start at 0.0 (accounts/otp.py), so any change of
+            # number is the golfer entering theirs.
+            if player.handicap_index != before_index:
+                track(request.user, 'handicap_set')
+            if (player.home_course_id is not None
+                    and player.home_course_id != before_home):
+                track(request.user, 'home_course_set')
         # Editing a CANONICAL profile (a real account member, Player.user set)
         # propagates the new index to friends' login-less copies; editing a
         # friend's copy (no linked user) stays local.
@@ -7536,6 +7558,10 @@ class RoundCompleteView(APIView):
             emit_round_complete(round_obj)
             from services import activity_feed
             activity_feed.round_finished(round_obj)
+            from funnel.events import track
+            track(request.user, 'round_finished',
+                  props={'round_id': round_obj.pk},
+                  once=f'round:{round_obj.pk}')
             # A course played twice becomes the golfer's home course, if he
             # has none. A preference must never break finishing a round.
             try:

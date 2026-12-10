@@ -82,6 +82,9 @@ INSTALLED_APPS = [
     # Server-rendered TD console (web).  Sits on this backend and reuses its
     # session + account resolution rather than being a separate front end.
     'console',
+    # What each golfer has done in the app (signup -> handicap -> course ->
+    # round ...), for the new-golfer funnel and the Friday Slack summary.
+    'funnel',
 ]
 
 # Custom user model lives in the `accounts` app.  Every Player /
@@ -132,6 +135,9 @@ MIDDLEWARE = [
     # Serves the TD console at the root of its own hostname (CONSOLE_HOSTS).
     # No-op while that setting is empty, which it is by default.
     'console.middleware.ConsoleHostMiddleware',
+    # Records funnel events from successful API calls (funnel/middleware.py).
+    # Runs after the view, never raises, adds at most one small INSERT.
+    'funnel.middleware.FunnelMiddleware',
 ]
 
 # Hostnames that should serve the TD console at their ROOT rather than under
