@@ -66,6 +66,21 @@ p.sub{font-size:16.5px;line-height:1.6;color:var(--soft);margin:0 0 30px;text-wr
 /* Forward a phone straight to its own store; desktop keeps both badges.
    replace(), not assign(), so Back returns to wherever they came from. */
 (function(){
+  /* Tracked links: halved.golf/go/<slug> lands here as /get/?ct=<slug>.
+     The App Store counts a campaign only with Apple's provider token (pt),
+     from App Store Connect > Analytics > Acquisition > Campaigns. Until it is
+     filled in, the iPhone link stays plain. Play takes an install referrer. */
+  var PT = 'PT_TOKEN';
+  var m = /[?&]ct=([^&#]*)/.exec(location.search);
+  var ct = m ? decodeURIComponent(m[1]).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40) : '';
+  if (ct) {
+    if (/^[0-9]+$/.test(PT))
+      document.getElementById('ios').href =
+        'https://apps.apple.com/app/apple-store/id6768284628?pt=' + PT + '&ct=' + ct + '&mt=8';
+    document.getElementById('android').href =
+      'https://play.google.com/store/apps/details?id=golf.halved.app&referrer=' +
+      encodeURIComponent('utm_source=halved.golf&utm_medium=go&utm_campaign=' + ct);
+  }
   var ua = navigator.userAgent || '';
   var el = /Android/i.test(ua) ? document.getElementById('android')
          : (/iP(hone|ad|od)/.test(ua) ||
