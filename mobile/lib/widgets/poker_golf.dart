@@ -700,6 +700,28 @@ class PokerBoard extends StatelessWidget {
             side: BorderSide(color: theme.colorScheme.outlineVariant)),
         child: Padding(
           padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Pot ${pokerMoney(summary.pot)}',
+                style: const TextStyle(
+                    fontWeight: FontWeight.w800, fontSize: 16)),
+            const SizedBox(height: 4),
+            Text(
+                'Antes ${summary.anteCount} × ${pokerMoney(summary.ante)}'
+                '${summary.penaltyCount > 0 ? '   Penalties ${summary.penaltyCount} × ${pokerMoney(summary.penalty)}' : ''}',
+                style: theme.textTheme.bodySmall),
+            const SizedBox(height: 6),
+            DeckMeter(left: summary.left),
+          ]),
+        ),
+      ),
+      const SizedBox(height: 12),
+      Card(
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: theme.colorScheme.outlineVariant)),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
           child: Column(children: [
             PokerHands(summary: summary),
             if (summary.settled) ...[
@@ -739,28 +761,6 @@ class PokerBoard extends StatelessWidget {
                     fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             PokerDealLog(summary: summary),
-          ]),
-        ),
-      ),
-      const SizedBox(height: 12),
-      Card(
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: theme.colorScheme.outlineVariant)),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Pot ${pokerMoney(summary.pot)}',
-                style: const TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: 16)),
-            const SizedBox(height: 4),
-            Text(
-                'Antes ${summary.anteCount} × ${pokerMoney(summary.ante)}'
-                '${summary.penaltyCount > 0 ? '   Penalties ${summary.penaltyCount} × ${pokerMoney(summary.penalty)}' : ''}',
-                style: theme.textTheme.bodySmall),
-            const SizedBox(height: 6),
-            DeckMeter(left: summary.left),
           ]),
         ),
       ),
