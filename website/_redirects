@@ -9,7 +9,6 @@
 # this rule and keep the old page live as duplicate content under a name the
 # app no longer uses.
 /games/eclectic     /games/dream-round/    301
-/games/eclectic/*   /games/dream-round/:splat  301
 
 # Hot Spot was renamed Hot Seat on 15 Oct 2026, the same shape as Eclectic
 # above and for the same three reasons: the old URL was live and indexed, a
@@ -22,7 +21,6 @@
 # one; the generated block below cannot fix that, because its own rules are
 # what the second hop was.
 /games/hot-spot     /games/hot-seat/       301
-/games/hot-spot/*   /games/hot-seat/:splat  301
 
 # The bio link on every social account, and the one every video points at.
 # It was returning 404 while traffic was already arriving (16 Oct 2026).
@@ -50,7 +48,6 @@
 # is DELETED rather than left behind, or Cloudflare would serve the static
 # file and shadow this rule.
 /preview/annandale-friday     /games/annandale-friday/    301
-/preview/annandale-friday/*   /games/annandale-friday/:splat  301
 
 # Tracked install links for the growth experiments (growth lead, 10 Dec 2026).
 # Every link that leaves the marketing team is halved.golf/go/<slug>, and the
@@ -189,3 +186,18 @@
 /support/                          /support                           301
 /index.html                        /                                  301
 # redirects:end
+
+# Wildcard rules. They live AFTER the generated block, deliberately.
+#
+# Cloudflare allows 100 "dynamic" rules, and every rule that comes after the
+# first wildcard counts as one. With these three at the top, the 26 /go/
+# links pushed the file over the limit and the deploy was refused (12 Dec
+# 2026). Down here they are the only dynamic rules.
+#
+# Placing them last is safe because nothing above can match their paths: the
+# old games/eclectic, games/hot-spot and preview/annandale-friday pages are
+# deleted, so no generated rule points at them. The exact-path rules for the
+# same three renames stay at the top. build-seo.py keeps this section as is.
+/games/eclectic/*   /games/dream-round/:splat  301
+/games/hot-spot/*   /games/hot-seat/:splat  301
+/preview/annandale-friday/*   /games/annandale-friday/:splat  301

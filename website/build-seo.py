@@ -664,9 +664,9 @@ def build_redirects(rels, existing):
 
     Generated from the pages on disk, between markers, because a hand-kept
     list drifts the first time a guide is added. Hand-written rules above the
-    block are preserved — the Eclectic redirects live there and must stay
-    FIRST, since Cloudflare applies the top-most matching rule and those send
-    the old URL somewhere else entirely.
+    block are preserved — the exact-path rename rules live there and must stay
+    FIRST, since Cloudflare applies the top-most matching rule. So are rules
+    AFTER it, which is where the wildcard rules go (see the comment there).
     """
     dirs = sorted(url_path(r) for r in rels
                   if r.endswith('/index.html') and r != 'index.html')
@@ -695,7 +695,14 @@ def build_redirects(rels, existing):
              '# consolidates the duplicate pair.  See build_redirects().\n'
              + rows + END_REDIRECTS + '\n')
     head = existing.split(BEGIN_REDIRECTS)[0].rstrip('\n')
-    return (head + '\n\n' + block) if head else block
+    # Hand-written rules AFTER the block are kept too. The wildcard rules
+    # live there: Cloudflare counts every rule after the first wildcard as
+    # "dynamic" and allows only 100, so a wildcard at the top makes nearly
+    # the whole file dynamic (a deploy was refused for it, 12 Dec 2026).
+    tail = (existing.split(END_REDIRECTS, 1)[1].strip('\n')
+            if END_REDIRECTS in existing else '')
+    out = (head + '\n\n' + block) if head else block
+    return out + ('\n' + tail + '\n' if tail else '')
 
 
 def sort_key(rel):
