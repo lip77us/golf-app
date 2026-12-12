@@ -31,8 +31,9 @@ class PokerGolfSetupScreen extends StatefulWidget {
 class _PokerGolfSetupScreenState extends State<PokerGolfSetupScreen> {
   final _ante = TextEditingController(text: '10');
   final _penalty = TextEditingController(text: '2');
+  // Penalties start OFF (Paul, 9 Dec 2026).
   Set<String> _types = {'birdie', 'eagle', 'greenie', 'sandy', 'oneputt',
-                        'chipin', 'pocket', 'threeputt'};
+                        'chipin'};
   String _basis = 'gross';
   List<PokerCatalogEntry> _catalogue = const [];
   bool _loading = true;

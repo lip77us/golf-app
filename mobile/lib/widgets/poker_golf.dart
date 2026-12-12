@@ -182,9 +182,17 @@ class _PokerTickSheetState extends State<PokerTickSheet> {
                 value: _picked.contains(e.slug),
                 onChanged: _blocked(e.slug)
                     ? null
-                    : (on) => setState(() => on == true
-                        ? _picked.add(e.slug)
-                        : _picked.remove(e.slug)),
+                    : (on) => setState(() {
+                          if (on == true) {
+                            _picked.add(e.slug);
+                            // A chip-in has no putts, so it and a one-putt
+                            // clear each other (12 Dec design).
+                            if (e.slug == 'chipin') _picked.remove('oneputt');
+                            if (e.slug == 'oneputt') _picked.remove('chipin');
+                          } else {
+                            _picked.remove(e.slug);
+                          }
+                        }),
                 title: Text(e.label),
                 subtitle: Text(
                     widget.blocked.containsKey(e.slug)

@@ -16,7 +16,8 @@ from games.models import PokerGolfGreenie
 from scoring.models import HoleScore
 from services.poker_golf import (best_hand, deal, deck, poker_golf_summary,
                                  pick_greenie, setup_poker_golf, settle,
-                                 tally_ticks, PokerGolfExcluded)
+                                 tally_ticks, PokerGolfExcluded, EVENTS,
+                                 default_types)
 from ._helpers import make_tee, make_round, make_foursome
 
 
@@ -88,7 +89,8 @@ class _Base(TestCase):
             tee=self.tee)
         self.pid = {m.player.name: m.player_id
                     for m in self.fs.memberships.select_related('player')}
-        self.game = setup_poker_golf(self.fs, ante=10, penalty=2)
+        self.game = setup_poker_golf(self.fs, ante=10, penalty=2,
+                                     types=list(EVENTS))
         self.game.seed = 101
         self.game.save()
 
@@ -130,7 +132,7 @@ class DealTests(_Base):
 
     def _needs_par(self, basis='gross'):
         self.game = setup_poker_golf(self.fs, ante=10, penalty=2,
-                                     birdie_basis=basis)
+                                     types=list(EVENTS), birdie_basis=basis)
         self.game.seed = 101
         self.game.save()
         # the reverse one-to-one is cached on the instance
@@ -424,7 +426,7 @@ class DeckEmptyTests(_Base):
         # by giving every golfer a one-putt, sandy and an eagle on many holes.
         for h in range(1, 19):
             for n in 'ABCD':
-                self.tick(h, n, 'oneputt', 'chipin')
+                self.tick(h, n, 'chipin')
                 self.score(h, n, 4)
 
     def test_settles_the_moment_the_52nd_card_goes_out(self):
@@ -477,8 +479,21 @@ class PokerFixtureRegenTests(_Base):
                   indent=1)
         for h in range(1, 19):
             for n in 'ABCD':
-                self.tick(h, n, 'oneputt', 'chipin')
+                self.tick(h, n, 'chipin')
                 self.score(h, n, 4)
         done = poker_golf_summary(self.fs)
         json.dump(done, open(os.path.join(out, 'poker_golf_settled.json'), 'w'),
                   indent=1)
+
+
+class PenaltiesAreOffByDefaultTests(_Base):
+    def test_a_new_game_deals_cards_only(self):
+        g = setup_poker_golf(self.fs, ante=10, penalty=2)
+        self.assertNotIn('pocket', g.types)
+        self.assertNotIn('threeputt', g.types)
+        self.assertEqual(default_types(), list(EVENTS[:6]))
+
+    def test_a_chip_in_and_a_one_putt_cannot_share_a_hole(self):
+        with self.assertRaises(ValueError):
+            tally_ticks(self.fs, 3, [{'player_id': self.pid['A'],
+                                      'kinds': ['chipin', 'oneputt']}])

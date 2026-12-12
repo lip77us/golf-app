@@ -7,6 +7,7 @@ import '../config.dart';
 import '../game_catalog.dart';
 import '../game_colors.dart';
 import '../utils/match_notation.dart';
+import '../widgets/dark_menu.dart';
 import '../widgets/scorecard_grid.dart';
 import '../widgets/stableford_standings.dart';
 import '../widgets/triple_cup_board.dart';
@@ -310,7 +311,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
     required bool isFinal,
     required bool hasReceipt,
   }) {
-    return PopupMenuButton<String>(
+    return DarkMenu(child: PopupMenuButton<String>(
       tooltip: 'More',
       icon: const Icon(Icons.more_vert),
       onSelected: (value) {
@@ -437,14 +438,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           const PopupMenuItem(
             value: 'stop_watching',
             child: ListTile(
-              leading: Icon(Icons.visibility_off, color: Halved.pine),
+              leading: Icon(Icons.visibility_off, color: Halved.brightMint),
               title: Text('Stop watching',
-                  style: TextStyle(color: Halved.pine)),
+                  style: TextStyle(
+                      color: Halved.brightMint, fontWeight: FontWeight.w600)),
               contentPadding: EdgeInsets.zero,
             ),
           ),
       ],
-    );
+    ));
   }
 
   Future<void> _stopWatching(BuildContext context) async {

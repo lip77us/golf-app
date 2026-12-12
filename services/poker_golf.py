@@ -75,7 +75,8 @@ DECK_SIZE = 52
 
 
 def default_types() -> list:
-    return list(EVENTS)
+    # Penalties are optional and OFF by default (Paul, 9 Dec 2026).
+    return list(DEAL_EVENTS)
 
 
 def normalise_types(types) -> list:
@@ -252,6 +253,10 @@ def tally_ticks(foursome, hole_number: int, entries: list) -> PokerGolfGame:
         if pid not in real:
             continue
         picked = {str(k) for k in (e.get('kinds') or [])} & allowed
+        if {'oneputt', 'chipin'} <= picked:
+            raise ValueError(
+                'A chip-in is holed from off the green with no putts, so it '
+                'cannot sit beside a one-putt. Tick one or the other.')
         for k in sorted(picked):
             if (pid, hole_number, k) in blocked:
                 raise ValueError(blocked[(pid, hole_number, k)])

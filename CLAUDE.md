@@ -13592,6 +13592,7 @@ foursome, **never beside Spots** (catalog `excludes` both ways; the server's
   the hub's Add side game list filters against side games already on, and the server
   refuses it — `RoundAddSideGameView`, `SpotsSetupView`, `setup_poker_golf`. The hub list
   used to check only the MAIN game, so Spots could be added to a Poker Golf round.
+- **Synced with design 12 Dec (`handoff-for-code 25`):** penalties are OFF by default (server `default_types()` and the setup screen), a chip-in and a one-putt exclude each other on a hole (the sheet clears the other; the server refuses both together), the guide page is the revised one, and the round / tournament leaderboard ⋯ menus are a dark tile (`widgets/dark_menu.dart`) with Stop watching in brightMint. The solid eye-slash is Material's `visibility_off`.
 - **Not built:** the lock-screen card and the **POKER GOLF · SETTLED** frame, the web
   watch-page tab, a receipt formatter. Not seen on a device.
 - Tests: `scoring/tests/test_poker_golf.py` (ranking, deal, pot, deck empty; fixture
