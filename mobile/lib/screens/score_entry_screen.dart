@@ -5274,6 +5274,9 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
                 // the leaderboard (Paul, 11 Nov 2026). Banker can never be
                 // on the same round — it is one of the tray owners.
                 grossOnly: _swatRound(rp),
+                // Poker Golf's greenie pick rides at the TOP of the card, where
+                // it is in reach (Paul, 12 Dec 2026).
+                pokerGreenie: pokerFooter(rp, widget.foursomeId, _selectedHole),
                 aboveRows: _swatCard(rp) != null && _swatCard(rp)!.three
                     ? SwatPhantomCard(card: _swatCard(rp)!)
                     : _soloCard(rp) != null
@@ -5485,7 +5488,6 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
                 // pick; on any hole with something on it, the hole's own line.
                 cardFooter:
                     spotsFooter(rp, widget.foursomeId, _selectedHole) ??
-                    pokerFooter(rp, widget.foursomeId, _selectedHole) ??
                     junkFooter(rp, widget.foursomeId, _selectedHole),
                 bottomRow: (() {
                   if (!games.contains('irish_rumble')) return null;
@@ -5795,6 +5797,7 @@ class _HoleScoreCard extends StatelessWidget {
   /// A card between the hole's header and the golfers' rows. Banker's bets:
   /// the one thing on this screen that has to be done BEFORE a score.
   final Widget? aboveRows;
+  final Widget? pokerGreenie;
 
   /// Oakmont SWAT: rows show gross and the index, no net.
   final bool grossOnly;
@@ -5840,6 +5843,7 @@ class _HoleScoreCard extends StatelessWidget {
     this.ball,
     this.rumble,
     this.aboveRows,
+    this.pokerGreenie,
     this.grossOnly = false,
     this.vegasHole,
     this.fourballHole,
@@ -6515,6 +6519,10 @@ class _HoleScoreCard extends StatelessWidget {
                 count: rumble!.count, allCount: rumble!.allCount),
 
           if (aboveRows != null) aboveRows!,
+          if (pokerGreenie != null)
+            Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: pokerGreenie!),
 
           // Skins hole outcome + carry chip — off once the tray says it,
           // with the nets that decided it and what rides on. Rabbit's grid
