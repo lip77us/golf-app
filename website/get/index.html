@@ -70,7 +70,7 @@ p.sub{font-size:16.5px;line-height:1.6;color:var(--soft);margin:0 0 30px;text-wr
      The App Store counts a campaign only with Apple's provider token (pt),
      from App Store Connect > Analytics > Acquisition > Campaigns. Until it is
      filled in, the iPhone link stays plain. Play takes an install referrer. */
-  var PT = 'PT_TOKEN';
+  var PT = '128883206';
   var m = /[?&]ct=([^&#]*)/.exec(location.search);
   var ct = m ? decodeURIComponent(m[1]).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40) : '';
   if (ct) {
