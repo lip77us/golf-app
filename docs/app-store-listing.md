@@ -1,4 +1,4 @@
-# Store listing copy — Halved (v3.1.0)
+# Store listing copy — Halved (v3.2.0)
 
 Reference for App Store Connect metadata. Keep gambling-trigger words OUT
 (no "bet/wager/gambling/winnings/real money"); use "stakes/scoring/settle up".
@@ -21,6 +21,18 @@ sweep rather than reading this line, which is only true of today's catalog.
 **App Store copy is everything above `## Google Play`; the Play half is its
 own section further down.** They are different fields with different limits
 and the Android build omits two features, so the two are never the same text.
+
+## Submitting 3.2.0 — everything that changes
+
+| Field | 3.2.0 |
+| --- | --- |
+| What's New | NEW — `docs/app-store-3.2.0.txt` (paste-ready, no hard wraps) |
+| Promotional text | NEW — same file, 165 chars |
+| Description | unchanged (Poker Golf is not added to the game list yet) |
+| Screenshots | upload the new set for **English (U.S.)** too — see the language note in the release thread |
+| Name · URLs · Category · Subtitle · Keywords | unchanged |
+
+**Not named in the copy:** no new permission and no new data type, so App Privacy does not move. The copy avoids "pot", "bet" and "winnings": Poker Golf says "the best hand takes it".
 
 ## Submitting 3.1.0 — everything that changes
 

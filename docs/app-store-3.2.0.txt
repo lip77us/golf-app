@@ -1,0 +1,16 @@
+PROMOTIONAL TEXT
+New Poker Golf: birdies, greenies and sandies deal playing cards, and the best hand takes the prize. Plus follow a golfer and watch their rounds on your lock screen.
+
+WHAT'S NEW
+POKER GOLF. A side game for a foursome. Every birdie, eagle, greenie, sandy, one-putt and chip-in deals you a playing card from one shared deck, and the best poker hand at the end takes it. Tap + Spot on a golfer's row to add a sandy, one-putt or chip-in, and pick the greenie on par 3s. Hands are face up all round, and the Poker tab shows every card and what earned it. Penalties for a ball in pocket or a three-putt are optional and off until you turn them on. It can't run alongside Spots.
+
+FOLLOW A GOLFER. Follow a friend from My Golfers and, once they approve, you're watching their round from their first score, with a lock-screen card and a Shared with me entry, no link needed. Golfers can make any round private from their followers, and manage who follows them in Profile > Following.
+
+STOP WATCHING. A round or tournament you've been invited to watch now has a Stop watching button that really stops it: the lock-screen card and notifications end too. Changed your mind? Undo is right there. If you were following the golfer, you can stop just this round or unfollow.
+
+YOUR STATS COUNT EVERY ROUND YOU PLAYED, including rounds a friend started, with an option to add tournaments.
+
+ALSO
+• Wolf: the first-tee order is set before the round, and the partner sides read clearly
+• The Multi-Group Skins lock-screen card is live
+• Nine-hole course imports rank stroke index correctly
