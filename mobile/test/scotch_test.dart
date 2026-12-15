@@ -1,0 +1,184 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:golf_mobile/api/models.dart';
+import 'package:golf_mobile/widgets/scotch_board.dart';
+import 'package:golf_mobile/widgets/scotch_entry.dart';
+
+/// Six Point Scotch — `~/Downloads/handoff-for-code 26/six-point-scotch`.
+/// Fixtures are real engine output (`REGEN_SCOTCH_FIXTURES=1`).
+
+Map<String, dynamic> _json(String name) =>
+    jsonDecode(File('test/fixtures/$name').readAsStringSync())
+        as Map<String, dynamic>;
+
+ScotchHoleCard _card(String name) =>
+    ScotchHoleCard.fromJson(_json('scotch_$name.json'));
+
+Future<void> _pump(WidgetTester t, Widget w, {double width = 390}) async {
+  await t.binding.setSurfaceSize(Size(width, 900));
+  addTearDown(() => t.binding.setSurfaceSize(null));
+  await t.pumpWidget(MaterialApp(home: Scaffold(body: w)));
+}
+
+Widget _tray(ScotchHoleCard c,
+        {void Function(int?, {required bool nobody})? onPick,
+        void Function(int)? onPress,
+        VoidCallback? onNext}) =>
+    Align(
+      alignment: Alignment.bottomCenter,
+      child: ScotchHoleTray(
+        card: c,
+        nextHole: 5,
+        onEdit: () {},
+        onPrev: () {},
+        onNext: onNext ?? () {},
+        onPickClosest: onPick,
+        onPress: onPress,
+      ),
+    );
+
+void main() {
+  group('the card', () {
+    test('sides are named by both golfers’ initials', () {
+      final c = _card('hole4_tray');
+      expect(c.sides.map((s) => s.label), ['PL/LS', 'JM/RH']);
+    });
+
+    test('four categories in order, with the server’s reasons and tags', () {
+      final c = _card('hole4_tray');
+      expect(c.categories.map((e) => e.key),
+          ['low_ball', 'low_total', 'closest', 'birdie']);
+      expect(c.categories[0].tag, 'PL/LS 2');
+      expect(c.categories[3].cancelled, isTrue);
+      expect(c.categories[3].reason, 'no birdie');
+    });
+
+    test('a hole waiting for closest is not settled', () {
+      final c = _card('hole5_pending');
+      expect(c.needsClosest, isTrue);
+      expect(c.settled, isFalse);
+      expect(c.categories.firstWhere((e) => e.key == 'closest').pending, isTrue);
+    });
+
+    test('an Umby carries its bar text', () {
+      final c = _card('hole1_umby');
+      expect(c.holeLine!.umby, isTrue);
+      expect(c.holeLine!.umbyText, 'UMBY · PL/LS TOOK ALL SIX 12');
+    });
+
+    test('handicap mode rides on the card for the keypad’s strokes', () {
+      expect(_card('hole4_tray').handicapMode, 'gross');
+    });
+  });
+
+  group('the tray', () {
+    testWidgets('lists the four with reasons and tags', (t) async {
+      await _pump(t, _tray(_card('hole4_tray')));
+      expect(find.text('Low ball · 2'), findsOneWidget);
+      expect(find.text('Low total · 2'), findsOneWidget);
+      expect(find.text('Closest to the pin · 1'), findsOneWidget);
+      expect(find.text('Birdie · 1'), findsOneWidget);
+      expect(find.text('PL/LS 2'), findsNWidgets(2));
+      expect(find.text('cancelled'), findsOneWidget);
+      expect(find.text('no birdie'), findsOneWidget);
+    });
+
+    testWidgets('the hole line names the difference', (t) async {
+      await _pump(t, _tray(_card('hole4_tray')));
+      expect(find.text('PL/LS 5 – 0 JM/RH · PL/LS +5'), findsOneWidget);
+    });
+
+    testWidgets('an Umby is the gold bar', (t) async {
+      await _pump(t, _tray(_card('hole1_umby')));
+      expect(find.text('UMBY · PL/LS TOOK ALL SIX 12'), findsOneWidget);
+    });
+
+    testWidgets('the forward button is held until closest is answered',
+        (t) async {
+      var advanced = false;
+      await _pump(
+          t, _tray(_card('hole5_pending'), onNext: () => advanced = true));
+      expect(find.text('Not picked'), findsOneWidget);
+      expect(find.text('Pick closest to the pin'), findsOneWidget);
+      await t.tap(find.text('Pick closest to the pin'), warnIfMissed: false);
+      expect(advanced, isFalse);
+    });
+
+    testWidgets('a chip in the tray answers closest', (t) async {
+      int? pid;
+      bool? none;
+      await _pump(
+          t,
+          _tray(_card('hole5_pending'), onPick: (p, {required nobody}) {
+            pid = p;
+            none = nobody;
+          }));
+      await t.tap(find.text('Nobody'));
+      expect((pid, none), (null, true));
+    });
+
+    testWidgets('a press by hand is offered to the side behind', (t) async {
+      int? side;
+      await _pump(t, _tray(_card('hole4_tray'), onPress: (s) => side = s));
+      expect(find.textContaining('JM/RH is 20 down'), findsOneWidget);
+      await t.tap(find.text('Press'));
+      expect(side, 2);
+    });
+
+    testWidgets('does not overflow at 320pt', (t) async {
+      await _pump(t, _tray(_card('hole4_tray')), width: 320);
+      expect(t.takeException(), isNull);
+    });
+  });
+
+  group('the closest card', () {
+    testWidgets('a chip a golfer and Nobody; tapping the answer clears it',
+        (t) async {
+      int? pid;
+      var cleared = false;
+      await _pump(
+          t,
+          ScotchClosestCard(
+            card: _card('hole4_tray'),
+            onPick: (p, {required nobody}) => pid = p,
+            onClear: () => cleared = true,
+          ));
+      expect(find.text('Closest to the pin in regulation'), findsOneWidget);
+      expect(find.text('Nobody'), findsOneWidget);
+      await t.tap(find.text('Jim'));
+      expect(pid, isNotNull);
+      // hole 4's answer was Larry: tapping him again unpicks.
+      await t.tap(find.text('Larry'));
+      expect(cleared, isTrue);
+    });
+  });
+
+  group('the board', () {
+    testWidgets('the match, the presses, the grid and the money', (t) async {
+      await _pump(t, ListView(children: [
+        Padding(
+            padding: const EdgeInsets.all(16),
+            child: ScotchBoard(summary: _json('scotch_summary.json'))),
+      ]));
+      expect(find.text('Hole by hole'), findsOneWidget);
+      expect(find.textContaining('JM/RH press'), findsOneWidget);
+      expect(find.text('Each golfer · now'), findsOneWidget);
+      expect(find.text('Match'), findsOneWidget);
+    });
+
+    testWidgets('does not overflow at 320pt', (t) async {
+      await _pump(
+          t,
+          ListView(children: [
+            Padding(
+                padding: const EdgeInsets.all(16),
+                child: ScotchBoard(summary: _json('scotch_summary.json'))),
+          ]),
+          width: 320);
+      expect(t.takeException(), isNull);
+    });
+  });
+}

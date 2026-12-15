@@ -213,6 +213,10 @@ class StrokePlayHoleTray extends StatelessWidget {
             )
           else
             _board(),
+          if (!_stale && card.tiltChanges.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            for (final n in card.tiltChanges) _capNote(n),
+          ],
           if (!_stale && card.capNotes.isNotEmpty) ...[
             const SizedBox(height: 8),
             for (final n in card.capNotes) _capNote(n),
@@ -242,8 +246,13 @@ class StrokePlayHoleTray extends StatelessWidget {
   static const double _holeW = 74;
 
   /// Stableford's Hole column carries the points as well: `3 · net 3 · 3 pts`.
-  static const double _holeWPoints = 118;
-  double get _holeWidth => card.points ? _holeWPoints : _holeW;
+  static const double _holeWPoints = 118;  // Tilt: +24 for ×N, +8 for the wider points
+  /// Tilt adds `×2` after the points, in a cell of its own so the figures
+  /// still line up down the card.
+  static const double _multW = 24;
+  bool get _tilt => card.label == 'Tilt';
+  double get _holeWidth =>
+      card.points ? _holeWPoints + (_tilt ? _multW + 4 : 0) : _holeW;
 
   /// The Hole column's two text cells on a points card.
   static const double _netW = 36;
@@ -316,7 +325,7 @@ class StrokePlayHoleTray extends StatelessWidget {
 
   Widget _row(StrokePlayStandingRow r, {required bool first}) {
     return Container(
-      height: 40,
+      height: _tilt ? 48 : 40,
       decoration: BoxDecoration(
         border: first
             ? null
@@ -325,13 +334,30 @@ class StrokePlayHoleTray extends StatelessWidget {
       child: Row(children: [
         SizedBox(width: _posW, child: _pos(r)),
         Expanded(
-          child: Text(r.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600)),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(r.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600)),
+              // Tilt: what the NEXT hole is on — mint to be on it, sand off.
+              if (_tilt && r.tiltLine.isNotEmpty)
+                Text(r.tiltLine,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: r.tiltTone == 'on'
+                            ? Halved.brightMint
+                            : const Color(0xFFD9B08A),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600)),
+            ],
+          ),
         ),
         SizedBox(width: _holeWidth, child: _hole(r)),
         SizedBox(width: _totW, child: Align(
@@ -411,22 +437,34 @@ class StrokePlayHoleTray extends StatelessWidget {
           // 11 Nov 2026). Right-aligning the whole `1 pt` beside `3 pts`
           // lines up the letters and leaves the digits a character apart.
           SizedBox(
-            width: _ptsNumW,
+            width: _tilt ? 30 : _ptsNumW,
             child: Text(_pointsNumber(r.pointsText),
                 maxLines: 1, textAlign: TextAlign.right,
                 style: const TextStyle(
                     color: Colors.white, fontSize: 12.5,
                     fontWeight: FontWeight.w700)),
           ),
-          const SizedBox(width: 3),
+          SizedBox(width: _tilt ? 0 : 3),
           SizedBox(
-            width: _ptsUnitW,
+            width: _tilt ? 0 : _ptsUnitW,
             child: Text(_pointsUnit(r.pointsText),
                 maxLines: 1,
                 style: const TextStyle(
                     color: Colors.white, fontSize: 12.5,
                     fontWeight: FontWeight.w700)),
           ),
+          if (_tilt)
+            SizedBox(
+              width: _multW,
+              child: Text(
+                  (r.tiltHere ?? 1) >= 2 ? '×${r.tiltHere}' : '',
+                  maxLines: 1,
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(
+                      color: Halved.brightMint,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800)),
+            ),
         ]),
       );
     }

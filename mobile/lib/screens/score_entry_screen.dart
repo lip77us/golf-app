@@ -102,6 +102,10 @@ import '../widgets/stroke_dots.dart';
 import '../widgets/pinned_hole_grid.dart';
 import '../widgets/combo_tee_chip.dart';
 import '../widgets/solo_board.dart';
+import '../widgets/tilt_widgets.dart';
+import '../widgets/scotch_entry.dart';
+import '../widgets/side_colour.dart';
+import '../widgets/side_header_band.dart';
 import 'share_watch_link_screen.dart';
 
 // `_effectiveHandicap` was here — the round-total allocation, which had
@@ -218,6 +222,13 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
           .where((p) => p.playerId == m.player.id)
           .map((p) => p.strokes)
           .firstOrNull;
+      if (s != null) return s;
+    }
+
+    // **Six Point Scotch states them for the hole**, off its own mode.
+    final sc6 = _scotchCard(rp);
+    if (sc6 != null) {
+      final s = sc6.player(m.player.id)?.strokes;
       if (s != null) return s;
     }
 
@@ -745,6 +756,17 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
     // read it so the per-hole stroke dots reflect the Stableford game, not the
     // round default (which for a casual Stableford round is often gross → no
     // dots at all).
+    // Six Point Scotch carries its own mode on its card.
+    if (primary == 'six_point_scotch') {
+      final c = _scotchCard(rp);
+      if (c != null) return (c.handicapMode, c.netPercent);
+    }
+    // Tilt carries its mode on its card, which is the Stableford card's slot.
+    if (primary == 'tilt') {
+      final c = rp.stablefordHole(_selectedHole) ??
+          null;
+      if (c != null) return (c.handicapMode, c.netPercent);
+    }
     if (primary == 'stableford' && rp.stablefordResult != null) {
       final mode = rp.stablefordResult!['handicap_mode'] as String? ?? 'net';
       final pct  = rp.stablefordResult!['net_percent']  as int?    ?? 100;
@@ -977,6 +999,21 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
         _activeGames(round).contains('annandale_friday')) {
       final ordered = <Membership>[];
       for (final id in af.orderedIds) {
+        final m = members.where((m) => m.player.id == id).firstOrNull;
+        if (m != null) ordered.add(m);
+      }
+      for (final m in members) {
+        if (!ordered.any((o) => o.player.id == m.player.id)) ordered.add(m);
+      }
+      return ordered;
+    }
+
+    // Six Point Scotch: each side together, side 1 on top.
+    final scSides = context.read<RoundProvider>().scotchSides;
+    if (scSides.isNotEmpty &&
+        _activeGames(round).contains('six_point_scotch')) {
+      final ordered = <Membership>[];
+      for (final id in [for (final s in scSides) ...s.playerIds]) {
         final m = members.where((m) => m.player.id == id).firstOrNull;
         if (m != null) ordered.add(m);
       }
@@ -1754,6 +1791,10 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
         // Stableford is Stroke Play score entry with points
         // (`handoff-stableford-score-entry`, 11 Nov 2026).
         primary == GameIds.stableford ||
+        // Tilt is Stableford's card and tray with a multiplier.
+        primary == GameIds.tilt ||
+        // Six Point Scotch is Fourball's rows and keypad with its own tray.
+        primary == GameIds.sixPointScotch ||
         // Las Vegas, per `~/Downloads/handoff-vegas-score-entry`.
         primary == GameIds.vegas ||
         // Fourball, per `~/Downloads/handoff-fourball-score-entry`.
@@ -1975,6 +2016,7 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
       _singlesCard(rp) != null ||
       _nassauCard(rp) != null ||
       _skinsCard(rp) != null ||
+      _scotchCard(rp) != null ||
       _bankerHoleOpen(rp) ||
       _strokePlayCard(rp) != null ||
       _genericTrayRound(rp);
@@ -2057,8 +2099,12 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
       _strokePlayCardAsked = _selectedHole;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        context.read<RoundProvider>()
-            .loadStablefordHole(widget.foursomeId, _selectedHole);
+        final rp2 = context.read<RoundProvider>();
+        if (_tiltPrimary(rp2)) {
+          rp2.loadTiltHole(widget.foursomeId, _selectedHole);
+        } else {
+          rp2.loadStablefordHole(widget.foursomeId, _selectedHole);
+        }
       });
       return;
     }
@@ -2076,9 +2122,17 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
     });
   }
 
-  bool _stablefordPrimary(RoundProvider rp) =>
+  /// The round's entry is the POINTS tray — Stableford's, or Tilt's, which is
+  /// the same card with a multiplier and takes the same slot.
+  bool _stablefordPrimary(RoundProvider rp) {
+    final p =
+        _resolvePrimaryFamily(rp.round?.primaryGame, _activeGames(rp.round));
+    return p == GameIds.stableford || p == GameIds.tilt;
+  }
+
+  bool _tiltPrimary(RoundProvider rp) =>
       _resolvePrimaryFamily(rp.round?.primaryGame, _activeGames(rp.round)) ==
-      GameIds.stableford;
+      GameIds.tilt;
 
   /// The Stroke Play card for the hole on screen, when it is the primary —
   /// **or the Stableford card**, which is the same model and the same tray
@@ -2355,6 +2409,52 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
           SnackBar(content: Text(friendlyError(e))));
     } finally {
       if (mounted) setState(() => _bankerBusy = false);
+    }
+  }
+
+  /// The hole we have asked the server for; see `_ensureScotchCard`.
+  int? _scotchCardAsked;
+
+  /// **Make sure the hole on screen has a Six Point Scotch card** — without it
+  /// the keypad is not drawn, and a save drops every other hole's card.
+  void _ensureScotchCard(RoundProvider rp) {
+    if (!_scotchPrimary(rp)) return;
+    if (rp.scotchHole(_selectedHole) != null) {
+      _scotchCardAsked = null;
+      return;
+    }
+    if (_scotchCardAsked == _selectedHole) return;
+    _scotchCardAsked = _selectedHole;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<RoundProvider>()
+          .loadScotchHole(widget.foursomeId, _selectedHole);
+    });
+  }
+
+  bool _scotchPrimary(RoundProvider rp) =>
+      _resolvePrimaryFamily(rp.round?.primaryGame, _activeGames(rp.round)) ==
+      GameIds.sixPointScotch;
+
+  /// The Six Point Scotch card for the hole on screen, when it is the primary.
+  ScotchHoleCard? _scotchCard(RoundProvider rp) =>
+      _scotchPrimary(rp) ? rp.scotchHole(_selectedHole) : null;
+
+  Future<void> _scotchPick(RoundProvider rp, int? pid, bool nobody,
+      {bool clear = false}) async {
+    final err = await rp.pickScotchClosest(widget.foursomeId, _selectedHole,
+        playerId: pid, nobody: nobody, clear: clear);
+    if (err != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+    }
+  }
+
+  Future<void> _scotchPress(RoundProvider rp, int side,
+      {bool takeBack = false}) async {
+    final err = await rp.scotchPress(widget.foursomeId, _selectedHole, side,
+        takeBack: takeBack);
+    if (err != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
     }
   }
 
@@ -4307,6 +4407,14 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
     final skTray =
         skCard != null && fbActive && allDone && _editHotPid == null;
 
+    // **Six Point Scotch.** The four categories, the hole's difference and
+    // the match. It rises on four scores — and holds the forward button until
+    // closest to the pin has been answered.
+    _ensureScotchCard(rp);
+    final scCard = _scotchCard(rp);
+    final scTray =
+        scCard != null && fbActive && allDone && _editHotPid == null;
+
     // **Nassau.** Same tray, and the one whose chips are the whole point:
     // the presses are the sharpest rules in the app, so every bet in play
     // arrives composed by the engine rather than derived here.
@@ -4614,6 +4722,29 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
                 _bankerTiePick = null;
               }),
             )
+          else if (scTray)
+            ScotchHoleTray(
+              card: scCard,
+              nextHole: _nextHoleInOrder(rp),
+              onPrev: _prevHoleInOrder(rp) == null ? null : _retreat,
+              onNext: rp.submitting
+                  ? null
+                  : (_nextHoleInOrder(rp) == null
+                      ? () => _completeRound(ctx, players, par)
+                      : _advance),
+              gettingResult: rp.trayResultPending(_selectedHole) ||
+                  _hasRealPending(_selectedHole),
+              notSynced: rp.trayHoleUnsynced(_selectedHole),
+              picking: _trayEditing,
+              onEdit: () => setState(() {
+                _trayEditing = !_trayEditing;
+                _editHotPid = null;
+              }),
+              onPickClosest: (pid, {required nobody}) =>
+                  _scotchPick(rp, pid, nobody),
+              onPress: (side) => _scotchPress(rp, side),
+              onTakeBack: (side) => _scotchPress(rp, side, takeBack: true),
+            )
           else if (skTray)
             SkinsHoleTray(
               card: skCard,
@@ -4791,6 +4922,9 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
               // Null everywhere else, so no other game grows a maximum.
               capMax    : spCard?.player(fbMember.player.id)?.capMax,
               floorText : spCard?.player(fbMember.player.id)?.floorText,
+              tiltOn    : _tiltPrimary(rp)
+                  ? spCard?.player(fbMember.player.id)?.tilt?.on
+                  : null,
               // **Only past a Fourball close-out.** Null everywhere else, so
               // no other game grows a way to skip a golfer.
               onNoScore : (fourCard?.countsForCard ?? false)
@@ -4904,7 +5038,7 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
             PokerNewCards(
                 summary: rp.pokerGolfSummary!, hole: _selectedHole),
           if (!sixTray && !spTray && !vgTray && !fourTray && !nasTray
-              && !skTray && !bkTray && !tcTray && !msTray && !m3Tray && !ptsTray && !soloTray && !swatTray
+              && !skTray && !scTray && !bkTray && !tcTray && !msTray && !m3Tray && !ptsTray && !soloTray && !swatTray
               && !genTray)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
@@ -5263,6 +5397,10 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
                     : null,
                 ball:   _sideGameMarks(rp)?.ball,
                 rumble: _sideGameMarks(rp)?.rumble,
+                tiltCard: _tiltPrimary(rp)
+                    ? rp.stablefordHole(_selectedHole)
+                    : null,
+                scotchCard: _scotchCard(rp),
                 // **Banker's bets, above the golfers** — the max and the
                 // three bets on the tee, then the doubles and the counter
                 // once they are locked. Above, because the hole is bought
@@ -5279,6 +5417,13 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
                 pokerGreenie: pokerFooter(rp, widget.foursomeId, _selectedHole),
                 aboveRows: _swatCard(rp) != null && _swatCard(rp)!.three
                     ? SwatPhantomCard(card: _swatCard(rp)!)
+                    : _scotchCard(rp) != null
+                    ? ScotchClosestCard(
+                        card: _scotchCard(rp)!,
+                        onPick: (pid, {required nobody}) =>
+                            _scotchPick(rp, pid, nobody),
+                        onClear: () => _scotchPick(rp, null, false,
+                            clear: true))
                     : _soloCard(rp) != null
                     ? SoloHeader(card: _soloCard(rp)!)
                     : _pairDriveCard(rp) != null
@@ -5794,6 +5939,13 @@ class _HoleScoreCard extends StatelessWidget {
   final BallOnHole?   ball;
   final RumbleOnHole? rumble;
 
+  /// **Tilt's card** for the hole on screen — each golfer's multiplier and the
+  /// points the hole scored at it. Null on every other game.
+  final StrokePlayHoleCard? tiltCard;
+
+  /// **Six Point Scotch's card** — each golfer sits under his side's band.
+  final ScotchHoleCard? scotchCard;
+
   /// A card between the hole's header and the golfers' rows. Banker's bets:
   /// the one thing on this screen that has to be done BEFORE a score.
   final Widget? aboveRows;
@@ -5841,6 +5993,8 @@ class _HoleScoreCard extends StatelessWidget {
   const _HoleScoreCard({
     this.fortyBallsNet,
     this.ball,
+    this.tiltCard,
+    this.scotchCard,
     this.rumble,
     this.aboveRows,
     this.pokerGreenie,
@@ -6579,6 +6733,16 @@ class _HoleScoreCard extends StatelessWidget {
                        nassauCard!.sideOf(m.player.id)?.side))
                 FourballSideHeader(
                     side: nassauCard!.sideOf(m.player.id)!),
+              // Six Point Scotch: the same band, naming the side by both
+              // golfers' initials.
+              if (scotchCard?.sideOf(m.player.id) != null &&
+                  (idx == 0 ||
+                   scotchCard!.sideOf(players[idx - 1].player.id)?.side !=
+                       scotchCard!.sideOf(m.player.id)?.side))
+                SideHeaderBand(
+                    label: scotchCard!.sideOf(m.player.id)!.label,
+                    colour: sideColour(
+                        scotchCard!.sideOf(m.player.id)!.side)),
               // Skins has no sides, so this is ONE header over the card
               // rather than one a side: what the hole is worth.
               if (skinsCard != null && idx == 0)
@@ -6661,6 +6825,10 @@ class _HoleScoreCard extends StatelessWidget {
                 onSpotsTap:   spotsActive ? () => onSpotsTap(m.player.id) : null,
                 spotsSheetOpen: spotsActive && spotsSheetOpen(m.player.id),
                 pokerButton: pokerButtonFor?.call(m.player.id),
+                tilt:        tiltCard?.player(m.player.id)?.tilt,
+                tiltPoints:  tiltCard == null
+                    ? null
+                    : (tiltCard!.player(m.player.id)?.pointsText ?? ''),
               ),
             );
             if (!isHot) return [...teamHead, rowWidget];
@@ -7446,6 +7614,13 @@ class _PlayerRow extends StatelessWidget {
   /// Poker Golf's button, under the name like Spots'.
   final Widget?            pokerButton;
 
+  /// **Tilt only.** The golfer's state on this hole (`on` is the multiplier he
+  /// stands on) and the hole's points with the multiplier applied, as the
+  /// server writes them (`+8`, `−12`). Null on every other game, which leaves
+  /// the row exactly as it was.
+  final TiltOnHole?        tilt;
+  final String?            tiltPoints;
+
   /// True for the dimmed partner in a Triple Cup foursomes (alt-shot)
   /// hole — only the active player tees off this hole, so their
   /// partner shouldn't be the score target.  Score selection disabled.
@@ -7507,6 +7682,8 @@ class _PlayerRow extends StatelessWidget {
     this.onSpotsTap,
     this.spotsSheetOpen = false,
     this.pokerButton,
+    this.tilt,
+    this.tiltPoints,
     this.dimmed = false,
     this.deemphasized = false,
     this.withdrawn = false,
@@ -7677,6 +7854,10 @@ class _PlayerRow extends StatelessWidget {
                   const SizedBox(width: 6),
                   BallBadge(gameName: ballGame!),
                 ],
+                if (tilt != null && tilt!.on >= 2) ...[
+                  const SizedBox(width: 6),
+                  TiltChip(multiplier: tilt!.on),
+                ],
                 if (withdrawn) ...[
                   const SizedBox(width: 6),
                   Container(
@@ -7777,7 +7958,10 @@ class _PlayerRow extends StatelessWidget {
             color: Halved.surface,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Text.rich(TextSpan(
+          child: tiltPoints != null
+              ? TiltPointsPill(
+                  text: tiltPoints!, multiplier: tilt?.here)
+              : Text.rich(TextSpan(
             style: Halved.body(color: Halved.muted, weight: FontWeight.w600)
                 .copyWith(fontSize: 12),
             children: [

@@ -3570,6 +3570,105 @@ class ApiClient {
     return data as Map<String, dynamic>;
   }
 
+  // ── Six Point Scotch ───────────────────────────────────────────────────────
+
+  Future<Map<String, dynamic>> postScotchSetup(
+    int foursomeId, {
+    required List<int> side1,
+    required List<int> side2,
+    required String handicapMode,
+    required int netPercent,
+    required bool umby,
+    required double stake,
+    required String pressMode,
+    int autoPressAt = 6,
+  }) async {
+    final data = await _post('/foursomes/$foursomeId/six-point-scotch/setup/', {
+      'side1_ids'    : side1,
+      'side2_ids'    : side2,
+      'handicap_mode': handicapMode,
+      'net_percent'  : netPercent,
+      'umby'         : umby,
+      'stake'        : stake.toStringAsFixed(2),
+      'press_mode'   : pressMode,
+      'auto_press_at': autoPressAt,
+    });
+    return data as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> getScotchSummary(int foursomeId) async {
+    final data = await _get('/foursomes/$foursomeId/six-point-scotch/');
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  Future<ScotchHoleCard?> getScotchHoleCard(int foursomeId, int hole) async {
+    final data =
+        await _get('/foursomes/$foursomeId/six-point-scotch/hole/$hole/');
+    final map = (data as Map).cast<String, dynamic>();
+    if (map.isEmpty) return null;
+    return ScotchHoleCard.fromJson(map);
+  }
+
+  Future<Map<String, dynamic>> postScotchClosest(
+      int foursomeId, int hole,
+      {int? playerId, bool nobody = false}) async {
+    final data = await _post('/foursomes/$foursomeId/six-point-scotch/closest/', {
+      'hole_number': hole,
+      if (nobody) 'nobody': true else 'player_id': playerId,
+    });
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> clearScotchClosest(
+      int foursomeId, int hole) async {
+    final data = await _delete(
+        '/foursomes/$foursomeId/six-point-scotch/closest/',
+        body: {'hole_number': hole});
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> scotchPress(int foursomeId, int hole, int side,
+      {bool takeBack = false}) async {
+    final path = '/foursomes/$foursomeId/six-point-scotch/press/';
+    final body = {'side': side, 'hole_number': hole};
+    final data =
+        takeBack ? await _delete(path, body: body) : await _post(path, body);
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  // ── Tilt (a Stableford with a multiplier) ─────────────────────────────────
+
+  Future<Map<String, dynamic>> getTiltConfig(int roundId) async {
+    final data = await _get('/rounds/$roundId/tilt/setup/');
+    return data as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> postTiltSetup(
+    int roundId, {
+    required String                     handicapMode,
+    required int                        netPercent,
+    required double                     entryFee,
+    required List<Map<String, dynamic>> payouts,
+    List<int>                           excludedPlayerIds = const [],
+  }) async {
+    final data = await _post('/rounds/$roundId/tilt/setup/', {
+      'handicap_mode'      : handicapMode,
+      'net_percent'        : netPercent,
+      'entry_fee'          : entryFee.toStringAsFixed(2),
+      'payouts'            : payouts,
+      'excluded_player_ids': excludedPlayerIds,
+    });
+    return data as Map<String, dynamic>;
+  }
+
+  /// One hole's Tilt card — the Stableford card's shape plus the multiplier.
+  Future<StrokePlayHoleCard?> getTiltHoleCard(int foursomeId, int hole) async {
+    final data = await _get('/foursomes/$foursomeId/tilt/hole/$hole/');
+    final map = data as Map<String, dynamic>;
+    if (map.isEmpty) return null;
+    return StrokePlayHoleCard.fromJson(map);
+  }
+
   Future<Map<String, dynamic>> getStablefordResult(int roundId) async {
     final data = await _get('/rounds/$roundId/stableford/');
     return data as Map<String, dynamic>;

@@ -1,0 +1,221 @@
+{
+  "categories": [
+    {
+      "cancelled": false,
+      "key": "low_ball",
+      "label": "Low ball",
+      "pending": false,
+      "points": 2,
+      "reason": "net 5 v 6",
+      "tag": "PL/LS 2",
+      "winner": 1
+    },
+    {
+      "cancelled": false,
+      "key": "low_total",
+      "label": "Low total",
+      "pending": false,
+      "points": 2,
+      "reason": "10 v 13 net",
+      "tag": "PL/LS 2",
+      "winner": 1
+    },
+    {
+      "cancelled": false,
+      "key": "closest",
+      "label": "Closest to the pin",
+      "pending": false,
+      "points": 1,
+      "reason": "Larry",
+      "tag": "PL/LS 1",
+      "winner": 1
+    },
+    {
+      "cancelled": true,
+      "key": "birdie",
+      "label": "Birdie",
+      "pending": false,
+      "points": 1,
+      "reason": "no birdie",
+      "tag": "cancelled",
+      "winner": null
+    }
+  ],
+  "closest": {
+    "answered": true,
+    "nobody": false,
+    "player_id": 302
+  },
+  "closest_options": [
+    {
+      "first": "Paul",
+      "player_id": 301,
+      "side": 1
+    },
+    {
+      "first": "Larry",
+      "player_id": 302,
+      "side": 1
+    },
+    {
+      "first": "Jim",
+      "player_id": 303,
+      "side": 2
+    },
+    {
+      "first": "Ryan",
+      "player_id": 304,
+      "side": 2
+    }
+  ],
+  "complete": true,
+  "final": false,
+  "handicap_mode": "gross",
+  "hole": 4,
+  "hole_line": {
+    "diff": 5,
+    "s1": 5,
+    "s2": 0,
+    "text": "PL/LS 5 – 0 JM/RH · PL/LS +5",
+    "umby": false,
+    "umby_side": null,
+    "umby_text": ""
+  },
+  "label": "Six Point Scotch",
+  "match": {
+    "after": 4,
+    "leader": 1,
+    "presses": [],
+    "text": "PL/LS +20",
+    "value": 20
+  },
+  "money": [
+    {
+      "first": "Paul",
+      "name": "Paul Lipkin",
+      "net": 20.0,
+      "player_id": 301,
+      "points": 20,
+      "side": 1,
+      "text": "+$20"
+    },
+    {
+      "first": "Larry",
+      "name": "Larry Stone",
+      "net": 20.0,
+      "player_id": 302,
+      "points": 20,
+      "side": 1,
+      "text": "+$20"
+    },
+    {
+      "first": "Jim",
+      "name": "Jim Moran",
+      "net": -20.0,
+      "player_id": 303,
+      "points": -20,
+      "side": 2,
+      "text": "−$20"
+    },
+    {
+      "first": "Ryan",
+      "name": "Ryan Hale",
+      "net": -20.0,
+      "player_id": 304,
+      "points": -20,
+      "side": 2,
+      "text": "−$20"
+    }
+  ],
+  "needs_closest": false,
+  "net_percent": 100,
+  "par": 5,
+  "players": [
+    {
+      "course_handicap": 0,
+      "first": "Paul",
+      "gross": 5,
+      "name": "Paul Lipkin",
+      "net": 5,
+      "par": 5,
+      "player_id": 301,
+      "short": "PL",
+      "side": 1,
+      "strokes": 0
+    },
+    {
+      "course_handicap": 0,
+      "first": "Larry",
+      "gross": 5,
+      "name": "Larry Stone",
+      "net": 5,
+      "par": 5,
+      "player_id": 302,
+      "short": "LS",
+      "side": 1,
+      "strokes": 0
+    },
+    {
+      "course_handicap": 0,
+      "first": "Jim",
+      "gross": 6,
+      "name": "Jim Moran",
+      "net": 6,
+      "par": 5,
+      "player_id": 303,
+      "short": "JM",
+      "side": 2,
+      "strokes": 0
+    },
+    {
+      "course_handicap": 0,
+      "first": "Ryan",
+      "gross": 7,
+      "name": "Ryan Hale",
+      "net": 7,
+      "par": 5,
+      "player_id": 304,
+      "short": "RH",
+      "side": 2,
+      "strokes": 0
+    }
+  ],
+  "press": {
+    "2": {
+      "called": false,
+      "down": 20,
+      "from_hole": 5,
+      "text": "JM/RH is 20 down. A press is a new bet on the points from hole 5 to the 18th, $1 a point."
+    }
+  },
+  "press_mode": "hand",
+  "settled": true,
+  "sides": [
+    {
+      "label": "PL/LS",
+      "names": [
+        "Paul",
+        "Larry"
+      ],
+      "player_ids": [
+        301,
+        302
+      ],
+      "side": 1
+    },
+    {
+      "label": "JM/RH",
+      "names": [
+        "Jim",
+        "Ryan"
+      ],
+      "player_ids": [
+        303,
+        304
+      ],
+      "side": 2
+    }
+  ],
+  "stake": 1.0,
+  "umby_on": true
+}

@@ -687,6 +687,7 @@ class FoursomeSerializer(serializers.ModelSerializer):
             ('skins_game',         'skins'),
             ('spots_game',         'spots'),
             ('poker_golf_game',    'poker_golf'),
+            ('scotch_game',        'six_point_scotch'),
             ('points_531_game',    'points_531'),
             ('vegas_game',         'vegas'),
             ('fourball_game',      'fourball'),   # re-keyed by ball_format below
@@ -766,6 +767,11 @@ class FoursomeSerializer(serializers.ModelSerializer):
         try:
             rnd.stableford_config
             games.append('stableford')
+        except ObjectDoesNotExist:
+            pass
+        try:
+            rnd.tilt_config
+            games.append('tilt')
         except ObjectDoesNotExist:
             pass
         # Solo reports its own VARIANT's slug, because that is what the hub
@@ -2203,6 +2209,53 @@ class StablefordSetupSerializer(serializers.Serializer):
 
     def validate(self, data):
         return _validate_subset_participants(data)
+
+
+class TiltSetupSerializer(serializers.Serializer):
+    """POST /api/rounds/{id}/tilt/setup/ — Net% or Gross (no Strokes-Off) and
+    the standard pool. The points table is fixed, so it is not a field."""
+    handicap_mode = serializers.ChoiceField(choices=['net', 'gross'],
+                                            default='net')
+    net_percent   = serializers.IntegerField(min_value=0, max_value=200,
+                                             default=100)
+    entry_fee     = serializers.DecimalField(max_digits=8, decimal_places=2,
+                                             default='0.00')
+    payouts       = serializers.ListField(child=serializers.DictField(),
+                                          default=list)
+    excluded_player_ids = serializers.ListField(
+                              child=serializers.IntegerField(), default=list)
+
+
+class ScotchSetupSerializer(serializers.Serializer):
+    """POST /api/foursomes/{id}/six-point-scotch/setup/"""
+    side1_ids     = serializers.ListField(child=serializers.IntegerField(),
+                                          min_length=2, max_length=2)
+    side2_ids     = serializers.ListField(child=serializers.IntegerField(),
+                                          min_length=2, max_length=2)
+    handicap_mode = serializers.ChoiceField(
+        choices=['net', 'gross', 'strokes_off'], default='strokes_off')
+    net_percent   = serializers.IntegerField(min_value=0, max_value=200,
+                                             default=100)
+    umby          = serializers.BooleanField(default=True)
+    stake         = serializers.DecimalField(max_digits=8, decimal_places=2,
+                                             default='0.00', min_value=0)
+    press_mode    = serializers.ChoiceField(choices=['off', 'hand', 'auto'],
+                                            default='off')
+    auto_press_at = serializers.IntegerField(min_value=1, max_value=36,
+                                             default=6)
+
+
+class ScotchClosestSerializer(serializers.Serializer):
+    """POST …/six-point-scotch/closest/ — a golfer or Nobody for a hole."""
+    hole_number = serializers.IntegerField(min_value=1, max_value=18)
+    player_id   = serializers.IntegerField(required=False, allow_null=True)
+    nobody      = serializers.BooleanField(default=False)
+
+    def validate(self, d):
+        if not d.get('nobody') and d.get('player_id') is None:
+            raise serializers.ValidationError(
+                'Name a golfer, or send nobody.')
+        return d
 
 
 class StablefordChampionshipSetupSerializer(serializers.Serializer):

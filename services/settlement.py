@@ -36,9 +36,9 @@ logger = logging.getLogger(__name__)
 # Games whose per-player net we can extract today.  Anything active but not
 # here is surfaced as uncovered.
 NETTABLE = {
-    'skins', 'spots', 'poker_golf', 'points_531', 'wolf', 'sixes', 'fourball',
+    'skins', 'spots', 'poker_golf', 'six_point_scotch', 'points_531', 'wolf', 'sixes', 'fourball',
     'scramble_match', 'alternate_shot_match',
-    'low_net_round', 'stableford', 'match_play', 'triple_nassau',
+    'low_net_round', 'stableford', 'tilt', 'match_play', 'triple_nassau',
     'annandale_friday',
     # Added with the settle-up receipt (handoff §4 Group A), which lists all
     # three as "the engine already produces a zero-sum ledger".  It did; it
@@ -67,10 +67,12 @@ NETTABLE = {
 
 _LABELS = {
     'skins': 'Skins', 'multi_skins': 'Multi-Group Skins',
-    'spots': 'Spots', 'poker_golf': 'Poker Golf', 'points_531': 'Points 5-3-1',
+    'spots': 'Spots', 'poker_golf': 'Poker Golf',
+    'six_point_scotch': 'Six Point Scotch', 'points_531': 'Points 5-3-1',
     'wolf': 'Wolf', 'sixes': 'Sixes', 'fourball': 'Fourball',
     'scramble_match': 'Two-man Scramble', 'alternate_shot_match': 'Alternate Shot',
     'low_net_round': 'Stroke Play', 'stableford': 'Stableford',
+    'tilt': 'Tilt',
     'match_play': 'Singles Bracket', 'triple_nassau': 'Triple Nassau',
     'annandale_friday': 'Annandale Friday',
     'sequoya_threes': 'Sequoya 3s',
@@ -218,6 +220,12 @@ def _pid_nets_for_game(game_key, round_obj, foursomes):
             for pid, v in net_by_player(fs).items():
                 out[pid] += v or 0
 
+    elif game_key == 'six_point_scotch':
+        from services.six_point_scotch import net_by_player as _scotch_net
+        for fs in foursomes:
+            for pid, v in _scotch_net(fs).items():
+                out[pid] += v or 0
+
     elif game_key == 'points_531':
         from services.points_531 import points_531_summary
         for fs in foursomes:
@@ -279,6 +287,15 @@ def _pid_nets_for_game(game_key, round_obj, foursomes):
                 continue
             payout = r.get('payout') or 0
             out[r['player_id']] += payout if per_point else payout - entry
+
+    elif game_key == 'tilt':
+        from services.tilt import tilt_summary
+        s = tilt_summary(round_obj)
+        entry = s.get('entry_fee', 0) or 0
+        for r in s.get('results', []):
+            if r.get('excluded'):
+                continue
+            out[r['player_id']] += (r.get('payout') or 0) - entry
 
     elif game_key == 'match_play':
         # Single-elim mini bracket → places-paid pool.  Only settles once the

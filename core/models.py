@@ -90,6 +90,10 @@ class GameType(models.TextChoices):
     FOURSOMES       = 'foursomes',       'Foursomes'
     TWO_MAN_CHAPMAN = 'two_man_chapman', 'Two-man Chapman'
     STABLEFORD      = 'stableford',      'Stableford'
+    # Tilt: a Stableford with a multiplier (No Laying Up) — its own game.
+    TILT            = 'tilt',            'Tilt'
+    # Six Point Scotch: a Fourball worth six points a hole (Umby = 12).
+    SIX_POINT_SCOTCH = 'six_point_scotch', 'Six Point Scotch'
     SKINS           = 'skins',           'Skins'
     # Multi-Foursome Skins: round-level skins pool across every participating
     # foursome.  Players opt in individually (roster is explicit, not the

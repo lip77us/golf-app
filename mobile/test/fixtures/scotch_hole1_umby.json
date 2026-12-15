@@ -1,0 +1,214 @@
+{
+  "categories": [
+    {
+      "cancelled": false,
+      "key": "low_ball",
+      "label": "Low ball",
+      "pending": false,
+      "points": 2,
+      "reason": "net 3 v 5",
+      "tag": "PL/LS 2",
+      "winner": 1
+    },
+    {
+      "cancelled": false,
+      "key": "low_total",
+      "label": "Low total",
+      "pending": false,
+      "points": 2,
+      "reason": "7 v 10 net",
+      "tag": "PL/LS 2",
+      "winner": 1
+    },
+    {
+      "cancelled": false,
+      "key": "closest",
+      "label": "Closest to the pin",
+      "pending": false,
+      "points": 1,
+      "reason": "Paul",
+      "tag": "PL/LS 1",
+      "winner": 1
+    },
+    {
+      "cancelled": false,
+      "key": "birdie",
+      "label": "Birdie",
+      "pending": false,
+      "points": 1,
+      "reason": "Paul’s natural 3",
+      "tag": "PL/LS 1",
+      "winner": 1
+    }
+  ],
+  "closest": {
+    "answered": true,
+    "nobody": false,
+    "player_id": 301
+  },
+  "closest_options": [
+    {
+      "first": "Paul",
+      "player_id": 301,
+      "side": 1
+    },
+    {
+      "first": "Larry",
+      "player_id": 302,
+      "side": 1
+    },
+    {
+      "first": "Jim",
+      "player_id": 303,
+      "side": 2
+    },
+    {
+      "first": "Ryan",
+      "player_id": 304,
+      "side": 2
+    }
+  ],
+  "complete": true,
+  "final": false,
+  "handicap_mode": "gross",
+  "hole": 1,
+  "hole_line": {
+    "diff": 12,
+    "s1": 12,
+    "s2": 0,
+    "text": "PL/LS 12 – 0 JM/RH · PL/LS +12",
+    "umby": true,
+    "umby_side": 1,
+    "umby_text": "UMBY · PL/LS TOOK ALL SIX 12"
+  },
+  "label": "Six Point Scotch",
+  "match": {
+    "after": 1,
+    "leader": 1,
+    "presses": [],
+    "text": "PL/LS +12",
+    "value": 12
+  },
+  "money": [
+    {
+      "first": "Paul",
+      "name": "Paul Lipkin",
+      "net": 12.0,
+      "player_id": 301,
+      "points": 12,
+      "side": 1,
+      "text": "+$12"
+    },
+    {
+      "first": "Larry",
+      "name": "Larry Stone",
+      "net": 12.0,
+      "player_id": 302,
+      "points": 12,
+      "side": 1,
+      "text": "+$12"
+    },
+    {
+      "first": "Jim",
+      "name": "Jim Moran",
+      "net": -12.0,
+      "player_id": 303,
+      "points": -12,
+      "side": 2,
+      "text": "−$12"
+    },
+    {
+      "first": "Ryan",
+      "name": "Ryan Hale",
+      "net": -12.0,
+      "player_id": 304,
+      "points": -12,
+      "side": 2,
+      "text": "−$12"
+    }
+  ],
+  "needs_closest": false,
+  "net_percent": 100,
+  "par": 4,
+  "players": [
+    {
+      "course_handicap": 0,
+      "first": "Paul",
+      "gross": 3,
+      "name": "Paul Lipkin",
+      "net": 3,
+      "par": 4,
+      "player_id": 301,
+      "short": "PL",
+      "side": 1,
+      "strokes": 0
+    },
+    {
+      "course_handicap": 0,
+      "first": "Larry",
+      "gross": 4,
+      "name": "Larry Stone",
+      "net": 4,
+      "par": 4,
+      "player_id": 302,
+      "short": "LS",
+      "side": 1,
+      "strokes": 0
+    },
+    {
+      "course_handicap": 0,
+      "first": "Jim",
+      "gross": 5,
+      "name": "Jim Moran",
+      "net": 5,
+      "par": 4,
+      "player_id": 303,
+      "short": "JM",
+      "side": 2,
+      "strokes": 0
+    },
+    {
+      "course_handicap": 0,
+      "first": "Ryan",
+      "gross": 5,
+      "name": "Ryan Hale",
+      "net": 5,
+      "par": 4,
+      "player_id": 304,
+      "short": "RH",
+      "side": 2,
+      "strokes": 0
+    }
+  ],
+  "press": {},
+  "press_mode": "hand",
+  "settled": true,
+  "sides": [
+    {
+      "label": "PL/LS",
+      "names": [
+        "Paul",
+        "Larry"
+      ],
+      "player_ids": [
+        301,
+        302
+      ],
+      "side": 1
+    },
+    {
+      "label": "JM/RH",
+      "names": [
+        "Jim",
+        "Ryan"
+      ],
+      "player_ids": [
+        303,
+        304
+      ],
+      "side": 2
+    }
+  ],
+  "stake": 1.0,
+  "umby_on": true
+}

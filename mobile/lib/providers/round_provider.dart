@@ -150,6 +150,11 @@ class RoundProvider extends ChangeNotifier {
   final Map<int, SoloHoleCard> _soloHoles = {};
   final Map<int, NassauHoleCard>   _nassauHoles   = {};
   final Map<int, SkinsHoleCard>    _skinsHoles    = {};
+  final Map<int, ScotchHoleCard>   _scotchHoles   = {};
+  /// The sides of the Six Point Scotch match, from any card we hold — the
+  /// golfers are drawn under them from the first hole, before a card exists
+  /// for the hole on screen.
+  List<ScotchSide> _scotchSides = const [];
   final Map<int, SkinsHoleCard>    _poolHoles     = {};
   final Map<int, SurvivorHoleCard> _survivorHoles = {};
   final Map<int, StrokePlayHoleCard> _strokePlayHoles = {};
@@ -241,6 +246,8 @@ class RoundProvider extends ChangeNotifier {
   SoloHoleCard? soloHoleCard(int hole) => _soloHoles[hole];
   NassauHoleCard?   nassauHole(int hole)   => _nassauHoles[hole];
   SkinsHoleCard?    skinsHole(int hole)    => _skinsHoles[hole];
+  ScotchHoleCard?   scotchHole(int hole)   => _scotchHoles[hole];
+  List<ScotchSide>  get scotchSides        => _scotchSides;
   /// The skins POOL's card for a hole — the same model as round skins'.
   SkinsHoleCard?    poolHole(int hole)     => _poolHoles[hole];
   SurvivorHoleCard? survivorHole(int hole)  => _survivorHoles[hole];
@@ -338,6 +345,8 @@ class RoundProvider extends ChangeNotifier {
     _soloHoles.clear();
     _nassauHoles.clear();
     _skinsHoles.clear();
+    _scotchHoles.clear();
+    _scotchSides = const [];
     _poolHoles.clear();
     _singlesHoles.clear();
     _survivorHoles.clear();
@@ -496,6 +505,7 @@ class RoundProvider extends ChangeNotifier {
       _soloHoles.clear();
     _nassauHoles.clear();
     _skinsHoles.clear();
+    _scotchHoles.clear();
     _poolHoles.clear();
       _singlesHoles.clear();
       _survivorHoles.clear();
@@ -570,7 +580,7 @@ class RoundProvider extends ChangeNotifier {
            || _sequoyaHoles.isNotEmpty
            || _vegasHoles.isNotEmpty || _fourballHoles.isNotEmpty
            || _nassauHoles.isNotEmpty || _skinsHoles.isNotEmpty
-           || _poolHoles.isNotEmpty
+           || _poolHoles.isNotEmpty || _scotchHoles.isNotEmpty
            || _singlesHoles.isNotEmpty
            || _tripleCupHoles.isNotEmpty
            || _miniSinglesHoles.isNotEmpty
@@ -938,6 +948,23 @@ class RoundProvider extends ChangeNotifier {
       // Offline — keep whatever is on screen.
     } catch (e) {
       debugPrint('loadStablefordHole error: $e');
+    }
+  }
+
+  /// Fetch one hole's Tilt card. It is the Stableford card's shape, so it
+  /// lives in the same slot: a round plays one of the two, and everything that
+  /// draws the points tray reads it from there.
+  Future<void> loadTiltHole(int foursomeId, int hole) async {
+    try {
+      final card = await _client.getTiltHoleCard(foursomeId, hole);
+      if (card != null) {
+        _stablefordHoles[hole] = card;
+        notifyListeners();
+      }
+    } on NetworkException {
+      // Offline — keep whatever is on screen.
+    } catch (e) {
+      debugPrint('loadTiltHole error: $e');
     }
   }
 
@@ -1368,6 +1395,75 @@ class RoundProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint('loadSkinsHole error: $e');
     }
+  }
+
+  /// Fetch one hole's Six Point Scotch card. Silent on failure, like the
+  /// others: a card that cannot be fetched must not stop a group scoring.
+  Future<void> loadScotchHole(int foursomeId, int hole) async {
+    try {
+      final card = await _client.getScotchHoleCard(foursomeId, hole);
+      if (card != null) {
+        _storeScotch(hole, card);
+        notifyListeners();
+      }
+    } on NetworkException {
+      // Offline — keep whatever is on screen.
+    } catch (e) {
+      debugPrint('loadScotchHole error: $e');
+    }
+  }
+
+  void _storeScotch(int hole, ScotchHoleCard card) {
+    _scotchHoles[hole] = card;
+    if (card.sides.isNotEmpty) _scotchSides = card.sides;
+  }
+
+  /// Answer closest to the pin (a golfer, or Nobody), or take the answer back
+  /// with [clear]. The server hands back the card for the hole, so the tray
+  /// settles without a second request. Returns an error message, or null.
+  Future<String?> pickScotchClosest(int foursomeId, int hole,
+      {int? playerId, bool nobody = false, bool clear = false}) async {
+    try {
+      final r = clear
+          ? await _client.clearScotchClosest(foursomeId, hole)
+          : await _client.postScotchClosest(foursomeId, hole,
+              playerId: playerId, nobody: nobody);
+      _takeScotchAnswer(hole, r);
+      return null;
+    } on NetworkException {
+      return 'No connection — try again.';
+    } catch (e) {
+      debugPrint('pickScotchClosest error: $e');
+      return friendlyError(e);
+    }
+  }
+
+  /// Press by hand (or take it back with [takeBack]). Returns an error
+  /// message, or null.
+  Future<String?> scotchPress(int foursomeId, int hole, int side,
+      {bool takeBack = false}) async {
+    try {
+      final r = await _client.scotchPress(foursomeId, hole, side,
+          takeBack: takeBack);
+      _takeScotchAnswer(hole, r);
+      return null;
+    } on NetworkException {
+      return 'No connection — try again.';
+    } catch (e) {
+      debugPrint('scotchPress error: $e');
+      return friendlyError(e);
+    }
+  }
+
+  void _takeScotchAnswer(int hole, Map<String, dynamic> r) {
+    final c = r['six_point_scotch_hole'];
+    if (c is Map<String, dynamic> && c.isNotEmpty) {
+      // A closest answer or a press can change what every LATER card says
+      // (the match, an auto press), so the others are dropped.
+      _scotchHoles.clear();
+      _storeScotch(hole, ScotchHoleCard.fromJson(c));
+    }
+    notifyListeners();
   }
 
   /// Fetch one hole's skins-POOL card. Silent on failure, like Skins'.
@@ -1940,6 +2036,15 @@ class RoundProvider extends ChangeNotifier {
       notifyListeners();
     }
 
+    final scotch = response['six_point_scotch_hole'];
+    if (scotch is Map<String, dynamic>) {
+      // A posted score moves the match and any auto press on every card.
+      _scotchHoles.clear();
+      _storeScotch(holeNumber, ScotchHoleCard.fromJson(scotch));
+      _annandaleResults.answer(holeNumber);
+      notifyListeners();
+    }
+
     final sk = response['skins_hole'];
     if (sk is Map<String, dynamic>) {
       // Same staleness as the others, and sharper: a posted hole decides
@@ -2037,6 +2142,15 @@ class RoundProvider extends ChangeNotifier {
       // golfers in other groups too.
       _stablefordHoles.clear();
       _stablefordHoles[holeNumber] = StrokePlayHoleCard.fromJson(stb);
+      _annandaleResults.answer(holeNumber);
+      notifyListeners();
+    }
+
+    // Tilt's card is Stableford's shape and takes its slot.
+    final tilt = response['tilt_hole'];
+    if (tilt is Map<String, dynamic>) {
+      _stablefordHoles.clear();
+      _stablefordHoles[holeNumber] = StrokePlayHoleCard.fromJson(tilt);
       _annandaleResults.answer(holeNumber);
       notifyListeners();
     }

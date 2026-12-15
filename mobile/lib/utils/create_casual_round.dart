@@ -120,6 +120,10 @@ class CasualRoundLaunch {
       return ('/low-net-setup', roundArg());
     case GameIds.stableford:
       return ('/stableford-setup', roundArg());
+    case GameIds.tilt:
+      return ('/tilt-setup', roundArg());
+    case GameIds.sixPointScotch:
+      return ('/six-point-scotch-setup', fsArg());
     case GameIds.matchPlay:
       // Match Play auto-dispatches by foursome size: 3 → Three-Person Match,
       // 4 → single-elimination bracket.

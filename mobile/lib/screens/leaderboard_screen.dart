@@ -10,6 +10,8 @@ import '../utils/match_notation.dart';
 import '../widgets/dark_menu.dart';
 import '../widgets/scorecard_grid.dart';
 import '../widgets/stableford_standings.dart';
+import '../widgets/tilt_board.dart';
+import '../widgets/scotch_board.dart';
 import '../widgets/triple_cup_board.dart';
 import '../widgets/match_panel.dart';
 import '../widgets/solo_board.dart';
@@ -1122,6 +1124,8 @@ class _GameView extends StatelessWidget {
     switch (gameKey) {
       case 'stableford':
         return _StablefordView(data: data);
+      case 'tilt':
+        return TiltBoard(data: data);
       case 'pink_ball':
         return _RedBallView(data: data);
       case 'low_net_round':
@@ -1132,6 +1136,8 @@ class _GameView extends StatelessWidget {
         return _ByGroupView(data: data, builder: _SpotsGroupCard.new);
       case 'poker_golf':
         return _ByGroupView(data: data, builder: _PokerGroupCard.new);
+      case 'six_point_scotch':
+        return _ByGroupView(data: data, builder: _ScotchGroupCard.new);
       case 'triple_cup': {
         // Float the viewer's own group to the top, then order the rest by tee
         // time; flag the viewer's group so its card can label itself.
@@ -3215,6 +3221,15 @@ class _JunkHoleStrip extends StatelessWidget {
 }
 
 // ---- Spots leaderboard card (capture add-on, separate pot) ----
+
+class _ScotchGroupCard extends StatelessWidget {
+  final Map<String, dynamic> group;
+  const _ScotchGroupCard({required this.group});
+
+  @override
+  Widget build(BuildContext context) => ScotchBoard(
+      summary: (group['summary'] as Map?)?.cast<String, dynamic>() ?? const {});
+}
 
 class _PokerGroupCard extends StatelessWidget {
   final Map<String, dynamic> group;

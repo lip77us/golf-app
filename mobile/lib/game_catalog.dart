@@ -90,6 +90,8 @@ class GameIds {
   // Casual + Tournament (can accumulate across days)
   static const String strokePlay  = 'low_net_round'; // display: "Stroke Play"
   static const String stableford  = 'stableford';
+  static const String tilt        = 'tilt';
+  static const String sixPointScotch = 'six_point_scotch';
 
   // Tournament-only, multi-foursome
   static const String irishRumble    = 'irish_rumble';
@@ -887,6 +889,43 @@ const List<GameMeta> kGameCatalog = [
     // is what the client reads before calling Activity.request, and the three
     // sides of that gate are easy to leave at two.
     hasLiveActivity: true,
+    excludes     : {GameIds.points531},
+  ),
+
+  GameMeta(
+    id           : GameIds.tilt,
+    displayName  : 'Tilt',
+    summary      : "Stableford where a net birdie multiplies the next hole",
+    blurb        : "A Stableford with a multiplier, from No Laying Up. A net "
+                   "birdie puts you on Tilt: your next hole counts double, "
+                   "good or bad. Anything but a birdie takes you off.",
+    casual       : true,
+    tournament   : false,
+    canBePrimary : true,
+    enabled      : true,
+    minPlayers   : 2,
+    // Its own game and its own points table — not a leaderboard overlay.
+    canBeSideGame: false,
+    // The Stableford card, with the multiplier. Declared in the next change.
+    hasLiveActivity: false,
+    excludes     : {GameIds.points531, GameIds.stableford},
+  ),
+
+  GameMeta(
+    id           : GameIds.sixPointScotch,
+    displayName  : 'Six Point Scotch',
+    summary      : "A Fourball worth six points a hole; the Umby pays 12",
+    blurb        : "Two sides of two for 18. Low ball and low total are worth "
+                   "two each; closest to the pin in regulation and a natural "
+                   "birdie one each. Take all six and the hole is worth 12.",
+    casual       : true,
+    tournament   : false,
+    canBePrimary : true,
+    enabled      : true,
+    exactPlayers : 4,
+    canBeSideGame: false,
+    requiresFullRound: true,
+    hasLiveActivity: false,
     excludes     : {GameIds.points531},
   ),
 

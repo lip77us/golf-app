@@ -1,0 +1,922 @@
+{
+  "entry_fee": 20.0,
+  "final": false,
+  "handicap_mode": "gross",
+  "net_percent": 100,
+  "payout_style": "pool",
+  "pool": 80.0,
+  "results": [
+    {
+      "base": {
+        "1": 8,
+        "2": 2,
+        "3": 2,
+        "4": 2
+      },
+      "best_run": {
+        "from": 2,
+        "points": 6,
+        "to": 2
+      },
+      "excluded": false,
+      "foursome_id": 900,
+      "gross": {
+        "1": 2,
+        "2": 4,
+        "3": 3,
+        "4": 5
+      },
+      "holes": {
+        "1": 8,
+        "2": 6,
+        "3": 2,
+        "4": 2
+      },
+      "holes_played": 4,
+      "mult": {
+        "1": 1,
+        "2": 3,
+        "3": 1,
+        "4": 1
+      },
+      "next_mult": 1,
+      "nxt": {
+        "1": 3,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "payout": 40.0,
+      "player_id": 304,
+      "player_name": "Mike Hale",
+      "rank": 1,
+      "strokes": {},
+      "total_points": 18
+    },
+    {
+      "base": {
+        "1": 4,
+        "2": 4,
+        "3": 2,
+        "4": 0
+      },
+      "best_run": {
+        "from": 2,
+        "points": 14,
+        "to": 3
+      },
+      "excluded": false,
+      "foursome_id": 900,
+      "gross": {
+        "1": 3,
+        "2": 3,
+        "3": 3,
+        "4": 6
+      },
+      "holes": {
+        "1": 4,
+        "2": 8,
+        "3": 6,
+        "4": 0
+      },
+      "holes_played": 4,
+      "mult": {
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 1
+      },
+      "next_mult": 1,
+      "nxt": {
+        "1": 2,
+        "2": 3,
+        "3": 1,
+        "4": 1
+      },
+      "payout": 40.0,
+      "player_id": 301,
+      "player_name": "Paul Lipkin",
+      "rank": 1,
+      "strokes": {},
+      "total_points": 18
+    },
+    {
+      "base": {
+        "1": 4,
+        "2": 2,
+        "3": 2,
+        "4": 4
+      },
+      "best_run": {
+        "from": 2,
+        "points": 4,
+        "to": 2
+      },
+      "excluded": false,
+      "foursome_id": 900,
+      "gross": {
+        "1": 3,
+        "2": 4,
+        "3": 3,
+        "4": 4
+      },
+      "holes": {
+        "1": 4,
+        "2": 4,
+        "3": 2,
+        "4": 4
+      },
+      "holes_played": 4,
+      "mult": {
+        "1": 1,
+        "2": 2,
+        "3": 1,
+        "4": 1
+      },
+      "next_mult": 2,
+      "nxt": {
+        "1": 2,
+        "2": 1,
+        "3": 1,
+        "4": 2
+      },
+      "payout": null,
+      "player_id": 302,
+      "player_name": "Dave Moran",
+      "rank": 3,
+      "strokes": {},
+      "total_points": 14
+    },
+    {
+      "base": {
+        "1": 2,
+        "2": 2,
+        "3": -4,
+        "4": 2
+      },
+      "best_run": null,
+      "excluded": false,
+      "foursome_id": 900,
+      "gross": {
+        "1": 4,
+        "2": 4,
+        "3": 5,
+        "4": 5
+      },
+      "holes": {
+        "1": 2,
+        "2": 2,
+        "3": -4,
+        "4": 2
+      },
+      "holes_played": 4,
+      "mult": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "next_mult": 1,
+      "nxt": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1
+      },
+      "payout": null,
+      "player_id": 303,
+      "player_name": "Sam Reid",
+      "rank": 4,
+      "strokes": {},
+      "total_points": 2
+    }
+  ],
+  "scorecard": {
+    "holes": [
+      {
+        "hole": 1,
+        "par": 4,
+        "scores": [
+          {
+            "gross": 2,
+            "mult": 1,
+            "player_id": 304,
+            "points": 8,
+            "strokes": 0
+          },
+          {
+            "gross": 3,
+            "mult": 1,
+            "player_id": 301,
+            "points": 4,
+            "strokes": 0
+          },
+          {
+            "gross": 3,
+            "mult": 1,
+            "player_id": 302,
+            "points": 4,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "mult": 1,
+            "player_id": 303,
+            "points": 2,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 7,
+        "winner_id": null
+      },
+      {
+        "hole": 2,
+        "par": 4,
+        "scores": [
+          {
+            "gross": 4,
+            "mult": 3,
+            "player_id": 304,
+            "points": 6,
+            "strokes": 0
+          },
+          {
+            "gross": 3,
+            "mult": 2,
+            "player_id": 301,
+            "points": 8,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "mult": 2,
+            "player_id": 302,
+            "points": 4,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "mult": 1,
+            "player_id": 303,
+            "points": 2,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 3,
+        "winner_id": null
+      },
+      {
+        "hole": 3,
+        "par": 3,
+        "scores": [
+          {
+            "gross": 3,
+            "mult": 1,
+            "player_id": 304,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 3,
+            "mult": 3,
+            "player_id": 301,
+            "points": 6,
+            "strokes": 0
+          },
+          {
+            "gross": 3,
+            "mult": 1,
+            "player_id": 302,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 5,
+            "mult": 1,
+            "player_id": 303,
+            "points": -4,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 15,
+        "winner_id": null
+      },
+      {
+        "hole": 4,
+        "par": 5,
+        "scores": [
+          {
+            "gross": 5,
+            "mult": 1,
+            "player_id": 304,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 6,
+            "mult": 1,
+            "player_id": 301,
+            "points": 0,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "mult": 1,
+            "player_id": 302,
+            "points": 4,
+            "strokes": 0
+          },
+          {
+            "gross": 5,
+            "mult": 1,
+            "player_id": 303,
+            "points": 2,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 9,
+        "winner_id": null
+      },
+      {
+        "hole": 5,
+        "par": 4,
+        "scores": [
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 304,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 301,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 302,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 303,
+            "points": null,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 1,
+        "winner_id": null
+      },
+      {
+        "hole": 6,
+        "par": 4,
+        "scores": [
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 304,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 301,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 302,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 303,
+            "points": null,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 13,
+        "winner_id": null
+      },
+      {
+        "hole": 7,
+        "par": 3,
+        "scores": [
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 304,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 301,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 302,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 303,
+            "points": null,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 17,
+        "winner_id": null
+      },
+      {
+        "hole": 8,
+        "par": 5,
+        "scores": [
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 304,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 301,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 302,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 303,
+            "points": null,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 11,
+        "winner_id": null
+      },
+      {
+        "hole": 9,
+        "par": 4,
+        "scores": [
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 304,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 301,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 302,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 303,
+            "points": null,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 5,
+        "winner_id": null
+      },
+      {
+        "hole": 10,
+        "par": 4,
+        "scores": [
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 304,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 301,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 302,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 303,
+            "points": null,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 8,
+        "winner_id": null
+      },
+      {
+        "hole": 11,
+        "par": 4,
+        "scores": [
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 304,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 301,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 302,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 303,
+            "points": null,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 4,
+        "winner_id": null
+      },
+      {
+        "hole": 12,
+        "par": 3,
+        "scores": [
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 304,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 301,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 302,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 303,
+            "points": null,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 16,
+        "winner_id": null
+      },
+      {
+        "hole": 13,
+        "par": 5,
+        "scores": [
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 304,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 301,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 302,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 303,
+            "points": null,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 10,
+        "winner_id": null
+      },
+      {
+        "hole": 14,
+        "par": 4,
+        "scores": [
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 304,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 301,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 302,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 303,
+            "points": null,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 2,
+        "winner_id": null
+      },
+      {
+        "hole": 15,
+        "par": 4,
+        "scores": [
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 304,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 301,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 302,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 303,
+            "points": null,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 14,
+        "winner_id": null
+      },
+      {
+        "hole": 16,
+        "par": 3,
+        "scores": [
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 304,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 301,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 302,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 303,
+            "points": null,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 18,
+        "winner_id": null
+      },
+      {
+        "hole": 17,
+        "par": 5,
+        "scores": [
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 304,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 301,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 302,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 303,
+            "points": null,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 12,
+        "winner_id": null
+      },
+      {
+        "hole": 18,
+        "par": 4,
+        "scores": [
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 304,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 301,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 302,
+            "points": null,
+            "strokes": 0
+          },
+          {
+            "gross": null,
+            "mult": null,
+            "player_id": 303,
+            "points": null,
+            "strokes": 0
+          }
+        ],
+        "stroke_index": 6,
+        "winner_id": null
+      }
+    ],
+    "holes_in_play": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "players": [
+      {
+        "name": "Mike Hale",
+        "player_id": 304,
+        "short_name": "Mike"
+      },
+      {
+        "name": "Paul Lipkin",
+        "player_id": 301,
+        "short_name": "Paul"
+      },
+      {
+        "name": "Dave Moran",
+        "player_id": 302,
+        "short_name": "Dave"
+      },
+      {
+        "name": "Sam Reid",
+        "player_id": 303,
+        "short_name": "Sam"
+      }
+    ]
+  },
+  "settings": [
+    "Gross",
+    "Tilt resets on anything but a birdie",
+    "$20 entry · pays 2"
+  ],
+  "status": "in_progress",
+  "stroke_index": {
+    "1": 7,
+    "2": 3,
+    "3": 15,
+    "4": 9,
+    "5": 1,
+    "6": 13,
+    "7": 17,
+    "8": 11,
+    "9": 5,
+    "10": 8,
+    "11": 4,
+    "12": 16,
+    "13": 10,
+    "14": 2,
+    "15": 14,
+    "16": 18,
+    "17": 12,
+    "18": 6
+  },
+  "table": {
+    "albatross": 16,
+    "birdie": 4,
+    "bogey": 0,
+    "double": -4,
+    "eagle": 8,
+    "par": 2
+  }
+}

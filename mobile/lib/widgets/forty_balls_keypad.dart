@@ -224,6 +224,10 @@ class FortyBallsKeypad extends StatefulWidget {
   /// anything from there down scores the same — so it says that instead.
   final String? floorText;
 
+  /// **Tilt only** — the multiplier he is on for this hole; ×2 or more adds
+  /// `on ×2` to the header. Null everywhere else.
+  final int? tiltOn;
+
   /// Marks this golfer as not scoring the hole and moves on.
   ///
   /// **Fourball, after a close-out, and nowhere else.** The match is over,
@@ -274,6 +278,7 @@ class FortyBallsKeypad extends StatefulWidget {
     this.onDone,
     this.capMax,
     this.floorText,
+    this.tiltOn,
     this.onNoScore,
     this.strokeNote,
     this.progress,
@@ -373,6 +378,7 @@ class _FortyBallsKeypadState extends State<FortyBallsKeypad> {
                         ? widget.strokeNote!
                         : _strokeWord(widget.strokes),
                     'par ${widget.par}',
+                    if ((widget.tiltOn ?? 1) >= 2) 'on ×${widget.tiltOn}',
                     if (widget.capMax != null) 'max ${widget.capMax}',
                     if ((widget.floorText ?? '').isNotEmpty) widget.floorText!,
                   ].join(' · '),

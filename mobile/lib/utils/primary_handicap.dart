@@ -52,6 +52,10 @@ Future<(String mode, int netPercent)> primaryHandicapFor(
       case 'skins':
         final s = await client.getSkinsSummary(foursomeId);
         return (s.handicapMode, s.netPercent);
+      case 'tilt':
+        final c = await client.getTiltConfig(round.id);
+        return (c['handicap_mode'] as String? ?? 'net',
+                c['net_percent'] as int? ?? 100);
       case 'stableford':
         final c = await client.getStablefordConfig(round.id);
         return (c['handicap_mode'] as String? ?? 'net',

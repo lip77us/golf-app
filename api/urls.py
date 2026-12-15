@@ -200,6 +200,11 @@ urlpatterns = [
     path('foursomes/<int:pk>/spots/setup/',  views.SpotsSetupView.as_view(),  name='api-spots-setup'),
     path('foursomes/<int:pk>/spots/tally/',  views.SpotsTallyView.as_view(),  name='api-spots-tally'),
     path('foursomes/<int:pk>/spots/greenie/', views.SpotsGreenieView.as_view(), name='api-spots-greenie'),
+    path('foursomes/<int:pk>/six-point-scotch/',            views.ScotchResultView.as_view(),   name='api-scotch'),
+    path('foursomes/<int:pk>/six-point-scotch/setup/',      views.ScotchSetupView.as_view(),    name='api-scotch-setup'),
+    path('foursomes/<int:pk>/six-point-scotch/closest/',    views.ScotchClosestView.as_view(),  name='api-scotch-closest'),
+    path('foursomes/<int:pk>/six-point-scotch/press/',      views.ScotchPressView.as_view(),    name='api-scotch-press'),
+    path('foursomes/<int:pk>/six-point-scotch/hole/<int:hole>/', views.ScotchHoleCardView.as_view(), name='api-scotch-hole'),
     path('foursomes/<int:pk>/poker-golf/',         views.PokerGolfResultView.as_view(),  name='api-poker-golf'),
     path('foursomes/<int:pk>/poker-golf/setup/',   views.PokerGolfSetupView.as_view(),   name='api-poker-golf-setup'),
     path('foursomes/<int:pk>/poker-golf/tick/',    views.PokerGolfTickView.as_view(),    name='api-poker-golf-tick'),
@@ -236,6 +241,7 @@ urlpatterns = [
 
     # ---- Triple Cup (One-Round Ryder Cup) ----
     path('foursomes/<int:pk>/triple-cup/',                  views.TripleCupResultView.as_view(),         name='api-triple-cup-result'),
+    path('foursomes/<int:pk>/tilt/hole/<int:hole>/',        views.TiltHoleCardView.as_view(),            name='api-tilt-hole'),
     path('foursomes/<int:pk>/stableford/hole/<int:hole>/',  views.StablefordHoleCardView.as_view(),      name='api-stableford-hole'),
     path('foursomes/<int:pk>/match-play/hole/<int:hole>/',  views.MiniSinglesHoleCardView.as_view(),     name='api-mini-singles-hole'),
     path('foursomes/<int:pk>/triple-cup/hole/<int:hole>/',  views.TripleCupHoleCardView.as_view(),       name='api-triple-cup-hole'),
@@ -282,6 +288,8 @@ urlpatterns = [
 
     # ---- Low Net setup (round-level) ----
     path('rounds/<int:pk>/low-net/setup/', views.LowNetSetupView.as_view(), name='api-low-net-setup'),
+    path('rounds/<int:pk>/tilt/setup/',       views.TiltSetupView.as_view(),     name='api-tilt-setup'),
+    path('rounds/<int:pk>/tilt/',             views.TiltResultView.as_view(),    name='api-tilt-result'),
     path('rounds/<int:pk>/stableford/setup/', views.StablefordSetupView.as_view(), name='api-stableford-setup'),
     path('rounds/<int:pk>/stableford/',       views.StablefordResultView.as_view(), name='api-stableford-result'),
 

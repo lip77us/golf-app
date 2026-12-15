@@ -617,6 +617,18 @@ def _build_leaderboard(round_obj: Round) -> dict:
             ],
         }
 
+    if 'six_point_scotch' in active_games:
+        from services.six_point_scotch import scotch_summary
+        games['six_point_scotch'] = {
+            'label'   : 'Six Point Scotch',
+            'by_group': [
+                {'foursome_id': fs.id, 'group_number': fs.group_number,
+                 'summary': _sum}
+                for fs in foursomes
+                for _sum in [scotch_summary(fs)] if _sum is not None
+            ],
+        }
+
     if 'poker_golf' in active_games:
         from services.poker_golf import poker_golf_summary
         games['poker_golf'] = {
@@ -665,6 +677,10 @@ def _build_leaderboard(round_obj: Round) -> dict:
             'label': 'Stableford',
             **stableford_summary(round_obj),
         }
+
+    if 'tilt' in active_games:
+        from services.tilt import tilt_summary
+        games['tilt'] = {'label': 'Tilt', **tilt_summary(round_obj)}
 
     if 'pink_ball' in active_games:
         from services.red_ball import red_ball_summary
@@ -6775,7 +6791,7 @@ def _hole_tray_summaries(foursome: Foursome, hole_number: int = 0) -> dict:
              'fourball', 'scramble_match', 'alternate_shot_match',
              'match_18', 'nassau', 'nassau_nine', 'skins',
              'sequoya_threes', 'triple_cup', 'match_play',
-             'stableford', 'triple_nassau',
+             'stableford', 'tilt', 'six_point_scotch', 'triple_nassau',
              'three_person_match'} & active
     if {'solo_stroke', 'solo_nassau', 'solo_match'} & active:
         wants = wants | {'solo'}
@@ -6884,6 +6900,19 @@ def _hole_tray_summaries(foursome: Foursome, hole_number: int = 0) -> dict:
                 card = stableford_hole_card(foursome, hole_number)
                 if card:
                     out['stableford_hole'] = card
+            # Six Point Scotch's tray: the four categories, the hole's
+            # difference, the match and the money.
+            if 'six_point_scotch' in wants and hole_number:
+                from services.six_point_scotch import scotch_hole_card
+                card = scotch_hole_card(foursome, hole_number)
+                if card:
+                    out['six_point_scotch_hole'] = card
+            # Tilt's tray is Stableford's, with the multiplier.
+            if 'tilt' in wants and hole_number:
+                from services.tilt import tilt_hole_card
+                card = tilt_hole_card(foursome, hole_number)
+                if card:
+                    out['tilt_hole'] = card
             # Mini Singles' tray: the matches live on this hole and the
             # bracket as of it. Empty for a group with no four-golfer
             # bracket (a threesome plays a different game under this slug).
@@ -9958,6 +9987,121 @@ class SpotsGreenieView(APIView):
 # Poker Golf (Spots that deal playing cards — one foursome, never with Spots)
 # ---------------------------------------------------------------------------
 
+class ScotchSetupView(APIView):
+    """POST /api/foursomes/{id}/six-point-scotch/setup/ — create or update.
+    The sides are fixed once a score is in; everything else stays editable."""
+
+    def post(self, request, pk):
+        foursome = foursome_for_scorer(request.user, pk)
+        from api.serializers import ScotchSetupSerializer
+        ser = ScotchSetupSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        d = ser.validated_data
+        from services.six_point_scotch import (
+            scotch_summary, setup_six_point_scotch)
+        try:
+            setup_six_point_scotch(
+                foursome, d['side1_ids'], d['side2_ids'],
+                handicap_mode=d['handicap_mode'],
+                net_percent=d['net_percent'], umby=d['umby'],
+                stake=d['stake'], press_mode=d['press_mode'],
+                auto_press_at=d['auto_press_at'])
+        except ValueError as exc:
+            return Response({'detail': str(exc)},
+                            status=status.HTTP_400_BAD_REQUEST)
+        rnd = foursome.round
+        if 'six_point_scotch' not in (rnd.active_games or []):
+            rnd.active_games = list(rnd.active_games or []) + ['six_point_scotch']
+            rnd.save(update_fields=['active_games'])
+        return Response(scotch_summary(foursome),
+                        status=status.HTTP_201_CREATED)
+
+
+class ScotchResultView(APIView):
+    """GET /api/foursomes/{id}/six-point-scotch/"""
+    def get(self, request, pk):
+        foursome = foursome_for_scorer(request.user, pk)
+        from services.six_point_scotch import scotch_summary
+        s = scotch_summary(foursome)
+        return Response(s if s is not None else {})
+
+
+class ScotchHoleCardView(APIView):
+    """GET /api/foursomes/{id}/six-point-scotch/hole/{hole}/"""
+    def get(self, request, pk, hole):
+        foursome = foursome_for_scorer(request.user, pk)
+        from services.six_point_scotch import scotch_hole_card
+        return Response(scotch_hole_card(foursome, int(hole)))
+
+
+def _scotch_answer(foursome, hole):
+    """What a closest / press call hands back: the card for the hole (the tray
+    must not cost a second request) and the match."""
+    from services.six_point_scotch import scotch_hole_card, scotch_summary
+    return {'six_point_scotch_hole': scotch_hole_card(foursome, int(hole)),
+            'summary': scotch_summary(foursome)}
+
+
+class ScotchClosestView(APIView):
+    """POST   …/six-point-scotch/closest/ {hole_number, player_id|nobody}
+    DELETE …/six-point-scotch/closest/ {hole_number} — back to unanswered."""
+
+    def post(self, request, pk):
+        foursome = foursome_for_scorer(request.user, pk)
+        from api.serializers import ScotchClosestSerializer
+        ser = ScotchClosestSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        d = ser.validated_data
+        from services.six_point_scotch import ScotchRefused, pick_closest
+        try:
+            pick_closest(foursome, d['hole_number'], d.get('player_id'),
+                         nobody=d['nobody'])
+        except ScotchRefused as exc:
+            return Response({'detail': str(exc)},
+                            status=status.HTTP_400_BAD_REQUEST)
+        return Response(_scotch_answer(foursome, d['hole_number']))
+
+    def delete(self, request, pk):
+        foursome = foursome_for_scorer(request.user, pk)
+        hole = request.data.get('hole_number')
+        if not isinstance(hole, int) or not 1 <= hole <= 18:
+            return Response({'detail': 'hole_number must be 1-18.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        from services.six_point_scotch import ScotchRefused, clear_closest
+        try:
+            clear_closest(foursome, hole)
+        except ScotchRefused as exc:
+            return Response({'detail': str(exc)},
+                            status=status.HTTP_400_BAD_REQUEST)
+        return Response(_scotch_answer(foursome, hole))
+
+
+class ScotchPressView(APIView):
+    """POST   …/six-point-scotch/press/ {side, hole_number} — press by hand.
+    DELETE …/six-point-scotch/press/ {side, hole_number} — take it back."""
+
+    def _go(self, request, pk, fn):
+        foursome = foursome_for_scorer(request.user, pk)
+        side = request.data.get('side')
+        hole = request.data.get('hole_number') or 1
+        if side not in (1, 2):
+            return Response({'detail': 'side must be 1 or 2.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        from services import six_point_scotch as sps
+        try:
+            getattr(sps, fn)(foursome, side)
+        except sps.ScotchRefused as exc:
+            return Response({'detail': str(exc)},
+                            status=status.HTTP_400_BAD_REQUEST)
+        return Response(_scotch_answer(foursome, hole))
+
+    def post(self, request, pk):
+        return self._go(request, pk, 'call_press')
+
+    def delete(self, request, pk):
+        return self._go(request, pk, 'take_back_press')
+
+
 class PokerGolfSetupView(APIView):
     """POST /api/foursomes/{id}/poker-golf/setup/ — create or update.
 
@@ -12212,6 +12356,90 @@ class StablefordResultView(APIView):
         round_obj = round_for_reader(request.user, pk)
         from services.stableford import stableford_summary
         return Response(stableford_summary(round_obj))
+
+
+# ---------------------------------------------------------------------------
+# Tilt setup (round-level) + result + hole card
+# ---------------------------------------------------------------------------
+
+class TiltSetupView(APIView):
+    """
+    GET  /api/rounds/{id}/tilt/setup/  → current config (or defaults).
+    POST same — handicap (net% or gross) + the standard pool; marks the
+    round's `tilt` game active. The points table is fixed and not stored.
+    """
+
+    @staticmethod
+    def _config_dict(config):
+        return {
+            'configured'         : True,
+            'handicap_mode'      : config.handicap_mode,
+            'net_percent'        : config.net_percent,
+            'entry_fee'          : float(config.entry_fee),
+            'payouts'            : config.payouts or [],
+            'excluded_player_ids': config.excluded_player_ids or [],
+        }
+
+    @staticmethod
+    def _count_players(round_obj):
+        return sum(1 for fs in round_obj.foursomes.all()
+                   for m in fs.memberships.all() if not m.player.is_phantom)
+
+    def get(self, request, pk):
+        round_obj = account_get_or_404(Round, request.user.account, pk=pk)
+        from games.models import TiltGame
+        config = TiltGame.objects.filter(round=round_obj).first()
+        num = self._count_players(round_obj)
+        if config is not None:
+            return Response({'num_players': num, **self._config_dict(config)})
+        return Response({
+            'num_players': num, 'configured': False,
+            'handicap_mode': (round_obj.handicap_mode
+                              if round_obj.handicap_mode in ('net', 'gross')
+                              else 'net'),
+            'net_percent': round_obj.net_percent,
+            'entry_fee': 0.00, 'payouts': [], 'excluded_player_ids': [],
+        })
+
+    def post(self, request, pk):
+        round_obj = account_get_or_404(Round, request.user.account, pk=pk)
+        from api.serializers import TiltSetupSerializer
+        ser = TiltSetupSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        d = ser.validated_data
+        from games.models import TiltGame
+        config, _ = TiltGame.objects.update_or_create(
+            round=round_obj,
+            defaults={
+                'handicap_mode'      : d['handicap_mode'],
+                'net_percent'        : d['net_percent'],
+                'entry_fee'          : d['entry_fee'],
+                'payouts'            : d['payouts'],
+                'excluded_player_ids': d.get('excluded_player_ids', []),
+            },
+        )
+        if 'tilt' not in (round_obj.active_games or []):
+            round_obj.active_games = list(round_obj.active_games or []) + ['tilt']
+            round_obj.save(update_fields=['active_games'])
+        return Response(self._config_dict(config),
+                        status=status.HTTP_201_CREATED)
+
+
+class TiltResultView(APIView):
+    """GET /api/rounds/{id}/tilt/ → ranked standings + the pot."""
+    def get(self, request, pk):
+        round_obj = round_for_reader(request.user, pk)
+        from services.tilt import tilt_summary
+        return Response(tilt_summary(round_obj))
+
+
+class TiltHoleCardView(APIView):
+    """GET /api/foursomes/{id}/tilt/hole/{hole}/ — the tray's card for a hole
+    the screen did not get with a save."""
+    def get(self, request, pk, hole):
+        foursome = foursome_for_scorer(request.user, pk)
+        from services.tilt import tilt_hole_card
+        return Response(tilt_hole_card(foursome, int(hole)))
 
 
 # ---------------------------------------------------------------------------

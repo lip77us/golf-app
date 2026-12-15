@@ -803,6 +803,10 @@ class _RoundScreenState extends State<RoundScreen> {
                             !fs.configuredGames
                                 .contains('alternate_shot_match'))) {
                       route = '/fourball-setup';
+                    } else if (fsGames.contains('six_point_scotch') &&
+                        !fs.configuredGames.contains('six_point_scotch')) {
+                      // Needs the two sides, the handicap and the stake.
+                      route = '/six-point-scotch-setup';
                     } else if (fsGames.contains('fourball') &&
                         !fs.configuredGames.contains('fourball')) {
                       // Fourball needs team assignment + handicap + stake.
@@ -1438,6 +1442,9 @@ List<(String, String)> _roundLevelEditTargets(
   if (roundActiveGames.contains('stableford')) {
     out.add(('/stableford-setup', label('stableford', 'Stableford')));
   }
+  if (roundActiveGames.contains('tilt')) {
+    out.add(('/tilt-setup', label('tilt', 'Tilt')));
+  }
   // **Not Multi-Group Skins.** It has its own card at the top of the hub,
   // and this list only renders on a single-foursome round — a pool never is
   // one, so an entry here would have been a button nobody could reach.
@@ -1548,6 +1555,7 @@ Future<void> _showAddSideGameSheet(
     'scramble_match':       '/fourball-setup',
     'alternate_shot_match': '/fourball-setup',
     'annandale_friday': '/annandale-friday-setup',
+    'six_point_scotch': '/six-point-scotch-setup',
     'wolf':       '/wolf-setup',
     'rabbit':     '/rabbit-setup',
     'survivor':   '/survivor-setup',

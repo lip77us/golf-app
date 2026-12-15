@@ -1,0 +1,303 @@
+{
+  "auto_press_at": 6,
+  "handicap_mode": "gross",
+  "holes": [
+    {
+      "answered": true,
+      "diff": 12,
+      "hole": 1,
+      "match": 12,
+      "s1": 12,
+      "s2": 0,
+      "scored": true,
+      "settled": true,
+      "umby": true
+    },
+    {
+      "answered": true,
+      "diff": 4,
+      "hole": 2,
+      "match": 16,
+      "s1": 4,
+      "s2": 0,
+      "scored": true,
+      "settled": true,
+      "umby": false
+    },
+    {
+      "answered": true,
+      "diff": -4,
+      "hole": 3,
+      "match": 12,
+      "s1": 0,
+      "s2": 4,
+      "scored": true,
+      "settled": true,
+      "umby": false
+    },
+    {
+      "answered": true,
+      "diff": -5,
+      "hole": 4,
+      "match": 7,
+      "s1": 0,
+      "s2": 5,
+      "scored": true,
+      "settled": true,
+      "umby": false
+    },
+    {
+      "answered": false,
+      "diff": null,
+      "hole": 5,
+      "match": null,
+      "s1": null,
+      "s2": null,
+      "scored": false,
+      "settled": false,
+      "umby": false
+    },
+    {
+      "answered": false,
+      "diff": null,
+      "hole": 6,
+      "match": null,
+      "s1": null,
+      "s2": null,
+      "scored": false,
+      "settled": false,
+      "umby": false
+    },
+    {
+      "answered": false,
+      "diff": null,
+      "hole": 7,
+      "match": null,
+      "s1": null,
+      "s2": null,
+      "scored": false,
+      "settled": false,
+      "umby": false
+    },
+    {
+      "answered": false,
+      "diff": null,
+      "hole": 8,
+      "match": null,
+      "s1": null,
+      "s2": null,
+      "scored": false,
+      "settled": false,
+      "umby": false
+    },
+    {
+      "answered": false,
+      "diff": null,
+      "hole": 9,
+      "match": null,
+      "s1": null,
+      "s2": null,
+      "scored": false,
+      "settled": false,
+      "umby": false
+    },
+    {
+      "answered": false,
+      "diff": null,
+      "hole": 10,
+      "match": null,
+      "s1": null,
+      "s2": null,
+      "scored": false,
+      "settled": false,
+      "umby": false
+    },
+    {
+      "answered": false,
+      "diff": null,
+      "hole": 11,
+      "match": null,
+      "s1": null,
+      "s2": null,
+      "scored": false,
+      "settled": false,
+      "umby": false
+    },
+    {
+      "answered": false,
+      "diff": null,
+      "hole": 12,
+      "match": null,
+      "s1": null,
+      "s2": null,
+      "scored": false,
+      "settled": false,
+      "umby": false
+    },
+    {
+      "answered": false,
+      "diff": null,
+      "hole": 13,
+      "match": null,
+      "s1": null,
+      "s2": null,
+      "scored": false,
+      "settled": false,
+      "umby": false
+    },
+    {
+      "answered": false,
+      "diff": null,
+      "hole": 14,
+      "match": null,
+      "s1": null,
+      "s2": null,
+      "scored": false,
+      "settled": false,
+      "umby": false
+    },
+    {
+      "answered": false,
+      "diff": null,
+      "hole": 15,
+      "match": null,
+      "s1": null,
+      "s2": null,
+      "scored": false,
+      "settled": false,
+      "umby": false
+    },
+    {
+      "answered": false,
+      "diff": null,
+      "hole": 16,
+      "match": null,
+      "s1": null,
+      "s2": null,
+      "scored": false,
+      "settled": false,
+      "umby": false
+    },
+    {
+      "answered": false,
+      "diff": null,
+      "hole": 17,
+      "match": null,
+      "s1": null,
+      "s2": null,
+      "scored": false,
+      "settled": false,
+      "umby": false
+    },
+    {
+      "answered": false,
+      "diff": null,
+      "hole": 18,
+      "match": null,
+      "s1": null,
+      "s2": null,
+      "scored": false,
+      "settled": false,
+      "umby": false
+    }
+  ],
+  "leader": 1,
+  "match": 7,
+  "net_percent": 100,
+  "players": [
+    {
+      "match": 7,
+      "name": "Paul Lipkin",
+      "net": 2.0,
+      "player_id": 301,
+      "press": -5,
+      "short_name": "PL",
+      "side": 1
+    },
+    {
+      "match": 7,
+      "name": "Larry Stone",
+      "net": 2.0,
+      "player_id": 302,
+      "press": -5,
+      "short_name": "LS",
+      "side": 1
+    },
+    {
+      "match": -7,
+      "name": "Jim Moran",
+      "net": -2.0,
+      "player_id": 303,
+      "press": 5,
+      "short_name": "JM",
+      "side": 2
+    },
+    {
+      "match": -7,
+      "name": "Ryan Hale",
+      "net": -2.0,
+      "player_id": 304,
+      "press": 5,
+      "short_name": "RH",
+      "side": 2
+    }
+  ],
+  "points": {
+    "1": 16,
+    "2": 9
+  },
+  "press_mode": "hand",
+  "press_offer": {},
+  "presses": [
+    {
+      "auto": false,
+      "diff": -5,
+      "from_hole": 4,
+      "holes_played": 1,
+      "label": "JM/RH",
+      "s1": 0,
+      "s2": 5,
+      "side": 2,
+      "started": true
+    }
+  ],
+  "settings": [
+    "Gross",
+    "Umby on",
+    "$1 a point",
+    "Presses by hand"
+  ],
+  "sides": [
+    {
+      "label": "PL/LS",
+      "names": [
+        "Paul",
+        "Larry"
+      ],
+      "player_ids": [
+        301,
+        302
+      ],
+      "side": 1
+    },
+    {
+      "label": "JM/RH",
+      "names": [
+        "Jim",
+        "Ryan"
+      ],
+      "player_ids": [
+        303,
+        304
+      ],
+      "side": 2
+    }
+  ],
+  "stake": 1.0,
+  "status": "in_progress",
+  "thru": 4,
+  "umby": true,
+  "umbys": [
+    1
+  ]
+}

@@ -10788,6 +10788,10 @@ class StrokePlayHolePlayer {
   final bool pointsLow;
   final String floorText;
 
+  /// **Tilt only** — null otherwise. The multiplier this golfer is ON for the
+  /// hole, what it was once he scored, and what the NEXT hole is on.
+  final TiltOnHole? tilt;
+
   const StrokePlayHolePlayer({
     required this.playerId,
     required this.name,
@@ -10803,6 +10807,7 @@ class StrokePlayHolePlayer {
     this.pointsText = '',
     this.pointsLow = false,
     this.floorText = '',
+    this.tilt,
   });
 
   factory StrokePlayHolePlayer.fromJson(Map<String, dynamic> j) =>
@@ -10821,6 +10826,43 @@ class StrokePlayHolePlayer {
         pointsText: (j['points_text'] as String?) ?? '',
         pointsLow: j['points_low'] as bool? ?? false,
         floorText: (j['floor_text'] as String?) ?? '',
+        tilt: j['tilt'] is Map
+            ? TiltOnHole.fromJson((j['tilt'] as Map).cast<String, dynamic>())
+            : null,
+      );
+}
+
+/// A golfer's Tilt state on one hole (`services/tilt.py`). Nothing here is
+/// worked out on the phone: the multiplier is derived by walking his holes in
+/// play order, which only the server does.
+class TiltOnHole {
+  /// The multiplier he stands on entering the hole (1 = not on Tilt).
+  final int on;
+
+  /// The multiplier the hole was played at — null until he has a score.
+  final int? here;
+
+  /// What the NEXT hole is played on — null until he has a score.
+  final int? next;
+  final int? base;
+
+  /// One sentence when his multiplier changed (`Paul goes on ×2 for the 8th.`).
+  final String change;
+
+  const TiltOnHole({
+    required this.on,
+    required this.here,
+    required this.next,
+    required this.base,
+    required this.change,
+  });
+
+  factory TiltOnHole.fromJson(Map<String, dynamic> j) => TiltOnHole(
+        on: (j['on'] as num?)?.toInt() ?? 1,
+        here: (j['here'] as num?)?.toInt(),
+        next: (j['next'] as num?)?.toInt(),
+        base: (j['base'] as num?)?.toInt(),
+        change: (j['change'] as String?) ?? '',
       );
 }
 
@@ -10855,6 +10897,13 @@ class StrokePlayStandingRow {
   final String totalText;
   final String? pace;
 
+  /// **Tilt only.** What the next hole is on, in the server's words
+  /// (`on Tilt ×2 for 8` / `up to ×3 for 8` / `off Tilt`), its tone (`on` or
+  /// `off`) and the multiplier this hole was played at.
+  final String tiltLine;
+  final String tiltTone;
+  final int? tiltHere;
+
   const StrokePlayStandingRow({
     required this.playerId,
     required this.name,
@@ -10872,6 +10921,9 @@ class StrokePlayStandingRow {
     this.pointsText = '',
     this.totalText = '',
     this.pace,
+    this.tiltLine = '',
+    this.tiltTone = '',
+    this.tiltHere,
   });
 
   factory StrokePlayStandingRow.fromJson(Map<String, dynamic> j) =>
@@ -10892,6 +10944,9 @@ class StrokePlayStandingRow {
         pointsText: (j['points_text'] as String?) ?? '',
         totalText: (j['total_text'] as String?) ?? '',
         pace: j['pace'] as String?,
+        tiltLine: ((j['tilt'] as Map?)?['line'] as String?) ?? '',
+        tiltTone: ((j['tilt'] as Map?)?['tone'] as String?) ?? '',
+        tiltHere: ((j['tilt'] as Map?)?['here'] as num?)?.toInt(),
       );
 }
 
@@ -11049,6 +11104,7 @@ class StrokePlayHoleCard {
     this.points = false,
     this.label = 'Stroke Play',
     this.tableLabel = '',
+    this.tiltChanges = const [],
   });
 
   /// **This is the Stableford card.** Stableford score entry is Stroke Play
@@ -11062,6 +11118,10 @@ class StrokePlayHoleCard {
 
   /// `standard points` / `Modified points` — Stableford only.
   final String tableLabel;
+
+  /// **Tilt only.** One sentence per golfer whose multiplier changed on this
+  /// hole (`Paul goes on ×2 for the 8th.`), written by the server.
+  final List<String> tiltChanges;
 
   StrokePlayHolePlayer? player(int pid) {
     for (final p in players) {
@@ -11096,6 +11156,7 @@ class StrokePlayHoleCard {
         points: points,
         label: label,
         tableLabel: tableLabel,
+        tiltChanges: tiltChanges,
       );
 
   factory StrokePlayHoleCard.fromJson(Map<String, dynamic> j) =>
@@ -11135,6 +11196,10 @@ class StrokePlayHoleCard {
         points: j['points'] as bool? ?? false,
         label: (j['label'] as String?) ?? 'Stroke Play',
         tableLabel: (j['table_label'] as String?) ?? '',
+        tiltChanges: [
+          for (final n in ((j['tilt'] as Map?)?['changes'] as List?) ?? const [])
+            if (n is String) n,
+        ],
       );
 }
 
@@ -14083,4 +14148,314 @@ String normalizedPhone(String? raw) {
   if (digits.length == 10) return '+1$digits';
   if (digits.length == 11 && digits.startsWith('1')) return '+$digits';
   return '+$digits';
+}
+
+// ---------------------------------------------------------------------------
+// Six Point Scotch (`services/six_point_scotch.py`)
+// ---------------------------------------------------------------------------
+
+/// A side of the match: named by BOTH golfers' initials (`PL/LS`), never by
+/// its colour.
+class ScotchSide {
+  final int side;
+  final String label;
+  final List<String> names;
+  final List<int> playerIds;
+  const ScotchSide({
+    required this.side,
+    required this.label,
+    required this.names,
+    required this.playerIds,
+  });
+
+  factory ScotchSide.fromJson(Map<String, dynamic> j) => ScotchSide(
+        side: (j['side'] as num?)?.toInt() ?? 1,
+        label: (j['label'] as String?) ?? '',
+        names: [for (final n in (j['names'] as List?) ?? const []) '$n'],
+        playerIds: [
+          for (final n in (j['player_ids'] as List?) ?? const [])
+            (n as num).toInt()
+        ],
+      );
+}
+
+/// One of the four categories on a hole, as the tray lists it.
+class ScotchCategory {
+  final String key;
+  final String label;
+  final int points;
+  final int? winner;
+  final bool cancelled;
+  final bool pending;
+  final String reason;
+  final String tag;
+  const ScotchCategory({
+    required this.key,
+    required this.label,
+    required this.points,
+    required this.winner,
+    required this.cancelled,
+    required this.pending,
+    required this.reason,
+    required this.tag,
+  });
+
+  factory ScotchCategory.fromJson(Map<String, dynamic> j) => ScotchCategory(
+        key: (j['key'] as String?) ?? '',
+        label: (j['label'] as String?) ?? '',
+        points: (j['points'] as num?)?.toInt() ?? 0,
+        winner: (j['winner'] as num?)?.toInt(),
+        cancelled: j['cancelled'] as bool? ?? false,
+        pending: j['pending'] as bool? ?? false,
+        reason: (j['reason'] as String?) ?? '',
+        tag: (j['tag'] as String?) ?? '',
+      );
+}
+
+class ScotchPlayer {
+  final int playerId;
+  final String name;
+  final String first;
+  final String short;
+  final int side;
+  final int par;
+  final int strokes;
+  final int? gross;
+  final int? net;
+  const ScotchPlayer({
+    required this.playerId,
+    required this.name,
+    required this.first,
+    required this.short,
+    required this.side,
+    required this.par,
+    required this.strokes,
+    required this.gross,
+    required this.net,
+  });
+
+  factory ScotchPlayer.fromJson(Map<String, dynamic> j) => ScotchPlayer(
+        playerId: (j['player_id'] as num?)?.toInt() ?? 0,
+        name: (j['name'] as String?) ?? '',
+        first: (j['first'] as String?) ?? '',
+        short: (j['short'] as String?) ?? '',
+        side: (j['side'] as num?)?.toInt() ?? 1,
+        par: (j['par'] as num?)?.toInt() ?? 4,
+        strokes: (j['strokes'] as num?)?.toInt() ?? 0,
+        gross: (j['gross'] as num?)?.toInt(),
+        net: (j['net'] as num?)?.toInt(),
+      );
+}
+
+class ScotchClosestAnswer {
+  final bool answered;
+  final int? playerId;
+  final bool nobody;
+  const ScotchClosestAnswer(
+      {required this.answered, required this.playerId, required this.nobody});
+
+  factory ScotchClosestAnswer.fromJson(Map<String, dynamic> j) =>
+      ScotchClosestAnswer(
+        answered: j['answered'] as bool? ?? false,
+        playerId: (j['player_id'] as num?)?.toInt(),
+        nobody: j['nobody'] as bool? ?? false,
+      );
+}
+
+/// The hole's result line: `PL/LS 1 – 4 JM/RH · JM/RH +3`, or the Umby bar.
+class ScotchHoleLine {
+  final int s1;
+  final int s2;
+  final int diff;
+  final bool umby;
+  final int? umbySide;
+  final String text;
+  final String umbyText;
+  const ScotchHoleLine({
+    required this.s1,
+    required this.s2,
+    required this.diff,
+    required this.umby,
+    required this.umbySide,
+    required this.text,
+    required this.umbyText,
+  });
+
+  factory ScotchHoleLine.fromJson(Map<String, dynamic> j) => ScotchHoleLine(
+        s1: (j['s1'] as num?)?.toInt() ?? 0,
+        s2: (j['s2'] as num?)?.toInt() ?? 0,
+        diff: (j['diff'] as num?)?.toInt() ?? 0,
+        umby: j['umby'] as bool? ?? false,
+        umbySide: (j['umby_side'] as num?)?.toInt(),
+        text: (j['text'] as String?) ?? '',
+        umbyText: (j['umby_text'] as String?) ?? '',
+      );
+}
+
+class ScotchPressOffer {
+  final bool called;
+  final int fromHole;
+  final int down;
+  final String text;
+  const ScotchPressOffer({
+    required this.called,
+    required this.fromHole,
+    required this.down,
+    required this.text,
+  });
+
+  factory ScotchPressOffer.fromJson(Map<String, dynamic> j) =>
+      ScotchPressOffer(
+        called: j['called'] as bool? ?? false,
+        fromHole: (j['from_hole'] as num?)?.toInt() ?? 0,
+        down: (j['down'] as num?)?.toInt() ?? 0,
+        text: (j['text'] as String?) ?? '',
+      );
+}
+
+class ScotchMoney {
+  final int playerId;
+  final String name;
+  final String first;
+  final int side;
+  final double net;
+  final String text;
+  const ScotchMoney({
+    required this.playerId,
+    required this.name,
+    required this.first,
+    required this.side,
+    required this.net,
+    required this.text,
+  });
+
+  factory ScotchMoney.fromJson(Map<String, dynamic> j) => ScotchMoney(
+        playerId: (j['player_id'] as num?)?.toInt() ?? 0,
+        name: (j['name'] as String?) ?? '',
+        first: (j['first'] as String?) ?? '',
+        side: (j['side'] as num?)?.toInt() ?? 1,
+        net: (j['net'] as num?)?.toDouble() ?? 0,
+        text: (j['text'] as String?) ?? '',
+      );
+}
+
+/// Everything the Six Point Scotch tray draws for one hole. Every figure and
+/// sentence arrives decided — the categories, the Umby, the match, the money —
+/// so nothing here works out a point.
+class ScotchHoleCard {
+  final int hole;
+  final int? par;
+  final bool umbyOn;
+  final double stake;
+  final String pressMode;
+  final String handicapMode;
+  final int netPercent;
+  final bool isFinal;
+  final List<ScotchSide> sides;
+  final List<ScotchPlayer> players;
+  final List<ScotchCategory> categories;
+  final ScotchClosestAnswer closest;
+  final bool complete;
+  final bool needsClosest;
+  final bool settled;
+  final ScotchHoleLine? holeLine;
+
+  /// Keyed by side number; only the side that may press (or has) is present.
+  final Map<int, ScotchPressOffer> press;
+  final String matchText;
+  final int matchValue;
+  final int? matchLeader;
+  final int matchAfter;
+  final List<ScotchMoney> money;
+
+  const ScotchHoleCard({
+    required this.hole,
+    required this.par,
+    required this.umbyOn,
+    required this.stake,
+    required this.pressMode,
+    required this.handicapMode,
+    required this.netPercent,
+    required this.isFinal,
+    required this.sides,
+    required this.players,
+    required this.categories,
+    required this.closest,
+    required this.complete,
+    required this.needsClosest,
+    required this.settled,
+    required this.holeLine,
+    required this.press,
+    required this.matchText,
+    required this.matchValue,
+    required this.matchLeader,
+    required this.matchAfter,
+    required this.money,
+  });
+
+  factory ScotchHoleCard.fromJson(Map<String, dynamic> j) {
+    final m = (j['match'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final press = <int, ScotchPressOffer>{};
+    ((j['press'] as Map?) ?? const {}).forEach((k, v) {
+      press[int.tryParse('$k') ?? 0] =
+          ScotchPressOffer.fromJson((v as Map).cast<String, dynamic>());
+    });
+    return ScotchHoleCard(
+      hole: (j['hole'] as num?)?.toInt() ?? 0,
+      par: (j['par'] as num?)?.toInt(),
+      umbyOn: j['umby_on'] as bool? ?? true,
+      stake: (j['stake'] as num?)?.toDouble() ?? 0,
+      pressMode: (j['press_mode'] as String?) ?? 'off',
+      handicapMode: (j['handicap_mode'] as String?) ?? 'strokes_off',
+      netPercent: (j['net_percent'] as num?)?.toInt() ?? 100,
+      isFinal: j['final'] as bool? ?? false,
+      sides: [
+        for (final e in (j['sides'] as List?) ?? const [])
+          ScotchSide.fromJson((e as Map).cast<String, dynamic>())
+      ],
+      players: [
+        for (final e in (j['players'] as List?) ?? const [])
+          ScotchPlayer.fromJson((e as Map).cast<String, dynamic>())
+      ],
+      categories: [
+        for (final e in (j['categories'] as List?) ?? const [])
+          ScotchCategory.fromJson((e as Map).cast<String, dynamic>())
+      ],
+      closest: j['closest'] is Map
+          ? ScotchClosestAnswer.fromJson(
+              (j['closest'] as Map).cast<String, dynamic>())
+          : const ScotchClosestAnswer(
+              answered: false, playerId: null, nobody: false),
+      complete: j['complete'] as bool? ?? false,
+      needsClosest: j['needs_closest'] as bool? ?? false,
+      settled: j['settled'] as bool? ?? false,
+      holeLine: j['hole_line'] is Map
+          ? ScotchHoleLine.fromJson(
+              (j['hole_line'] as Map).cast<String, dynamic>())
+          : null,
+      press: press,
+      matchText: (m['text'] as String?) ?? '',
+      matchValue: (m['value'] as num?)?.toInt() ?? 0,
+      matchLeader: (m['leader'] as num?)?.toInt(),
+      matchAfter: (m['after'] as num?)?.toInt() ?? 0,
+      money: [
+        for (final e in (j['money'] as List?) ?? const [])
+          ScotchMoney.fromJson((e as Map).cast<String, dynamic>())
+      ],
+    );
+  }
+
+  ScotchSide? sideOf(int playerId) {
+    for (final s in sides) {
+      if (s.playerIds.contains(playerId)) return s;
+    }
+    return null;
+  }
+
+  ScotchPlayer? player(int id) {
+    for (final p in players) {
+      if (p.playerId == id) return p;
+    }
+    return null;
+  }
 }

@@ -2198,6 +2198,104 @@ class StablefordGame(models.Model):
         return f"Stableford config — {self.round}"
 
 
+class TiltGame(models.Model):
+    """
+    Configuration for Tilt — a Stableford with a multiplier (No Laying Up).
+
+    The points table is FIXED (16/8/4/2/0/-4) and is not stored; only how the
+    score is adjusted for handicap and the pot are configurable. Nothing about
+    the multiplier is stored either: it is derived on every read by walking each
+    golfer's holes in play order (`services/tilt.py`).
+
+    Money is the standard pool: an entry fee per golfer paid to places, ties
+    splitting the places they share, excluded golfers ranked but unpaid.
+    """
+    round         = models.OneToOneField(
+                        Round, on_delete=models.CASCADE,
+                        related_name='tilt_config')
+    handicap_mode = models.CharField(
+                        max_length=20, choices=HandicapMode.choices,
+                        default=HandicapMode.NET)
+    net_percent   = models.PositiveSmallIntegerField(default=100)
+    entry_fee     = models.DecimalField(max_digits=8, decimal_places=2,
+                                        default=0.00)
+    payouts       = models.JSONField(default=list)
+    excluded_player_ids = models.JSONField(default=list, blank=True)
+
+    def __str__(self):
+        return f"Tilt config — {self.round}"
+
+
+class ScotchGame(models.Model):
+    """
+    Six Point Scotch for one foursome — a Fourball worth six points a hole.
+
+    Two fixed sides of two for all 18. Each hole pays: low ball 2, low total 2,
+    closest to the pin in regulation 1, a natural birdie 1; a tied category is
+    cancelled (to nobody, no carry); one side taking all six is the **Umby** and
+    the hole pays 12. A hole settles on the DIFFERENCE and the match is the
+    running sum.
+
+    Only SETUP and the two things the app cannot see are stored — which side a
+    golfer is on, who was closest, and presses called by hand. Everything else
+    (the hole's points, the match, auto presses, the money) is derived on every
+    read from the scores, so a corrected score re-derives it all.
+    """
+    foursome      = models.OneToOneField(
+                        Foursome, on_delete=models.CASCADE,
+                        related_name='scotch_game')
+    # Card-ordered player ids per side.
+    side1_ids     = models.JSONField(default=list)
+    side2_ids     = models.JSONField(default=list)
+    handicap_mode = models.CharField(
+                        max_length=20, choices=HandicapMode.choices,
+                        default=HandicapMode.STROKES_OFF)
+    net_percent   = models.PositiveSmallIntegerField(default=100)
+    umby          = models.BooleanField(default=True)
+    stake         = models.DecimalField(max_digits=8, decimal_places=2,
+                                        default=0)
+    PRESS_MODES   = [('off', 'Off'), ('hand', 'By hand'), ('auto', 'Auto')]
+    press_mode    = models.CharField(max_length=6, choices=PRESS_MODES,
+                                     default='off')
+    auto_press_at = models.PositiveSmallIntegerField(default=6)
+
+    def __str__(self):
+        return f"Six Point Scotch — {self.foursome}"
+
+
+class ScotchClosest(models.Model):
+    """Who was closest to the pin in regulation on a hole — a golfer, or
+    `nobody` (closest of those on the green in regulation: nobody was). No row
+    means the hole has not been answered, and an unanswered hole does not
+    settle."""
+    game        = models.ForeignKey(ScotchGame, on_delete=models.CASCADE,
+                                    related_name='closest_picks')
+    hole_number = models.PositiveSmallIntegerField()
+    player      = models.ForeignKey(Player, null=True, blank=True,
+                                    on_delete=models.CASCADE, related_name='+')
+    nobody      = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=['game', 'hole_number'], name='scotch_one_closest_a_hole')]
+
+
+class ScotchPress(models.Model):
+    """A press called BY HAND: a new bet on the points from `start_hole` to the
+    last hole, by the side that was behind. Auto presses are never stored —
+    they are derived from the scores."""
+    game       = models.ForeignKey(ScotchGame, on_delete=models.CASCADE,
+                                   related_name='presses')
+    side       = models.PositiveSmallIntegerField()   # 1 or 2 — who pressed
+    start_hole = models.PositiveSmallIntegerField()
+    created    = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=['game', 'side', 'start_hole'],
+            name='scotch_one_press_a_side_a_hole')]
+
+
 class LowNetChampionshipConfig(models.Model):
     """
     Configuration for the Low Net Championship game spanning a full Tournament.

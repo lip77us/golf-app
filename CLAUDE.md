@@ -13634,3 +13634,60 @@ the row exactly.
 - **Not built:** a `WatchStop` clean-up when an invite revives the watch (harmless —
   it only blocks the automatic follow). Not seen on a device.
 - Tests: `api/test_stop_watching.py` (22), `mobile/test/stop_watching_test.dart` (14).
+
+## Tilt (`tilt`) — casual built (15 Dec 2026); tournament + lock screen NOT built
+
+`~/Downloads/handoff-for-code 26/tilt`. **A Stableford with a multiplier** (No Laying Up).
+Fixed table 16/8/4/2/0/−4; a net birdie raises the NEXT hole's multiplier by one, an eagle
+two, an albatross three; anything else resets to ×1; no cap. Hole points = table × the
+multiplier he was on, negatives too.
+
+- **Nothing about the multiplier is stored.** `services/tilt.py` `walk()` derives it on every
+  read from each golfer's scored holes in his group's PLAY ORDER (shotgun-safe), so a
+  corrected score re-derives every later hole. The adjusted score comes from
+  `stableford._build_stableford_totals(..., points_fn=lambda d: d)` (its per-hole map is then
+  the net-to-par), so Tilt and Stableford cannot disagree about where a stroke falls.
+- `games.TiltGame` (round OneToOne: handicap_mode net|gross, net_percent, entry_fee, payouts,
+  excluded_player_ids). Pool only, standard places/ties/Not paid. Endpoints
+  `rounds/<id>/tilt/{,setup/}`, `foursomes/<id>/tilt/hole/<n>/`; the save returns `tilt_hole`.
+  Leaderboard `games['tilt']` (Stroke Play tab is automatic). Settlement nets it.
+- **The Dart side reuses Stableford's slot**: Tilt's card is `StrokePlayHoleCard` stored in
+  `_stablefordHoles` (a round plays one of the two); `_stablefordPrimary` is true for both,
+  `_tiltPrimary` picks the endpoint. Adds `TiltOnHole`, the `TILT ×N` chip, the points pill
+  (multiplier applied), keypad header `on ×2`, tray lines (`up to ×3 for 3` / `off Tilt`) and
+  one sentence per change. Board: `widgets/tilt_board.dart`.
+- Drawn this way and to confirm with Paul: no cap, albatross = three birdies.
+- **Not built:** the tournament (third Scoring method, Payout step, championship board with
+  best N of M — each round starts at ×1), and the lock-screen card (Stableford's personal
+  card + a `×3 ON TRIPLE TILT FOR THE 13TH` line). `hasLiveActivity` is false.
+- Tests: `scoring/tests/test_tilt.py`, `api/test_tilt.py`, `mobile/test/tilt_test.dart`
+  (fixtures `REGEN_TILT_FIXTURES=1`).
+
+## Six Point Scotch (`six_point_scotch`) — casual built (15 Dec 2026); lock screen + Umby push NOT built
+
+`~/Downloads/handoff-for-code 26/six-point-scotch`. A Fourball worth six points a hole, four
+golfers, two fixed sides named by both golfers' initials (`PL/LS`). Low ball 2, low total 2,
+closest to the pin in regulation 1 (picked every hole: a golfer or Nobody), natural birdie 1;
+a tied category cancels (no carry); one side taking all four is the **Umby** (12, on by
+default). A hole settles on the difference; money is a stake per point per golfer.
+
+- **Only setup, closest picks and by-hand presses are stored** (`ScotchGame`, `ScotchClosest`,
+  `ScotchPress`); everything else — points, match, auto presses, money — is derived in
+  `services/six_point_scotch.py` on every read. A hole **settles** only when all four scores
+  are in AND closest is answered; until then the tray says `Not picked` and the forward button
+  is held.
+- Presses off / by hand / auto (6 behind, editable); a press runs from the next hole to the
+  last on its own difference; a side presses off its latest press. Auto presses are derived,
+  by-hand ones stored; `take_back_press` until a hole is played under it.
+- Endpoints `foursomes/<id>/six-point-scotch/{,setup/,closest/,press/,hole/<n>/}`; the save
+  returns `six_point_scotch_hole`; closest and press answers return the card + summary.
+- Dart: `ScotchHoleCard`, `widgets/scotch_entry.dart` (closest chips at the top of the hole
+  card, side bands, dark tray), `widgets/scotch_board.dart`, `scotch_setup_screen.dart`.
+- **Not built:** the lock-screen card, the Umby push (needs a once-only `announced` record like
+  Annandale's), a receipt formatter, the web watch page, and `hasLiveActivity` is false.
+- Tests: `scoring/tests/test_six_point_scotch.py`, `api/test_six_point_scotch.py`,
+  `mobile/test/scotch_test.dart` (fixtures `REGEN_SCOTCH_FIXTURES=1`).
+
+Neither has been seen on a device (both trays and boards were rendered to images with a real
+font). The fixture writers remap player ids STRUCTURALLY — a text replace of `2,` would
+rewrite every other 2 in the file.
