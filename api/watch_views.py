@@ -523,6 +523,18 @@ def _has_casual_skins(round_obj) -> bool:
 def _has_casual_stableford(round_obj) -> bool:
     return 'stableford' in (round_obj.active_games or [])
 
+def _has_casual_tilt(round_obj) -> bool:
+    """Tilt as the round's own game, or as its tournament's scoring method."""
+    from services.tilt import plays_tilt
+    return plays_tilt(round_obj)
+
+
+def _has_tilt_championship(round_obj) -> bool:
+    t = round_obj.tournament
+    return bool(t and ('tilt_championship' in (t.active_games or [])
+                       or hasattr(t, 'tilt_championship_config')))
+
+
 def _has_stableford_championship(round_obj) -> bool:
     """Tournament-wide Stableford — total points across every round."""
     t = round_obj.tournament
@@ -973,6 +985,12 @@ def _build_tabs(round_obj, token: str, current: str) -> list:
             'url': f'{base}?view=stableford',
             'active': current == 'stableford',
         })
+    if _has_casual_tilt(round_obj):
+        tabs.append({
+            'key': 'tilt', 'label': 'Tilt',
+            'url': f'{base}?view=tilt',
+            'active': current == 'tilt',
+        })
     if _has_casual_points_531(round_obj):
         tabs.append({
             'key': 'points_531', 'label': 'Points 5-3-1',
@@ -1082,6 +1100,12 @@ def _build_tabs(round_obj, token: str, current: str) -> list:
             'key': 'stroke_play', 'label': _stroke_play_label(round_obj),
             'url': f'{base}?view=stroke_play',
             'active': current == 'stroke_play',
+        })
+    if _has_tilt_championship(round_obj):
+        tabs.append({
+            'key': 'tilt_championship', 'label': 'Tilt Championship',
+            'url': f'{base}?view=tilt_championship',
+            'active': current == 'tilt_championship',
         })
     if _has_stableford_championship(round_obj):
         tabs.append({
@@ -1299,6 +1323,34 @@ def _render_casual_stableford(request, round_obj, token: str, tabs: list):
         'course_name':  normalize_course_name(round_obj.course.name),
         'tournament':   round_obj.tournament,
         'summary':      stableford_summary(round_obj),
+        'refresh_secs': 30,
+        'tabs':         tabs,
+    })
+
+
+def _render_casual_tilt(request, round_obj, token: str, tabs: list):
+    """Tilt spectator tab — ranked points, the chip for the next hole, pot."""
+    from services.tilt import tilt_summary
+    return render(request, 'watch/tilt.html', {
+        'thru':         _round_thru(round_obj),
+        'round':        round_obj,
+        'course_name':  normalize_course_name(round_obj.course.name),
+        'tournament':   round_obj.tournament,
+        'summary':      tilt_summary(round_obj),
+        'refresh_secs': 30,
+        'tabs':         tabs,
+    })
+
+
+def _render_tilt_championship(request, round_obj, token: str, tabs: list):
+    """Tournament-wide Tilt — total points across the rounds that count."""
+    from services.tilt_championship import tilt_championship_summary
+    tourney = round_obj.tournament
+    return render(request, 'watch/tilt_championship.html', {
+        'round':        round_obj,
+        'course_name':  normalize_course_name(round_obj.course.name),
+        'tournament':   tourney,
+        'summary':      tilt_championship_summary(tourney) if tourney else None,
         'refresh_secs': 30,
         'tabs':         tabs,
     })
@@ -2769,6 +2821,8 @@ _VIEW_DISPATCH = {
     'skins':        _render_casual_skins,
     'stableford':   _render_casual_stableford,
     'stableford_championship': _render_stableford_championship,
+    'tilt':         _render_casual_tilt,
+    'tilt_championship': _render_tilt_championship,
     'multi_skins':  _render_casual_multi_skins,
     'points_531':   _render_casual_points_531,
     'nassau':       _render_casual_nassau,

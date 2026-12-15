@@ -343,6 +343,18 @@ def _settled_round(game):
             sc[0 if h <= 5 else h % 3] = (ids[0 if h <= 5 else h % 3], 3)
             submit_hole(fs, h, sc)
         calculate_rabbit(fs) if game == 'rabbit' else calculate_survivor(fs)
+    elif game == 'tilt':
+        from games.models import TiltGame
+        TiltGame.objects.create(round=rnd, handicap_mode='gross', entry_fee=10,
+                                payouts=[{'place': 1, 'amount': 20},
+                                         {'place': 2, 'amount': 10}])
+        fs = make_foursome(rnd, [('A', 0), ('B', 0), ('C', 0)])
+        ids = [m.player_id for m in fs.memberships.all()]
+        for h in range(1, 19):
+            par = fs.memberships.first().tee.hole(h)['par']
+            sc = [(ids[0], par - 1 if h in (3, 4) else par),
+                  (ids[1], par), (ids[2], par + 1)]
+            submit_hole(fs, h, sc)
     elif game == 'six_point_scotch':
         from services.six_point_scotch import (pick_closest,
                                                setup_six_point_scotch)
@@ -813,3 +825,55 @@ class ScotchReceiptTests(TestCase):
         self.assertIsNotNone(r)
         games = r.payload.get('webGames') or r.payload.get('games')
         self.assertTrue(any('Scotch' in str(g) for g in games), games)
+
+
+class TiltReceiptTests(TestCase):
+    def setUp(self):
+        self.rnd = _settled_round('tilt')
+        self.names = {m.player_id: {'name': m.player.name,
+                                    'short_name': m.player.name}
+                      for fs in self.rnd.foursomes.all()
+                      for m in fs.memberships.select_related('player')}
+
+    def test_the_summary_names_who_collected_by_place(self):
+        rows = rg.tilt_summary_rows(self.rnd, {}, self.names)
+        self.assertEqual(rows[0][0], 'Tilt')
+        self.assertIn('A 1st $20', rows[0][1])
+        self.assertIn('B 2nd $10', rows[0][1])
+
+    def test_the_stake_is_the_entry(self):
+        self.assertEqual(rg.tilt_stake(self.rnd), '$10 in')
+
+    def test_the_caption_is_place_and_points(self):
+        caps = rg.tilt_captions(self.rnd, set(self.names))
+        self.assertTrue(all(' pts' in c for c in caps.values()))
+        self.assertTrue(min(caps.values()).startswith('1st'))
+
+    def test_the_detail_has_the_pool_and_the_best_run(self):
+        secs = rg.tilt_detail(self.rnd, {}, self.names)
+        labels = [s['label'] for s in secs]
+        self.assertEqual(labels, ['Tilt · the pool', 'Tilt · best runs'])
+        pool = dict(secs[0]['rows'])
+        self.assertEqual(pool['In'], '3 × $10 = $30')
+        run = dict(secs[1]['rows'])
+        self.assertIn('on 4', run['A'])       # a birdie run through hole 4+
+
+    def test_no_pot_falls_back_to_points_and_no_caption(self):
+        from games.models import TiltGame
+        TiltGame.objects.filter(round=self.rnd).update(entry_fee=0, payouts=[])
+        self.rnd = type(self.rnd).objects.get(pk=self.rnd.pk)
+        self.assertEqual(rg.tilt_captions(self.rnd, set(self.names)), {})
+        row = rg.tilt_summary_rows(self.rnd, {}, self.names)[0][1]
+        self.assertNotIn('$', row)
+
+    def test_results_carry_place_tone_and_points(self):
+        res = rg.tilt_results(self.rnd, set(self.names))
+        top = max(res.values(), key=lambda v: v[1] == 'up')
+        self.assertEqual(top[0], '1st')
+        self.assertEqual(top[1], 'up')
+        self.assertIn('pts', top[2])
+
+    def test_it_registers_everywhere_a_receipt_reads(self):
+        for reg in (rg.GAME_SUMMARY, rg.GAME_STAKE, rg.GAME_DETAIL,
+                    rg.GAME_RESULT, rg.GAME_CAPTION):
+            self.assertIn('tilt', reg)

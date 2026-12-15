@@ -13670,6 +13670,12 @@ multiplier he was on, negatives too.
   `tournamentId` for the post-create edit (Configure Tilt on the leaderboard gear).
   **Not built:** the handoff's second tab (the standard Stroke Play championship): the round
   boards carry their own Stroke Play tab; web watch page.
+- **Receipt + watch (built 15 Dec 2026):** `services/receipt_games.py` registers Tilt (summary
+  rows by paid place, `$10 in` stake, `1st · 31 pts` caption with a pot, a pool + best-runs detail,
+  and a for-fun place/points chip). Watch tabs `?view=tilt` (round; the `TILT ×N` chip while a
+  round is live) and `?view=tilt_championship` (round totals `48 · 48`), templates
+  `watch/tilt.html` / `watch/tilt_championship.html`. Tests in `test_receipt_games.py`
+  (`TiltReceiptTests`) and `api/test_tilt_tournament.py` (`TiltWatchTests`).
 - **Lock screen (built):** `services/live_activity_tilt.py` — Stableford's personal card (same
   `stableford` kind, so no build is waited for) with the mint line `x3 ON TRIPLE TILT FOR THE
   13TH`; off Tilt it names who leads, "with" for points and "on" for the multiplier; final
@@ -13709,7 +13715,6 @@ default). A hole settles on the difference; money is a stake per point per golfe
   (`PL/LS 16 – 9 JM/RH · PL/LS +7 · 1 Umby`), stake (`$2 a point`), a by-hole detail (points,
   Umby by name, each press) and a for-fun result for it. The watch page is a row in
   `_SIMPLE_GAME_SPECS` (`figure: match`, `money: net`, new `signed` flag → `+12 pts` / `−12 pts`).
-  **Tilt has no watch page or receipt formatter** (falls back to the generic receipt row).
 - **Guides:** `website/games/tilt/` and `website/games/six-point-scotch/`, plus both on the hub
   and in Find your game (hand-merged into the live files — the designer's exports predate the
   Get-the-app campaign links). **Publish only when the build with the games is live**

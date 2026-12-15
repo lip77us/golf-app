@@ -1627,3 +1627,105 @@ GAME_SUMMARY['six_point_scotch'] = scotch_summary_rows
 GAME_STAKE['six_point_scotch'] = scotch_stake
 GAME_DETAIL['six_point_scotch'] = scotch_detail
 GAME_RESULT['six_point_scotch'] = scotch_results
+
+
+# ---------------------------------------------------------------------------
+# Tilt — a pool game: a place, and the points it placed on
+# ---------------------------------------------------------------------------
+
+def _tilt_rows(round_obj) -> list:
+    from services.tilt import tilt_summary
+    return (tilt_summary(round_obj) or {}).get('results') or []
+
+
+def tilt_summary_rows(round_obj, entry, names):
+    """Who collected, by place; with no pot, the top three by points."""
+    rows = _tilt_rows(round_obj)
+    paid = [r for r in rows if (r.get('payout') or 0) and not r.get('excluded')]
+    if paid:
+        return [['Tilt', ' · '.join(
+            f'{_short(names, r["player_id"])} {_place(r["rank"])} '
+            f'{money(r["payout"])}' for r in paid)]]
+    played = [r for r in rows if r.get('holes_played')][:3]
+    if not played:
+        return []
+    return [['Tilt', ' · '.join(
+        f'{_short(names, r["player_id"])} {r["total_points"]:g}'
+        for r in played)]]
+
+
+def tilt_captions(round_obj, player_ids) -> dict:
+    """`1st · 31 pts` — only when there is a pot (otherwise the default)."""
+    from services.tilt import tilt_summary
+    s = tilt_summary(round_obj) or {}
+    if not float(s.get('entry_fee') or 0):
+        return {}
+    return {r['player_id']: f'{_place(r["rank"])} · {r["total_points"]:g} pts'
+            for r in s.get('results') or [] if r.get('rank')}
+
+
+def tilt_stake(round_obj) -> str:
+    from services.tilt import tilt_summary
+    fee = float((tilt_summary(round_obj) or {}).get('entry_fee') or 0)
+    return f'{money(fee)} in' if fee else ''
+
+
+def _run_label(run) -> str:
+    a, b = run['from'], run['to']
+    span = f'{a}' if a == b else f'{a}–{b}'
+    pts = run['points']
+    return f'{"+" if pts >= 0 else "−"}{abs(pts)} on {span}'
+
+
+def tilt_detail(round_obj, entry, names):
+    """The pool (what went in, the places paid) and each golfer's best run — the
+    stretch on a multiplier that earned the most, which is the story of a
+    Tilt round and is on no other row."""
+    from services.tilt import tilt_summary
+    s = tilt_summary(round_obj) or {}
+    rows = []
+    fee = float(s.get('entry_fee') or 0)
+    results = s.get('results') or []
+    entrants = [r for r in results if not r.get('excluded')]
+    if fee:
+        rows.append(['In', f'{len(entrants)} × {money(fee)} = '
+                           f'{money(s.get("pool") or fee * len(entrants))}'])
+        paid = sorted((r for r in entrants if r.get('payout')),
+                      key=lambda r: r['rank'])
+        for r in paid:
+            rows.append([_place(r['rank']),
+                         f'{_short(names, r["player_id"])} {money(r["payout"])}'])
+        excluded = [r for r in results if r.get('excluded')]
+        if excluded:
+            rows.append(['Not paid', ' · '.join(
+                _short(names, r['player_id']) for r in excluded)])
+    out = _ssec('Tilt · the pool', rows)
+    runs = [[_short(names, r['player_id']) or r['player_name'],
+             _run_label(r['best_run'])]
+            for r in results if r.get('best_run')]
+    runs.sort(key=lambda row: -int(row[1].replace('−', '-').split()[0]))
+    return out + _ssec('Tilt · best runs', runs)
+
+
+def tilt_results(round_obj, player_ids) -> dict:
+    """His place and the points it placed on — a for-fun round's chip."""
+    rows = _tilt_rows(round_obj)
+    full = max([(r.get('holes_played') or 0) for r in rows] or [0])
+    out = {}
+    for r in rows:
+        if r['player_id'] not in player_ids or not r.get('rank'):
+            continue
+        caption = f'{r["total_points"]:g} pts'
+        played = r.get('holes_played') or 0
+        if played and full and played < full:
+            caption += f' · thru {played}'
+        out[r['player_id']] = (_place(r['rank']),
+                               'up' if r['rank'] == 1 else 'ev', caption)
+    return out
+
+
+GAME_SUMMARY['tilt'] = tilt_summary_rows
+GAME_CAPTION['tilt'] = tilt_captions
+GAME_STAKE['tilt'] = tilt_stake
+GAME_DETAIL['tilt'] = tilt_detail
+GAME_RESULT['tilt'] = tilt_results

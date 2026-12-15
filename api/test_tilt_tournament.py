@@ -180,3 +180,27 @@ class TiltChampionshipFixtureTests(TiltTournamentTests):
             Path('mobile/test/fixtures/tilt_championship.json').write_text(
                 json.dumps(out, indent=2, sort_keys=True) + '\n')
         self.assertTrue(out['results'])
+
+
+class TiltWatchTests(TiltTournamentTests):
+    """The spectator pages. (Subclasses for the tournament fixture.)"""
+
+    def _page(self, view, rnd=None):
+        rnd = rnd or self.rounds[1]
+        return self.client.get(f'/watch/{rnd.watch_token}/?view={view}')
+
+    def test_the_round_tab_and_the_championship_tab_both_render(self):
+        self._setup(entry_fee='20.00', payouts=[{'place': 1, 'amount': 30}])
+        r = self._page('tilt')
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'Tilt')
+        self.assertContains(r, 'Alb 16')
+        c = self._page('tilt_championship')
+        self.assertEqual(c.status_code, 200)
+        self.assertContains(c, '48 · 48')
+        self.assertContains(c, 'Every round starts at ×1')
+
+    def test_the_tabs_are_offered(self):
+        self._setup()
+        r = self._page('tilt')
+        self.assertContains(r, 'view=tilt_championship')
