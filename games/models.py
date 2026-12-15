@@ -2226,6 +2226,29 @@ class TiltGame(models.Model):
         return f"Tilt config — {self.round}"
 
 
+class TiltChampionshipConfig(models.Model):
+    """
+    Tilt as a tournament's scoring method — total Tilt points across the rounds
+    that COUNT (best N of M like the Stableford Championship). The points table
+    is fixed, and every round starts at x1: nothing carries between rounds.
+    Pool-paid on the counting rounds when the last round closes.
+    """
+    tournament    = models.OneToOneField(
+                        'tournament.Tournament', on_delete=models.CASCADE,
+                        related_name='tilt_championship_config')
+    handicap_mode = models.CharField(
+                        max_length=20, choices=HandicapMode.choices,
+                        default=HandicapMode.NET)
+    net_percent   = models.PositiveSmallIntegerField(default=100)
+    entry_fee     = models.DecimalField(max_digits=8, decimal_places=2,
+                                        default=0.00)
+    payouts       = models.JSONField(default=list)
+    excluded_player_ids = models.JSONField(default=list, blank=True)
+
+    def __str__(self):
+        return f"Tilt championship config — {self.tournament}"
+
+
 class ScotchGame(models.Model):
     """
     Six Point Scotch for one foursome — a Fourball worth six points a hole.

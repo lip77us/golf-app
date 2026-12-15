@@ -1004,6 +1004,26 @@ class ApiClient {
     return Map<String, dynamic>.from(data as Map);
   }
 
+  Future<Map<String, dynamic>> postTournamentTiltSetup(
+    int tournamentId, {
+    required String                     handicapMode,
+    required int                        netPercent,
+    required double                     entryFee,
+    required List<Map<String, dynamic>> payouts,
+  }) async {
+    final data = await _post('/tournaments/$tournamentId/tilt/setup/', {
+      'handicap_mode': handicapMode,
+      'net_percent'  : netPercent,
+      'entry_fee'    : entryFee.toStringAsFixed(2),
+      'payouts'      : payouts,
+    });
+    return Map<String, dynamic>.from(data as Map);
+  }
+
+  Future<Map<String, dynamic>> getTournamentTiltSetup(int tournamentId) async =>
+      Map<String, dynamic>.from(
+          await _get('/tournaments/$tournamentId/tilt/setup/') as Map);
+
   // ---- Oakmont SWAT (main tournament game) ----
 
   /// The Teams screen's deal. With [teams] it is the TD's own arrangement,

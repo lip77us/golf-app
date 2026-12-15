@@ -91,7 +91,11 @@ def _championship_money_ids(tournament) -> dict:
     count, so two golfers coming back in take an 8-man $24 pot to $28.
     """
     method = (tournament.scoring_method or 'stroke')
-    if method == 'stableford':
+    if method == 'tilt':
+        from services.tilt_championship import (
+            tilt_championship_standings as standings_fn)
+        cfg = getattr(tournament, 'tilt_championship_config', None)
+    elif method == 'stableford':
         from services.stableford_championship import (
             stableford_championship_standings as standings_fn)
         cfg = getattr(tournament, 'stableford_championship_config', None)

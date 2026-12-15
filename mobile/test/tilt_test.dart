@@ -7,6 +7,7 @@ import 'package:golf_mobile/api/models.dart';
 import 'package:golf_mobile/theme/halved_brand.dart';
 import 'package:golf_mobile/widgets/stroke_play_entry.dart';
 import 'package:golf_mobile/widgets/tilt_board.dart';
+import 'package:golf_mobile/widgets/tilt_champ_board.dart';
 import 'package:golf_mobile/widgets/tilt_widgets.dart';
 
 /// Tilt — `~/Downloads/handoff-for-code 26/tilt`. A Stableford with a
@@ -33,6 +34,7 @@ Widget _tray(StrokePlayHoleCard c) => Align(
     );
 
 void main() {
+  tournamentTests();
   group('the card', () {
     test('it is the Stableford model, labelled Tilt', () {
       final c = _card('hole2_tray');
@@ -142,6 +144,78 @@ void main() {
     testWidgets('does not overflow at 320pt', (t) async {
       await _pump(t, TiltBoard(data: _json('tilt_summary.json')), width: 320);
       expect(t.takeException(), isNull);
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// The tournament method (15 Dec 2026)
+// ---------------------------------------------------------------------------
+
+void tournamentTests() {
+  Map<String, dynamic> champ() =>
+      jsonDecode(File('test/fixtures/tilt_championship.json').readAsStringSync())
+          as Map<String, dynamic>;
+
+  group('the championship board', () {
+    testWidgets('a column per round, the total and the prize', (t) async {
+      await t.binding.setSurfaceSize(const Size(390, 900));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(MaterialApp(
+          home: Scaffold(body: TiltChampBoard(data: champ()))));
+      expect(find.text('R1'), findsOneWidget);
+      expect(find.text('R2'), findsOneWidget);
+      expect(find.text('96'), findsOneWidget);
+      expect(find.text('\$30'), findsOneWidget);
+      expect(find.text('Every round starts at ×1'), findsOneWidget);
+    });
+
+    testWidgets('the prize is italic until every round has closed', (t) async {
+      await t.binding.setSurfaceSize(const Size(390, 900));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(MaterialApp(
+          home: Scaffold(body: TiltChampBoard(data: champ()))));
+      final prize = t.widget<Text>(find.text('\$30'));
+      expect(prize.style!.fontStyle, FontStyle.italic);
+    });
+
+    testWidgets('a row opens to the points by hole', (t) async {
+      await t.binding.setSurfaceSize(const Size(390, 1200));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(MaterialApp(
+          home: Scaffold(body: TiltChampBoard(data: champ()))));
+      await t.tap(find.text('A'));
+      await t.pumpAndSettle();
+      // Hole 2 was a birdie on x2: 8 points.
+      expect(find.text('8'), findsWidgets);
+      expect(find.byType(ChoiceChip), findsNWidgets(2));
+    });
+
+    testWidgets('does not overflow at 320pt', (t) async {
+      await t.binding.setSurfaceSize(const Size(320, 900));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(MaterialApp(
+          home: Scaffold(body: TiltChampBoard(data: champ()))));
+      expect(t.takeException(), isNull);
+    });
+  });
+
+  group('the wizard', () {
+    final src = File('lib/screens/new_round_wizard.dart').readAsStringSync();
+    test('Tilt is offered as a scoring method', () {
+      expect(src, contains("('tilt', 'Tilt',"));
+    });
+    test('it is sent as the tournament scoring method', () {
+      expect(src, contains("? 'tilt'"));
+    });
+    test('its setup is always posted, with no money gate', () {
+      final at = src.indexOf('postTournamentTiltSetup');
+      expect(at, greaterThan(0));
+      final head = src.substring(src.lastIndexOf('1c-i. Tilt', at), at);
+      expect(head, isNot(contains('_lowNetEntryFee > 0')));
+    });
+    test('the Scoring step states that every round starts at x1', () {
+      expect(src, contains('TiltRuleCard(tournament: true)'));
     });
   });
 }

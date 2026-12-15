@@ -138,6 +138,8 @@ class GameIds {
   // cross-day accumulator.
   static const String championshipStrokePlay  = 'low_net';
   static const String championshipStableford  = 'stableford_championship';
+  /// Tilt as the tournament's scoring method (a Stableford with a multiplier).
+  static const String championshipTilt        = 'tilt_championship';
   /// Road Trip — best m of n rounds to par, with a Net and a Gross title.
   /// A tournament SHAPE marker like `team_cup` and `team_play`: the trip sits
   /// on top of ordinary rounds, which keep their own side games.
@@ -906,8 +908,8 @@ const List<GameMeta> kGameCatalog = [
     minPlayers   : 2,
     // Its own game and its own points table — not a leaderboard overlay.
     canBeSideGame: false,
-    // The Stableford card, with the multiplier. Declared in the next change.
-    hasLiveActivity: false,
+    // The Stableford card, with the multiplier (services/live_activity_tilt.py).
+    hasLiveActivity: true,
     excludes     : {GameIds.points531, GameIds.stableford},
   ),
 
@@ -1159,6 +1161,7 @@ const Map<String, String> _kExtraGameLabels = {
   // Hidden from the picker (see kChampionshipGames) but kept here so existing
   // tournaments using it still display a friendly name rather than the slug.
   'stableford_championship': 'Stableford Championship',
+  'tilt_championship'      : 'Tilt',
   // A tournament SHAPE, never offered in the casual picker — so without an
   // entry here `gameDisplayName` would fall through to the slug and a board
   // would read `road_trip`. Same gap Dream Round had.

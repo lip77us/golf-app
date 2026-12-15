@@ -539,7 +539,10 @@ def _build_scorecard(foursome: Foursome) -> dict:
     tournament = foursome.round.tournament
     if tournament is not None and tournament.is_individual_play:
         method = getattr(tournament, 'scoring_method', 'stroke') or 'stroke'
-        if method == 'stableford':
+        if method == 'tilt':
+            from services.tilt import field_standing as _tilt_field_standing
+            rows = _tilt_field_standing(foursome.round)
+        elif method == 'stableford':
             # This ROUND's points, which is what the board the pill opens
             # now shows. The championship total is a different number on a
             # different screen; quoting it here would be two answers to one
@@ -563,8 +566,11 @@ def _build_scorecard(foursome: Foursome) -> dict:
         # championship config governs, which is the same resolver its points
         # come from.
         _h_mode, _h_pct = tournament.handicap_mode, tournament.net_percent
-        if method == 'stableford':
-            from services.stableford import governing_config
+        if method in ('stableford', 'tilt'):
+            if method == 'tilt':
+                from services.tilt import governing_config
+            else:
+                from services.stableford import governing_config
             _cfg = governing_config(foursome.round)
             if _cfg is not None:
                 _h_mode, _h_pct = _cfg.handicap_mode, _cfg.net_percent
@@ -678,7 +684,9 @@ def _build_leaderboard(round_obj: Round) -> dict:
             **stableford_summary(round_obj),
         }
 
-    if 'tilt' in active_games:
+    if 'tilt' in active_games or (
+            _t is not None and _t.is_individual_play
+            and (getattr(_t, 'scoring_method', 'stroke') or 'stroke') == 'tilt'):
         from services.tilt import tilt_summary
         games['tilt'] = {'label': 'Tilt', **tilt_summary(round_obj)}
 
@@ -3040,6 +3048,65 @@ class TournamentStablefordSetupView(APIView):
         return Response(self._dict(cfg), status=status.HTTP_201_CREATED)
 
 
+class TournamentTiltSetupView(APIView):
+    """GET/POST /api/tournaments/{id}/tilt/setup/ — Tilt as the tournament's
+    scoring method: Net%/Gross and the standard pool. The table is fixed."""
+
+    def _dict(self, cfg):
+        return {
+            'configured'         : True,
+            'handicap_mode'      : cfg.handicap_mode,
+            'net_percent'        : cfg.net_percent,
+            'entry_fee'          : float(cfg.entry_fee),
+            'payouts'            : cfg.payouts or [],
+            'excluded_player_ids': cfg.excluded_player_ids or [],
+        }
+
+    def get(self, request, pk):
+        tournament = account_get_or_404(Tournament, request.user.account, pk=pk)
+        from games.models import TiltChampionshipConfig
+        cfg = TiltChampionshipConfig.objects.filter(tournament=tournament).first()
+        num = TournamentStablefordSetupView._num_players(tournament)
+        if cfg is not None:
+            return Response({'num_players': num, **self._dict(cfg)})
+        return Response({
+            'num_players': num, 'configured': False, 'handicap_mode': 'net',
+            'net_percent': 100, 'entry_fee': 0.00, 'payouts': [],
+            'excluded_player_ids': [],
+        })
+
+    def post(self, request, pk):
+        tournament = account_get_or_404(Tournament, request.user.account, pk=pk)
+        from api.serializers import TiltSetupSerializer
+        ser = TiltSetupSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        d = ser.validated_data
+        from games.models import TiltChampionshipConfig
+        cfg, _ = TiltChampionshipConfig.objects.update_or_create(
+            tournament=tournament,
+            defaults={
+                'handicap_mode'      : d['handicap_mode'],
+                'net_percent'        : d['net_percent'],
+                'entry_fee'          : d['entry_fee'],
+                'payouts'            : d['payouts'],
+                'excluded_player_ids': d.get('excluded_player_ids', []),
+            },
+        )
+        if 'tilt_championship' not in (tournament.active_games or []):
+            tournament.active_games = (list(tournament.active_games or [])
+                                       + ['tilt_championship'])
+            tournament.save(update_fields=['active_games'])
+        return Response(self._dict(cfg), status=status.HTTP_201_CREATED)
+
+
+class TournamentTiltView(APIView):
+    """GET /api/tournaments/{id}/tilt/ — cumulative Tilt standings."""
+    def get(self, request, pk):
+        tournament = tournament_for_reader(request.user, pk)
+        from services.tilt_championship import tilt_championship_summary
+        return Response(tilt_championship_summary(tournament))
+
+
 class RoadTripSetupView(APIView):
     """GET/POST/DELETE /api/tournaments/{id}/road-trip/setup/
 
@@ -3109,7 +3176,8 @@ class RoadTripSetupView(APIView):
         # `low_net` or `stableford_championship` on would put a second board
         # beside it ranking the same golfers by a different rule.
         active = [g for g in (tournament.active_games or [])
-                  if g not in ('low_net', 'stableford_championship')]
+                  if g not in ('low_net', 'stableford_championship',
+                           'tilt_championship')]
         if 'road_trip' not in active:
             active.append('road_trip')
         if active != (tournament.active_games or []):
@@ -3578,6 +3646,13 @@ class TournamentLeaderboardView(APIView):
             games['stableford_championship'] = {
                 'label': 'Stableford Championship',
                 **stableford_championship_summary(tournament),
+            }
+
+        if 'tilt_championship' in active_games:
+            from services.tilt_championship import tilt_championship_summary
+            games['tilt_championship'] = {
+                'label': 'Tilt',
+                **tilt_championship_summary(tournament),
             }
 
         # Dream Round — the ONE side game that spans the event, so it takes no

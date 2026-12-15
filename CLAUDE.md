@@ -13635,7 +13635,7 @@ the row exactly.
   it only blocks the automatic follow). Not seen on a device.
 - Tests: `api/test_stop_watching.py` (22), `mobile/test/stop_watching_test.dart` (14).
 
-## Tilt (`tilt`) — casual built (15 Dec 2026); tournament + lock screen NOT built
+## Tilt (`tilt`) — casual, tournament and lock screen built (15 Dec 2026)
 
 `~/Downloads/handoff-for-code 26/tilt`. **A Stableford with a multiplier** (No Laying Up).
 Fixed table 16/8/4/2/0/−4; a net birdie raises the NEXT hole's multiplier by one, an eagle
@@ -13657,9 +13657,24 @@ multiplier he was on, negatives too.
   (multiplier applied), keypad header `on ×2`, tray lines (`up to ×3 for 3` / `off Tilt`) and
   one sentence per change. Board: `widgets/tilt_board.dart`.
 - Drawn this way and to confirm with Paul: no cap, albatross = three birdies.
-- **Not built:** the tournament (third Scoring method, Payout step, championship board with
-  best N of M — each round starts at ×1), and the lock-screen card (Stableford's personal
-  card + a `×3 ON TRIPLE TILT FOR THE 13TH` line). `hasLiveActivity` is false.
+- **Tournament (built 15 Dec 2026):** a third `Tournament.scoring_method` (`tilt`), config
+  `games.TiltChampionshipConfig` (handicap, entry, payouts, excluded; table fixed),
+  `services/tilt_championship.py` (per-round `tilt._walks`, so **every round starts at x1**;
+  best N of M via `round_counting`; flights-aware `rank_in_flights`), endpoints
+  `tournaments/<id>/tilt/{,setup/}`, `tilt_championship` on the tournament leaderboard,
+  settlement and day-bet readers. `tilt.governing_config` falls back to the championship
+  config, and `_round_pays` keeps a tournament ROUND from paying (the pot is the
+  championship's). Wizard: Tilt on step 1, the Scoring step states x1, setup always posted.
+  Board `widgets/tilt_champ_board.dart` (round columns, struck-through drops, amber live
+  round, italic prize until `final`, row opens to points by hole). `TiltSetupScreen` takes a
+  `tournamentId` for the post-create edit (Configure Tilt on the leaderboard gear).
+  **Not built:** the handoff's second tab (the standard Stroke Play championship): the round
+  boards carry their own Stroke Play tab; web watch page.
+- **Lock screen (built):** `services/live_activity_tilt.py` — Stableford's personal card (same
+  `stableford` kind, so no build is waited for) with the mint line `x3 ON TRIPLE TILT FOR THE
+  13TH`; off Tilt it names who leads, "with" for points and "on" for the multiplier; final
+  headline is the money, footer `BEST RUN +36 ON 11-13`. No pushes. A Tilt tournament round
+  resolves to it through `primary_game` (rounds list only side games). Not seen on a device.
 - Tests: `scoring/tests/test_tilt.py`, `api/test_tilt.py`, `mobile/test/tilt_test.dart`
   (fixtures `REGEN_TILT_FIXTURES=1`).
 

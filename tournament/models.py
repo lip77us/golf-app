@@ -44,7 +44,8 @@ class Tournament(models.Model):
     # Set ONCE for the tournament; every round and every board reads from here.
     # Cup tournaments ignore these (their scoring is per-round, per-format) and
     # keep the defaults.
-    SCORING_METHODS     = [('stroke', 'Stroke play'), ('stableford', 'Stableford')]
+    SCORING_METHODS     = [('stroke', 'Stroke play'), ('stableford', 'Stableford'),
+                           ('tilt', 'Tilt')]
     #: The tee every handicap in this event is measured from. Null = the
     #: shipped behaviour, where the reference is the lowest par in each
     #: FOURSOME -- right for a casual round, wrong for a field, because the

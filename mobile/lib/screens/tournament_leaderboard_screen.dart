@@ -27,6 +27,8 @@ import 'share_watch_link_screen.dart';
 import 'tournament_settlement_screen.dart';
 import 'tournament_low_net_setup_screen.dart';
 import 'tournament_stableford_setup_screen.dart';
+import 'tilt_setup_screen.dart';
+import '../widgets/tilt_champ_board.dart';
 
 class TournamentLeaderboardScreen extends StatefulWidget {
   final int    tournamentId;
@@ -132,7 +134,8 @@ class _TournamentLeaderboardScreenState
       // rather than sitting beside it.
       if (tabs.remove('road_trip')) tabs.insert(0, 'road_trip');
       if (tabs.remove('dream_round')) {
-        const champs = ['low_net', 'stableford_championship', 'road_trip'];
+        const champs = [
+          'low_net', 'stableford_championship', 'tilt_championship', 'road_trip'];
         var at = 0;
         for (var i = 0; i < tabs.length; i++) {
           if (champs.contains(tabs[i])) at = i + 1;
@@ -178,6 +181,7 @@ class _TournamentLeaderboardScreenState
     'low_net'      : 'Stroke Play (Championship)',
     'low_net_round': 'Stroke Play',
     'stableford_championship': 'Stableford',
+    'tilt_championship': 'Tilt',
     'match_play'   : 'Mini Singles Bracket',
     'dream_round'     : 'Dream Round',
     'road_trip'    : 'Road Trip',
@@ -273,6 +277,10 @@ class _TournamentLeaderboardScreenState
                   const PopupMenuItem(
                       value: 'low_net',
                       child: Text('Configure Stroke Play')),
+                if (activeGames.contains('tilt_championship'))
+                  const PopupMenuItem(
+                      value: 'tilt_championship',
+                      child: Text('Configure Tilt')),
                 if (activeGames.contains('stableford_championship'))
                   const PopupMenuItem(
                       value: 'stableford_championship',
@@ -380,6 +388,10 @@ class _TournamentLeaderboardScreenState
         builder: (_) => TournamentStablefordSetupScreen(
             tournamentId: widget.tournamentId),
       )).then((_) => _load());
+    } else if (game == 'tilt_championship') {
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => TiltSetupScreen(tournamentId: widget.tournamentId),
+      )).then((_) => _load());
     } else if (game == 'dream_round') {
       Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => DreamRoundSetupScreen(
@@ -410,6 +422,8 @@ class _GameView extends StatelessWidget {
         return _LowNetChampView(data: data);
       case 'stableford_championship':
         return _StablefordChampView(data: data);
+      case 'tilt_championship':
+        return TiltChampBoard(data: data);
       case 'match_play':
         return _MatchPlayChampView(data: data);
       case 'road_trip':

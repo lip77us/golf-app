@@ -28,6 +28,11 @@ def primary_game(rnd) -> str:
     """
     slug = rnd.primary_game or ''
     if not slug:
+        # A Tilt tournament's rounds list only their side games; the event's
+        # scoring method is the game the card is about.
+        from services.low_net_round import unstated_scoring_game
+        if unstated_scoring_game(rnd) == 'tilt':
+            return 'tilt'
         games = rnd.active_games or []
         slug = games[0] if games else ''
     return slug
@@ -580,6 +585,16 @@ def _stableford(foursome, player_id, *, final):
         thru=holes_played(foursome))
 
 
+def _tilt(foursome, player_id, *, final):
+    from services.live_activity_tilt import (tilt_activity_state,
+                                             tilt_final_state)
+    if final:
+        return tilt_final_state(foursome.round, foursome, player_id=player_id)
+    return tilt_activity_state(
+        foursome.round, foursome, player_id=player_id,
+        thru=holes_played(foursome))
+
+
 def _stroke_play(foursome, player_id, *, final):
     from services.live_activity_stroke_play import (stroke_play_activity_state,
                                                     stroke_play_final_state)
@@ -736,6 +751,9 @@ BUILDERS = {
     # is still built per foursome, because the locked corner is the reader's
     # own hole and his own tee's yardage.
     'stableford': _stableford,
+    # Tilt is Stableford's personal card with one line added, so it draws as
+    # that kind on every installed build.
+    'tilt': _tilt,
     # Stroke Play rides the `low_net_round` slug; the card is named for what
     # the app calls the game on screen.
     'low_net_round': _stroke_play,
@@ -819,6 +837,7 @@ CARD_KIND = {'match_18': 'match', 'fourball': 'match',
              'solo_match': 'match',
              'sequoya_threes': 'sequoya',
              'low_net_round': 'stroke_play',
+             'tilt': 'stableford',
              'points_531': 'points',
              'scramble': 'foursome',
              'better_ball': 'foursome', 'irish_rumble': 'foursome'}

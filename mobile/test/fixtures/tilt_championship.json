@@ -1,0 +1,614 @@
+{
+  "counting_rule": "All 2 rounds",
+  "entry_fee": 20.0,
+  "final": false,
+  "flight_count": 0,
+  "flights": [],
+  "handicap_mode": "gross",
+  "net_percent": 100,
+  "pool": 40.0,
+  "results": [
+    {
+      "current_round": 2,
+      "current_thru": 18,
+      "excluded": false,
+      "flight": null,
+      "holes_played": 36,
+      "index": null,
+      "next_mult": 1,
+      "payout": 30.0,
+      "player_id": 301,
+      "player_name": "A",
+      "rank": 1,
+      "round_complete": [
+        true,
+        true
+      ],
+      "round_counts": [
+        true,
+        true
+      ],
+      "round_holes": [
+        [
+          {
+            "gross": 3,
+            "hole": 1,
+            "mult": 1,
+            "points": 4,
+            "strokes": 0
+          },
+          {
+            "gross": 3,
+            "hole": 2,
+            "mult": 2,
+            "points": 8,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 3,
+            "mult": 3,
+            "points": 6,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 4,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 5,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 6,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 7,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 8,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 9,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 10,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 11,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 12,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 13,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 14,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 15,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 16,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 17,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 18,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          }
+        ],
+        [
+          {
+            "gross": 3,
+            "hole": 1,
+            "mult": 1,
+            "points": 4,
+            "strokes": 0
+          },
+          {
+            "gross": 3,
+            "hole": 2,
+            "mult": 2,
+            "points": 8,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 3,
+            "mult": 3,
+            "points": 6,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 4,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 5,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 6,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 7,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 8,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 9,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 10,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 11,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 12,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 13,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 14,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 15,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 16,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 17,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 18,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          }
+        ]
+      ],
+      "round_labels": [
+        "R1",
+        "R2"
+      ],
+      "round_numbers": [
+        1,
+        2
+      ],
+      "round_totals": [
+        48,
+        48
+      ],
+      "rounds_played": 2,
+      "total_points": 96
+    },
+    {
+      "current_round": 2,
+      "current_thru": 18,
+      "excluded": false,
+      "flight": null,
+      "holes_played": 36,
+      "index": null,
+      "next_mult": 1,
+      "payout": 10.0,
+      "player_id": 302,
+      "player_name": "B",
+      "rank": 2,
+      "round_complete": [
+        true,
+        true
+      ],
+      "round_counts": [
+        true,
+        true
+      ],
+      "round_holes": [
+        [
+          {
+            "gross": 4,
+            "hole": 1,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 2,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 3,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 4,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 5,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 6,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 7,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 8,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 9,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 10,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 11,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 12,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 13,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 14,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 15,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 16,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 17,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 18,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          }
+        ],
+        [
+          {
+            "gross": 4,
+            "hole": 1,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 2,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 3,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 4,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 5,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 6,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 7,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 8,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 9,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 10,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 11,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 12,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 13,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 14,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 15,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 16,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 17,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          },
+          {
+            "gross": 4,
+            "hole": 18,
+            "mult": 1,
+            "points": 2,
+            "strokes": 0
+          }
+        ]
+      ],
+      "round_labels": [
+        "R1",
+        "R2"
+      ],
+      "round_numbers": [
+        1,
+        2
+      ],
+      "round_totals": [
+        36,
+        36
+      ],
+      "rounds_played": 2,
+      "total_points": 72
+    }
+  ],
+  "rounds_played": 2,
+  "rounds_to_count": null,
+  "settings": [
+    "Gross",
+    "Every round starts at \u00d71",
+    "All 2 rounds"
+  ],
+  "table": {
+    "albatross": 16,
+    "birdie": 4,
+    "bogey": 0,
+    "double": -4,
+    "eagle": 8,
+    "par": 2
+  },
+  "total_rounds": 2
+}

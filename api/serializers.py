@@ -1351,7 +1351,7 @@ class TournamentCreateSerializer(serializers.Serializer):
     total_rounds = serializers.IntegerField(default=1, min_value=1)
     # --- Individual-play scoring, set once for the whole tournament ----------
     scoring_method  = serializers.ChoiceField(
-        choices=['stroke', 'stableford'], default='stroke')
+        choices=['stroke', 'stableford', 'tilt'], default='stroke')
     # Net or Gross only — strokes-off-low is a match mechanism and is not
     # offered field-wide (it survives on the Mini Singles Bracket alone).
     handicap_mode   = serializers.ChoiceField(choices=['gross', 'net'], default='net')

@@ -960,5 +960,6 @@ def unstated_scoring_game(round_obj) -> str | None:
     # makes, for the same reason.
     if games & {'triple_cup', 'scramble', 'team_play'}:
         return None
-    slug = 'stableford' if t.scoring_method == 'stableford' else 'low_net_round'
+    slug = {'stableford': 'stableford', 'tilt': 'tilt'}.get(
+        t.scoring_method, 'low_net_round')
     return None if slug in games else slug

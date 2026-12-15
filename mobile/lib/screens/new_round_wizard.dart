@@ -43,6 +43,7 @@ import 'irish_rumble_setup_screen.dart'; // also exports LowNetSetupScreen
 import 'pink_ball_setup_screen.dart';
 import 'ryder_cup_draft_screen.dart';
 import '../widgets/group_size_editor.dart';
+import 'tilt_setup_screen.dart' show TiltRuleCard;
 
 // Group badge colours — cycles for > 4 foursomes
 
@@ -1041,6 +1042,7 @@ class _NewRoundWizardState extends State<NewRoundWizard> {
       GameIds.teamPlay,
       GameIds.championshipStrokePlay,
       GameIds.championshipStableford,
+      GameIds.championshipTilt,
       GameIds.roadTrip,
     });
     switch (_eventType) {
@@ -1061,7 +1063,9 @@ class _NewRoundWizardState extends State<NewRoundWizard> {
         } else {
           _tournamentActiveGames.add(_soloFormat == 'stableford'
               ? GameIds.championshipStableford
-              : GameIds.championshipStrokePlay);
+              : _soloFormat == 'tilt'
+                  ? GameIds.championshipTilt
+                  : GameIds.championshipStrokePlay);
         }
         break;
       case _EventType.quad:
@@ -1124,7 +1128,9 @@ class _NewRoundWizardState extends State<NewRoundWizard> {
       case _EventType.solo:
         return _soloFormat == 'stableford'
             ? 'Individual · Stableford'
-            : 'Individual · Stroke play';
+            : _soloFormat == 'tilt'
+                ? 'Individual · Tilt'
+                : 'Individual · Stroke play';
       case _EventType.pair:
         return 'Pairs Play · ${kTeamFormatNames[_tpFormat] ?? 'Scramble'}';
       case _EventType.quad:
@@ -1506,7 +1512,11 @@ class _NewRoundWizardState extends State<NewRoundWizard> {
         totalRounds: _numRounds,
         // Individual-play scoring is set ONCE here; every round and every
         // board reads it back rather than each carrying its own copy.
-        scoringMethod: _soloFormat == 'stableford' ? 'stableford' : 'stroke',
+        scoringMethod: _soloFormat == 'stableford'
+            ? 'stableford'
+            : _soloFormat == 'tilt'
+                ? 'tilt'
+                : 'stroke',
         handicapMode : _handicapMode == 'gross' ? 'gross' : 'net',
         netPercent   : _netPercent,
         roundsToCount: _roundsToCount,
@@ -1569,6 +1579,25 @@ class _NewRoundWizardState extends State<NewRoundWizard> {
           'bogey'    : _stablefordPoints[4],
           'double'   : _stablefordPoints[5],
         },
+      );
+    }
+    // 1c-i. Tilt — ALWAYS posted when it is the method, with no money gate: the
+    // config is what the board is scored on (handicap and allowance), and the
+    // post is what turns the championship on.
+    if (tournamentId != null &&
+        _tournamentActiveGames.contains(GameIds.championshipTilt)) {
+      final payoutList = <Map<String, dynamic>>[];
+      for (int i = 0; i < _lowNetNumPayouts; i++) {
+        if (_lowNetPayouts[i] > 0) {
+          payoutList.add({'place': i + 1, 'amount': _lowNetPayouts[i].toDouble()});
+        }
+      }
+      await client.postTournamentTiltSetup(
+        tournamentId,
+        handicapMode: _handicapMode == 'gross' ? 'gross' : 'net',
+        netPercent  : _netPercent,
+        entryFee    : _lowNetEntryFee.toDouble(),
+        payouts     : payoutList,
       );
     }
     if (!mounted) return;
@@ -2159,7 +2188,8 @@ class _NewRoundWizardState extends State<NewRoundWizard> {
           onChangeNetMaxDoubleBogey: (v) =>
               setState(() => _netMaxDoubleBogey = v),
           isStablefordChampionship:
-              _tournamentActiveGames.contains(GameIds.championshipStableford),
+              _tournamentActiveGames.contains(GameIds.championshipStableford) ||
+                  _tournamentActiveGames.contains(GameIds.championshipTilt),
           isMatchPlay: _isCupTournament,
           isTripleCup: _isCupTournament && _cupFormat == 'triple',
           tcFourballPct: _tcFourballPct,
@@ -2287,6 +2317,7 @@ class _NewRoundWizardState extends State<NewRoundWizard> {
         return _StepPayouts(
           isStableford: _tournamentActiveGames
               .contains(GameIds.championshipStableford),
+          isTilt: _tournamentActiveGames.contains(GameIds.championshipTilt),
           numPlayers  : _selectedIds.length,
           entryFee    : _lowNetEntryFee,
           numPayouts  : _lowNetNumPayouts,
@@ -2627,6 +2658,8 @@ class _Step1TypeFormat extends StatelessWidget {
   static const _soloFormats = <(String, String, String, bool)>[
     ('stroke', 'Stroke play', 'Gross or net against the field.', false),
     ('stableford', 'Stableford', 'Points per hole against par.', false),
+    ('tilt', 'Tilt',
+        'Stableford with a multiplier — a net birdie raises the next hole.', false),
     // **Exclusive**: a trip is its own best-m-of-n championship with two
     // titles, so it replaces the stroke-play board rather than sitting beside
     // one that would rank the same golfers by a different rule.
@@ -3629,6 +3662,7 @@ class _StepScoring extends StatelessWidget {
   });
 
   bool get _isStableford => soloFormat == 'stableford';
+  bool get _isTilt => soloFormat == 'tilt';
 
   @override
   Widget build(BuildContext context) {
@@ -3640,7 +3674,12 @@ class _StepScoring extends StatelessWidget {
       children: [
         _methodRecap(context),
         const SizedBox(height: 16),
-        if (_isStableford) _stablefordNote(context) else _capRule(context),
+        if (_isTilt)
+          const TiltRuleCard(tournament: true)
+        else if (_isStableford)
+          _stablefordNote(context)
+        else
+          _capRule(context),
         const SizedBox(height: 16),
         _handicapBlock(context),
         // Only asked above two rounds — a one or two-round event counts
@@ -3670,7 +3709,9 @@ class _StepScoring extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            _isStableford
+            _isTilt
+                ? 'Tilt — Stableford with a multiplier.'
+                : _isStableford
                 ? 'Stableford — points per hole against par.'
                 : 'Stroke play — gross and net against the field.',
             style: theme.textTheme.bodyMedium
@@ -4055,6 +4096,7 @@ class _StepRoadTrip extends StatelessWidget {
 /// on screen without the pot they belong to.
 class _StepPayouts extends StatefulWidget {
   final bool      isStableford;
+  final bool      isTilt;
   final int       numPlayers;
   final int       entryFee;
   final int       numPayouts;
@@ -4070,6 +4112,7 @@ class _StepPayouts extends StatefulWidget {
 
   const _StepPayouts({
     required this.isStableford,
+    this.isTilt = false,
     required this.numPlayers,
     required this.entryFee,
     required this.numPayouts,
@@ -4140,9 +4183,11 @@ class _StepPayoutsState extends State<_StepPayouts> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final label = widget.isStableford
-        ? 'Stableford Championship'
-        : 'Championship';
+    final label = widget.isTilt
+        ? 'Tilt Championship'
+        : widget.isStableford
+            ? 'Stableford Championship'
+            : 'Championship';
 
     return _pinnedStep(
       context,

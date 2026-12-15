@@ -88,13 +88,19 @@ class TiltRuleCard extends StatelessWidget {
 class TiltSetupScreen extends StatefulWidget {
   final int roundId;
 
+  /// Set when Tilt is a TOURNAMENT's scoring method (edited from its
+  /// leaderboard): the same screen against the championship's config, with no
+  /// round to return to and no golfer list to exclude from.
+  final int? tournamentId;
+
   /// Opened from round creation or "Edit Configuration": saves and returns to
   /// the hub instead of jumping to scoring.
   final bool returnToHub;
 
   const TiltSetupScreen({
     super.key,
-    required this.roundId,
+    this.roundId = 0,
+    this.tournamentId,
     this.returnToHub = false,
   });
 
@@ -168,8 +174,10 @@ class _TiltSetupScreenState extends State<TiltSetupScreen> {
       _error = null;
     });
     try {
-      final cfg =
-          await context.read<AuthProvider>().client.getTiltConfig(widget.roundId);
+      final c0 = context.read<AuthProvider>().client;
+      final cfg = widget.tournamentId != null
+          ? await c0.getTournamentTiltSetup(widget.tournamentId!)
+          : await c0.getTiltConfig(widget.roundId);
       if (!mounted) return;
       setState(() {
         _numPlayers = cfg['num_players'] as int? ?? 0;
@@ -235,6 +243,17 @@ class _TiltSetupScreenState extends State<TiltSetupScreen> {
               'amount': double.tryParse(_payoutCtrls[i].text.trim()) ?? 0.0
             },
       ];
+      if (widget.tournamentId != null) {
+        await client.postTournamentTiltSetup(
+          widget.tournamentId!,
+          handicapMode: _mode,
+          netPercent: _netPercent,
+          entryFee: _fee,
+          payouts: payouts,
+        );
+        if (mounted) Navigator.of(context).pop();
+        return;
+      }
       await client.postTiltSetup(
         widget.roundId,
         handicapMode: _mode,
@@ -382,7 +401,7 @@ class _TiltSetupScreenState extends State<TiltSetupScreen> {
             ],
           ]),
         ),
-        if (_fee > 0 && _players.length > 1) ...[
+        if (widget.tournamentId == null && _fee > 0 && _players.length > 1) ...[
           const SizedBox(height: 16),
           _card(
             theme,

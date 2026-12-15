@@ -80,6 +80,8 @@ urlpatterns = [
     path('tournaments/<int:pk>/low-net/setup/',       views.TournamentLowNetSetupView.as_view(), name='api-tournament-low-net-setup'),
     path('tournaments/<int:pk>/stableford/',          views.TournamentStablefordView.as_view(),      name='api-tournament-stableford'),
     path('tournaments/<int:pk>/stableford/setup/',    views.TournamentStablefordSetupView.as_view(), name='api-tournament-stableford-setup'),
+    path('tournaments/<int:pk>/tilt/',                views.TournamentTiltView.as_view(),            name='api-tournament-tilt'),
+    path('tournaments/<int:pk>/tilt/setup/',          views.TournamentTiltSetupView.as_view(),       name='api-tournament-tilt-setup'),
 
     # ---- Rounds ----
     path('rounds/',                      views.RoundCreateView.as_view(),     name='api-round-create'),

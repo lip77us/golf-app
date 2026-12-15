@@ -105,8 +105,22 @@ def plays_tilt(round_obj) -> bool:
 
 
 def governing_config(round_obj):
-    """The game's own `TiltGame` on a casual round."""
-    return getattr(round_obj, 'tilt_config', None)
+    """The game's own `TiltGame` on a casual round, else the TOURNAMENT's
+    championship config when an individual-play Tilt event owns the scoring."""
+    cfg = getattr(round_obj, 'tilt_config', None)
+    if cfg is not None:
+        return cfg
+    t = getattr(round_obj, 'tournament', None)
+    if (t is not None and t.is_individual_play
+            and (t.scoring_method or 'stroke') == 'tilt'):
+        return getattr(t, 'tilt_championship_config', None)
+    return None
+
+
+def _round_pays(round_obj) -> bool:
+    """Only a casual round's OWN game pays per round; in a tournament the pot is
+    the championship's and is settled when the last round closes."""
+    return getattr(round_obj, 'tilt_config', None) is not None
 
 
 def _settings(round_obj):
@@ -145,9 +159,10 @@ def tilt_standings(round_obj) -> list:
     — entry per golfer, paid to places, ties split the places they share,
     excluded golfers ranked but unpaid."""
     cfg, mode, npct = _settings(round_obj)
+    pays = _round_pays(round_obj)
     payouts_cfg = ({p['place']: float(p['amount']) for p in (cfg.payouts or [])}
-                   if cfg else {})
-    excluded = set(cfg.excluded_player_ids or []) if cfg else set()
+                   if cfg and pays else {})
+    excluded = set(cfg.excluded_player_ids or []) if cfg and pays else set()
 
     walks = _walks(round_obj, mode, npct)
     rows = []
@@ -220,7 +235,8 @@ def tilt_summary(round_obj) -> dict:
     from services.stableford import _stableford_scorecard
     cfg, mode, npct = _settings(round_obj)
     standings = tilt_standings(round_obj)
-    entry = float(cfg.entry_fee) if cfg else 0.0
+    pays = _round_pays(round_obj)
+    entry = float(cfg.entry_fee) if cfg and pays else 0.0
     card = _stableford_scorecard(round_obj, standings)
     by_pid = {s['player_id']: s for s in standings}
     for h in card['holes']:
@@ -230,7 +246,7 @@ def tilt_summary(round_obj) -> dict:
     from services.game_settings import handicap_chip
     chips = [c for c in (handicap_chip(mode, npct, always_percent=True),
                          'Tilt resets on anything but a birdie') if c]
-    if entry:
+    if entry and pays:
         paid = sum(1 for p in (cfg.payouts or []) if float(p.get('amount') or 0) > 0)
         chips.append(f'${entry:,.0f} entry' + (f' · pays {paid}' if paid else ''))
     return {
@@ -452,3 +468,31 @@ def _after(r, order, pos) -> int:
     """The multiplier for the hole AFTER `order[pos]`."""
     h = order[pos]
     return r['nxt'][h] if h in r['nxt'] else _entering(r, order, pos)
+
+
+def field_standing(round_obj) -> dict:
+    """Each golfer's place in the ROUND's field, keyed by player id — the shape
+    Stableford's twin sends (`metric: 'points'`), so the score-entry standing row
+    needs nothing new. This round, not the championship."""
+    rows = tilt_standings(round_obj)
+    roster = {m.player_id for fs in round_obj.foursomes.all()
+              for m in fs.memberships.select_related('player')
+              if not m.player.is_phantom}
+    started = [r for r in rows if r['holes_played']]
+    at_rank = {}
+    for r in started:
+        at_rank[r['rank']] = at_rank.get(r['rank'], 0) + 1
+    field = len(roster | {r['player_id'] for r in rows})
+    out = {pid: {'metric': 'points', 'rank': None, 'tied': False,
+                 'field': field, 'points': None, 'thru': 0} for pid in roster}
+    for r in rows:
+        playing = bool(r['holes_played'])
+        out[r['player_id']] = {
+            'metric': 'points',
+            'rank': r['rank'] if playing else None,
+            'tied': playing and at_rank.get(r['rank'], 0) > 1,
+            'field': field,
+            'points': r['total_points'] if playing else None,
+            'thru': r['holes_played'] or 0,
+        }
+    return out

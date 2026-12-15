@@ -145,7 +145,12 @@ class _Pot:
 def _championship_pot(tournament, field_ids):
     """The 36-hole pot, with the Mini Singles carve-out leaving from the top."""
     method = tournament.scoring_method or 'stroke'
-    if method == 'stableford':
+    if method == 'tilt':
+        config = getattr(tournament, 'tilt_championship_config', None)
+        from services.tilt_championship import (
+            tilt_championship_standings as standings_fn)
+        label = 'Tilt'
+    elif method == 'stableford':
         config = getattr(tournament, 'stableford_championship_config', None)
         from services.stableford_championship import (
             stableford_championship_standings as standings_fn)
