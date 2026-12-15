@@ -1875,6 +1875,15 @@ class RoundProvider extends ChangeNotifier {
       _tripleNassauSummary = await _client.getTripleNassauSummary(foursomeId);
     } on NetworkException {
       // Offline — keep the previous summary around.
+    } on ApiException catch (e) {
+      // 404 = this foursome has no Triple Nassau (the round lists it but this
+      // group never set it up). That is an answer, not a fault: no summary,
+      // and nothing worth logging on every visit.
+      if (e.statusCode == 404) {
+        _tripleNassauSummary = null;
+      } else {
+        debugPrint('loadTripleNassau($foursomeId) ERROR: $e');
+      }
     } catch (e, st) {
       debugPrint('loadTripleNassau($foursomeId) ERROR: $e\n$st');
     } finally {
