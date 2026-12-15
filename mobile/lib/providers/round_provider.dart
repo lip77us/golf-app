@@ -1455,6 +1455,20 @@ class RoundProvider extends ChangeNotifier {
     }
   }
 
+  /// Set a hole's twist (0 none, 1 twist, 2 re-twist). Error message or null.
+  Future<String?> scotchTwist(int foursomeId, int hole, int level) async {
+    try {
+      final r = await _client.scotchTwist(foursomeId, hole, level);
+      _takeScotchAnswer(hole, r);
+      return null;
+    } on NetworkException {
+      return 'No connection — try again.';
+    } catch (e) {
+      debugPrint('scotchTwist error: $e');
+      return friendlyError(e);
+    }
+  }
+
   void _takeScotchAnswer(int hole, Map<String, dynamic> r) {
     final c = r['six_point_scotch_hole'];
     if (c is Map<String, dynamic> && c.isNotEmpty) {

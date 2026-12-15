@@ -13734,3 +13734,17 @@ handicap IN HIS OWN FOURSOME, scaled by the allowance and spread by his tee's st
 card's strokes in `tilt.py` follow it). The setup screen's selector now offers it. Tests:
 `StrokesOffTests` in `scoring/tests/test_tilt.py`. Not seen on a device.
 
+### Six Point Scotch — Twist / Re-twist (16 Dec 2026)
+A setup switch (`ScotchGame.twist`, off by default, `games/0117`). The side LEADING the match tees off
+first; after seeing those shots the TRAILING side may **Twist** the hole to ×2, and the leaders may
+**Re-twist** it to ×4. The multiplier applies to whichever side wins the points (Umby included) and
+lives in `_hole_result` only, so the match, presses and money all follow it. Stored per hole
+(`ScotchTwist.level` 1/2, no row = ×1); stored rows are ignored while the game does not play twists.
+Chosen like Wolf's call — three chips (`No twist / Twist ×2 / Re-twist ×4`) in the closest card at the
+top of the hole card — via `POST …/six-point-scotch/twist/ {hole_number, level}`. Refused once the hole's
+scores are in, and when the match is level (nobody is trailing, so nobody tees first). "Leading" is the
+MATCH, not a press. Labels are Twist / Re-twist (Paul: not "Rack"). Tests: `TwistTests` in
+`scoring/tests/test_six_point_scotch.py`, `api/test_six_point_scotch.py`, `twist` group in
+`mobile/test/scotch_test.dart`. **Not built:** the lock screen, receipt detail and watch page do not
+mention ×2/×4 (their point figures already include the multiplier). Not seen on a device.
+

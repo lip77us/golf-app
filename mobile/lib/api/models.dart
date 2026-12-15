@@ -14342,6 +14342,46 @@ class ScotchMoney {
 /// Everything the Six Point Scotch tray draws for one hole. Every figure and
 /// sentence arrives decided — the categories, the Umby, the match, the money —
 /// so nothing here works out a point.
+/// Twist / re-twist on one hole (`twist` on the hole card). The server says
+/// who tees off first, who may twist and what the hole is worth.
+class ScotchTwist {
+  final bool on;
+  final int level; // 0 none, 1 twist ×2, 2 re-twist ×4
+  final int mult;
+  final bool canSet;
+  final String? leaderLabel;
+  final String? trailingLabel;
+  final String text;
+  const ScotchTwist({
+    required this.on,
+    required this.level,
+    required this.mult,
+    required this.canSet,
+    required this.leaderLabel,
+    required this.trailingLabel,
+    required this.text,
+  });
+
+  static const off = ScotchTwist(
+      on: false,
+      level: 0,
+      mult: 1,
+      canSet: false,
+      leaderLabel: null,
+      trailingLabel: null,
+      text: '');
+
+  factory ScotchTwist.fromJson(Map<String, dynamic> j) => ScotchTwist(
+        on: j['on'] as bool? ?? false,
+        level: (j['level'] as num?)?.toInt() ?? 0,
+        mult: (j['mult'] as num?)?.toInt() ?? 1,
+        canSet: j['can_set'] as bool? ?? false,
+        leaderLabel: j['leader_label'] as String?,
+        trailingLabel: j['trailing_label'] as String?,
+        text: (j['text'] as String?) ?? '',
+      );
+}
+
 class ScotchHoleCard {
   final int hole;
   final int? par;
@@ -14359,6 +14399,7 @@ class ScotchHoleCard {
   final bool needsClosest;
   final bool settled;
   final ScotchHoleLine? holeLine;
+  final ScotchTwist twist;
 
   /// Keyed by side number; only the side that may press (or has) is present.
   final Map<int, ScotchPressOffer> press;
@@ -14385,6 +14426,7 @@ class ScotchHoleCard {
     required this.needsClosest,
     required this.settled,
     required this.holeLine,
+    this.twist = ScotchTwist.off,
     required this.press,
     required this.matchText,
     required this.matchValue,
@@ -14433,6 +14475,9 @@ class ScotchHoleCard {
           ? ScotchHoleLine.fromJson(
               (j['hole_line'] as Map).cast<String, dynamic>())
           : null,
+      twist: j['twist'] is Map
+          ? ScotchTwist.fromJson((j['twist'] as Map).cast<String, dynamic>())
+          : ScotchTwist.off,
       press: press,
       matchText: (m['text'] as String?) ?? '',
       matchValue: (m['value'] as num?)?.toInt() ?? 0,

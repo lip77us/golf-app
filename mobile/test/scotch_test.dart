@@ -40,7 +40,81 @@ Widget _tray(ScotchHoleCard c,
       ),
     );
 
+ScotchHoleCard _twistCard({int level = 0, bool canSet = true}) {
+  final j = jsonDecode(
+          File('test/fixtures/scotch_hole4_tray.json').readAsStringSync())
+      as Map<String, dynamic>;
+  j['twist'] = {
+    'on': true,
+    'level': level,
+    'mult': level == 2 ? 4 : level == 1 ? 2 : 1,
+    'can_set': canSet,
+    'leader_label': 'PL/LS',
+    'trailing_label': 'JM/RH',
+    'text': 'PL/LS tees off first. After seeing those shots, JM/RH can twist '
+        'the hole to ×2.',
+  };
+  return ScotchHoleCard.fromJson(j);
+}
+
 void main() {
+  group('twist', () {
+    test('the card parses it, and an older server means off', () {
+      expect(_twistCard(level: 2).twist.mult, 4);
+      expect(_card('hole4_tray').twist.on, isFalse);
+    });
+
+    testWidgets('three chips, like Wolf; picking one sends its level',
+        (t) async {
+      final got = <int>[];
+      await _pump(
+          t,
+          ScotchClosestCard(
+              card: _twistCard(), onPick: (p, {required nobody}) {},
+              onTwist: got.add));
+      expect(find.text('No twist'), findsOneWidget);
+      expect(find.text('Twist ×2'), findsOneWidget);
+      expect(find.text('Re-twist ×4'), findsOneWidget);
+      await t.tap(find.text('Twist ×2'));
+      await t.tap(find.text('Re-twist ×4'));
+      expect(got, [1, 2]);
+    });
+
+    testWidgets('nobody is trailing, or the scores are in: the chips are inert',
+        (t) async {
+      final got = <int>[];
+      await _pump(
+          t,
+          ScotchClosestCard(
+              card: _twistCard(canSet: false),
+              onPick: (p, {required nobody}) {},
+              onTwist: got.add));
+      await t.tap(find.text('Twist ×2'));
+      expect(got, isEmpty);
+    });
+
+    testWidgets('a game without twists draws no chips', (t) async {
+      await _pump(
+          t,
+          ScotchClosestCard(
+              card: _card('hole4_tray'),
+              onPick: (p, {required nobody}) {},
+              onTwist: (_) {}));
+      expect(find.text('Twist ×2'), findsNothing);
+    });
+
+    testWidgets('the section fits at 320pt', (t) async {
+      await _pump(
+          t,
+          ScotchClosestCard(
+              card: _twistCard(level: 1),
+              onPick: (p, {required nobody}) {},
+              onTwist: (_) {}),
+          width: 320);
+      expect(t.takeException(), isNull);
+    });
+  });
+
   group('the card', () {
     test('sides are named by both golfers’ initials', () {
       final c = _card('hole4_tray');

@@ -206,6 +206,7 @@ urlpatterns = [
     path('foursomes/<int:pk>/six-point-scotch/setup/',      views.ScotchSetupView.as_view(),    name='api-scotch-setup'),
     path('foursomes/<int:pk>/six-point-scotch/closest/',    views.ScotchClosestView.as_view(),  name='api-scotch-closest'),
     path('foursomes/<int:pk>/six-point-scotch/press/',      views.ScotchPressView.as_view(),    name='api-scotch-press'),
+    path('foursomes/<int:pk>/six-point-scotch/twist/',      views.ScotchTwistView.as_view(),    name='api-scotch-twist'),
     path('foursomes/<int:pk>/six-point-scotch/hole/<int:hole>/', views.ScotchHoleCardView.as_view(), name='api-scotch-hole'),
     path('foursomes/<int:pk>/poker-golf/',         views.PokerGolfResultView.as_view(),  name='api-poker-golf'),
     path('foursomes/<int:pk>/poker-golf/setup/',   views.PokerGolfSetupView.as_view(),   name='api-poker-golf-setup'),

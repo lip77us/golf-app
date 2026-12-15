@@ -2244,6 +2244,7 @@ class ScotchSetupSerializer(serializers.Serializer):
                                             default='off')
     auto_press_at = serializers.IntegerField(min_value=1, max_value=36,
                                              default=6)
+    twist         = serializers.BooleanField(default=False)
 
 
 class ScotchClosestSerializer(serializers.Serializer):

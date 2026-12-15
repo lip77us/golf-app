@@ -3602,6 +3602,7 @@ class ApiClient {
     required double stake,
     required String pressMode,
     int autoPressAt = 6,
+    bool twist = false,
   }) async {
     final data = await _post('/foursomes/$foursomeId/six-point-scotch/setup/', {
       'side1_ids'    : side1,
@@ -3612,6 +3613,7 @@ class ApiClient {
       'stake'        : stake.toStringAsFixed(2),
       'press_mode'   : pressMode,
       'auto_press_at': autoPressAt,
+      'twist'        : twist,
     });
     return data as Map<String, dynamic>;
   }
@@ -3653,6 +3655,14 @@ class ApiClient {
     final body = {'side': side, 'hole_number': hole};
     final data =
         takeBack ? await _delete(path, body: body) : await _post(path, body);
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  /// Twist a hole: level 0 none, 1 twist (×2), 2 re-twist (×4).
+  Future<Map<String, dynamic>> scotchTwist(
+      int foursomeId, int hole, int level) async {
+    final data = await _post('/foursomes/$foursomeId/six-point-scotch/twist/',
+        {'hole_number': hole, 'level': level});
     return (data as Map).cast<String, dynamic>();
   }
 

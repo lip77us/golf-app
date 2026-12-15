@@ -66,6 +66,96 @@ class _Base(TestCase):
                     if h['hole'] == n)
 
 
+class TwistTests(_Base):
+    """Twist / re-twist: a single-hole press multiplying that hole's points."""
+
+    def setUp(self):
+        super().setUp()
+        self.game.twist = True
+        self.game.save()
+
+    def _lead(self):
+        # Hole 1: PL/LS take low ball + low total (4 points) — they lead.
+        self.play(1, (0, 0, 1, 1), closest='nobody')
+
+    def test_it_is_off_unless_the_game_plays_it(self):
+        from services.six_point_scotch import ScotchRefused, set_twist
+        self.game.twist = False
+        self.game.save()
+        self._lead()
+        with self.assertRaises(ScotchRefused):
+            set_twist(self.fs, 2, 1)
+
+    def test_a_level_match_has_nobody_trailing_to_twist(self):
+        from services.six_point_scotch import ScotchRefused, set_twist
+        with self.assertRaises(ScotchRefused):
+            set_twist(self.fs, 1, 1)
+
+    def test_the_trailing_side_is_named_and_the_hole_doubles(self):
+        from services.six_point_scotch import set_twist
+        self._lead()
+        card = scotch_hole_card(self.fs, 2)['twist']
+        self.assertEqual((card['leader'], card['trailing']), (1, 2))
+        self.assertTrue(card['can_set'])
+        set_twist(self.fs, 2, 1)
+        # JM/RH win low ball + low total on hole 2: 4 points, doubled.
+        self.play(2, (1, 1, 0, 0), closest='nobody')
+        h = self.hole(2)
+        self.assertEqual((h['s1'], h['s2'], h['mult']), (0, 8, 2))
+
+    def test_a_retwist_makes_it_four_times_and_the_leader_can_win_it(self):
+        from services.six_point_scotch import set_twist
+        self._lead()
+        set_twist(self.fs, 2, 2)
+        self.play(2, (0, 0, 1, 1), closest='nobody')
+        h = self.hole(2)
+        self.assertEqual((h['s1'], h['s2'], h['mult']), (16, 0, 4))
+        self.assertEqual(scotch_summary(self.fs)['match'], 4 + 16)
+
+    def test_the_umby_is_multiplied_too(self):
+        from services.six_point_scotch import set_twist
+        self._lead()
+        set_twist(self.fs, 2, 1)
+        self.play(2, (1, 1, -1, 1), closest='Jim')
+        self.assertTrue(self.hole(2)['umby'])
+        self.assertEqual(self.hole(2)['s2'], 24)
+
+    def test_it_can_be_changed_until_the_scores_are_in_then_it_locks(self):
+        from services.six_point_scotch import ScotchRefused, set_twist
+        self._lead()
+        set_twist(self.fs, 2, 1)
+        set_twist(self.fs, 2, 0)
+        self.assertEqual(scotch_hole_card(self.fs, 2)['twist']['level'], 0)
+        self.play(2, (0, 0, 0, 0), closest=None)
+        with self.assertRaises(ScotchRefused):
+            set_twist(self.fs, 2, 1)
+
+    def test_a_tie_on_a_twisted_hole_is_still_nothing(self):
+        from services.six_point_scotch import set_twist
+        self._lead()
+        set_twist(self.fs, 2, 2)
+        self.play(2, (0, 0, 0, 0), closest='nobody')
+        h = self.hole(2)
+        self.assertEqual((h['s1'], h['s2']), (0, 0))
+
+    def test_a_stored_twist_is_ignored_when_the_game_stops_playing_them(self):
+        from services.six_point_scotch import set_twist
+        self._lead()
+        set_twist(self.fs, 2, 1)
+        self.game.twist = False
+        self.game.save()
+        self.play(2, (1, 1, 0, 0), closest='nobody')
+        self.assertEqual(self.hole(2)['s2'], 4)
+
+    def test_the_hole_line_and_chip_say_so(self):
+        from services.six_point_scotch import set_twist
+        self._lead()
+        set_twist(self.fs, 2, 1)
+        self.play(2, (1, 1, 0, 0), closest='nobody')
+        self.assertIn('×2', scotch_hole_card(self.fs, 2)['hole_line']['text'])
+        self.assertIn('Twists', scotch_summary(self.fs)['settings'])
+
+
 class RulesTests(_Base):
 
     def test_the_four_categories(self):

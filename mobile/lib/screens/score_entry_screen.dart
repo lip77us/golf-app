@@ -5423,7 +5423,15 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
                         onPick: (pid, {required nobody}) =>
                             _scotchPick(rp, pid, nobody),
                         onClear: () => _scotchPick(rp, null, false,
-                            clear: true))
+                            clear: true),
+                        onTwist: (level) async {
+                          final err = await rp.scotchTwist(
+                              widget.foursomeId, _selectedHole, level);
+                          if (err != null && mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(err)));
+                          }
+                        })
                     : _soloCard(rp) != null
                     ? SoloHeader(card: _soloCard(rp)!)
                     : _pairDriveCard(rp) != null

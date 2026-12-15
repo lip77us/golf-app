@@ -41,7 +41,7 @@ Public API
 from django.db import transaction
 
 from core.models import HandicapMode
-from games.models import ScotchClosest, ScotchGame, ScotchPress
+from games.models import ScotchClosest, ScotchGame, ScotchPress, ScotchTwist
 from scoring.models import HoleScore
 from services.fourball import _fourball_score_index
 
@@ -51,6 +51,10 @@ CATEGORIES = (('low_ball', 'Low ball', LOW_BALL),
               ('low_total', 'Low total', LOW_TOTAL),
               ('closest', 'Closest to the pin', CLOSEST),
               ('birdie', 'Birdie', BIRDIE))
+
+
+#: Twist level -> the multiplier on that hole's points.
+TWIST_MULT = {0: 1, 1: 2, 2: 4}
 
 
 class ScotchLocked(ValueError):
@@ -69,7 +73,7 @@ class ScotchRefused(ValueError):
 def setup_six_point_scotch(foursome, side1_ids, side2_ids, *,
                            handicap_mode=HandicapMode.STROKES_OFF,
                            net_percent=100, umby=True, stake=0,
-                           press_mode='off', auto_press_at=6):
+                           press_mode='off', auto_press_at=6, twist=False):
     """Create (or update) the game. The sides are FIXED for 18, so they refuse
     to change once any real golfer has a score; everything else (handicap,
     stake, Umby, presses) stays editable."""
@@ -116,6 +120,7 @@ def setup_six_point_scotch(foursome, side1_ids, side2_ids, *,
     game.stake = stake or 0
     game.press_mode = press_mode
     game.auto_press_at = auto_press_at
+    game.twist = bool(twist)
     game.save()
     return game
 
@@ -199,6 +204,9 @@ class _Ctx:
                 r['gross_score']
         self.closest = {c.hole_number: c for c in game.closest_picks.all()}
         self.hand_presses = list(game.presses.all())
+        # A stored twist only counts while the game plays them.
+        self.twists = ({t.hole_number: t.level for t in game.twists.all()}
+                       if game.twist else {})
 
     def par(self, pid, hole):
         m = self.members.get(pid)
@@ -286,6 +294,15 @@ def _hole_result(ctx: _Ctx, hole: int) -> dict:
                    2: UMBY_POINTS if umby == 2 else 0}
         out.update(s1=won[1], s2=won[2], umby=bool(umby),
                    umby_side=umby, diff=won[1] - won[2])
+    # Twist: whichever side wins the points wins them multiplied. Everything
+    # downstream (the match, presses, money) reads these figures, so the
+    # multiplier lives here and nowhere else.
+    mult = TWIST_MULT.get(ctx.twists.get(hole, 0), 1)
+    out['twist_level'] = ctx.twists.get(hole, 0)
+    out['mult'] = mult
+    if out['settled'] and mult > 1:
+        out.update(s1=out['s1'] * mult, s2=out['s2'] * mult,
+                   diff=out['diff'] * mult)
     return out
 
 
@@ -319,6 +336,8 @@ def _walk(ctx: _Ctx) -> dict:
     run = []
     live_through = -1
     for i, h in enumerate(holes):
+        # Who tees off first: the side leading the match going into the hole.
+        h['leader_before'] = 1 if match > 0 else 2 if match < 0 else None
         if not h['settled']:
             run.append(match)
             h['match'] = match
@@ -403,6 +422,58 @@ def call_press(foursome, side: int):
         raise ScotchRefused('That press is already on.')
     ScotchPress.objects.create(game=game, side=int(side),
                                start_hole=offer['from_hole'])
+    return game
+
+
+def _twist_state(ctx: _Ctx, walked: dict, hole: int) -> dict:
+    """What a hole may do about twisting right now."""
+    g = ctx.game
+    pos = walked['pos_of'].get(hole)
+    if not g.twist or pos is None:
+        return {'on': False}
+    h = walked['holes'][pos]
+    level = ctx.twists.get(hole, 0)
+    leader = h.get('leader_before')
+    trailing = None if leader is None else (2 if leader == 1 else 1)
+    open_ = not h['scored']          # the scores being in closes the hole
+    return {
+        'on': True, 'level': level, 'mult': TWIST_MULT[level],
+        'leader': leader, 'trailing': trailing, 'open': open_,
+        'can_set': open_ and leader is not None,
+    }
+
+
+@transaction.atomic
+def set_twist(foursome, hole: int, level: int):
+    """Set a hole's twist: 0 = none, 1 = ×2 (the trailing side twisted),
+    2 = ×4 (the leading side re-twisted). Chosen directly, like Wolf's call,
+    and changeable until the hole's scores are in. Refused when nobody is
+    trailing — a level match has no side that tees off first."""
+    game = _game(foursome)
+    if not game.twist:
+        raise ScotchRefused('Twists are not on in this match.')
+    ctx = _Ctx(foursome, game)
+    walked = _walk(ctx)
+    hole = int(hole)
+    if hole not in walked['pos_of']:
+        raise ScotchRefused('No such hole.')
+    try:
+        level = int(level)
+    except (TypeError, ValueError):
+        level = -1
+    if level not in TWIST_MULT:
+        raise ScotchRefused('A hole is not twisted, twisted or re-twisted.')
+    st = _twist_state(ctx, walked, hole)
+    if not st['open']:
+        raise ScotchRefused('The scores are in, so the hole can no longer be '
+                            'twisted.')
+    if level > 0 and st['leader'] is None:
+        raise ScotchRefused('The match is level, so nobody is trailing.')
+    if level == 0:
+        ScotchTwist.objects.filter(game=game, hole_number=hole).delete()
+    else:
+        ScotchTwist.objects.update_or_create(
+            game=game, hole_number=hole, defaults={'level': level})
     return game
 
 
@@ -497,7 +568,7 @@ def scotch_summary(foursome) -> dict | None:
             's2': h['s2'] if h['settled'] else None,
             'diff': h['diff'] if h['settled'] else None,
             'match': h['match'] if h['settled'] else None,
-            'umby': h['umby'],
+            'umby': h['umby'], 'mult': h.get('mult', 1),
         })
     names = {pid: m.player for pid, m in ctx.members.items()}
     leader = (1 if walked['match'] > 0 else 2 if walked['match'] < 0 else None)
@@ -506,6 +577,7 @@ def scotch_summary(foursome) -> dict | None:
         'handicap_mode': game.handicap_mode,
         'net_percent': game.net_percent,
         'umby': game.umby, 'stake': float(game.stake or 0),
+        'twist': game.twist,
         'press_mode': game.press_mode, 'auto_press_at': game.auto_press_at,
         'sides': [
             {'side': n, 'label': labels[n],
@@ -541,6 +613,8 @@ def _settings(game) -> list:
     if float(game.stake or 0):
         s = float(game.stake)
         chips.append(f'${s:,.0f} a point' if s == int(s) else f'${s:,.2f} a point')
+    if game.twist:
+        chips.append('Twists')
     chips.append({'off': 'No presses', 'hand': 'Presses by hand',
                   'auto': f'Auto presses at {game.auto_press_at}'}[
                       game.press_mode])
@@ -663,9 +737,11 @@ def scotch_hole_card(foursome, hole: int) -> dict:
         hole_line = {
             's1': h['s1'], 's2': h['s2'], 'diff': h['diff'],
             'umby': h['umby'], 'umby_side': h.get('umby_side'),
+            'mult': h.get('mult', 1),
             'text': (f"{labels[1]} {h['s1']} – {h['s2']} {labels[2]}"
                      + (f" · {labels[1 if h['diff'] > 0 else 2]} "
-                        f"+{abs(h['diff'])}" if h['diff'] else ' · all square')),
+                        f"+{abs(h['diff'])}" if h['diff'] else ' · all square')
+                     + (f" · ×{h['mult']}" if h.get('mult', 1) > 1 else '')),
             'umby_text': (f"UMBY · {labels[h['umby_side']]} TOOK ALL SIX "
                           f"{UMBY_POINTS}" if h['umby'] else ''),
         }
@@ -688,8 +764,26 @@ def scotch_hole_card(foursome, hole: int) -> dict:
                          f"{_ord(order[-1])}, {_stake_text(stake)} a point."),
             }
 
+    tw = _twist_state(ctx, walked, hole)
+    if tw['on']:
+        lead_l = labels.get(tw['leader']) if tw['leader'] else None
+        trail_l = labels.get(tw['trailing']) if tw['trailing'] else None
+        if tw['level'] == 2:
+            tw['text'] = (f"Re-twisted ×4 — {trail_l} twisted, {lead_l} "
+                          f"answered.")
+        elif tw['level'] == 1:
+            tw['text'] = (f"Twisted ×2 by {trail_l}. {lead_l} can re-twist "
+                          f"to ×4 after {trail_l} hits.")
+        elif tw['leader'] is None:
+            tw['text'] = 'Match is level — nobody is trailing to twist.'
+        else:
+            tw['text'] = (f"{lead_l} tees off first. After seeing those "
+                          f"shots, {trail_l} can twist the hole to ×2.")
+        tw['leader_label'] = lead_l
+        tw['trailing_label'] = trail_l
     final = hole == order[-1]
     return {
+        'twist': tw,
         'hole': hole, 'par': par_here, 'label': 'Six Point Scotch',
         'handicap_mode': game.handicap_mode, 'net_percent': game.net_percent,
         'umby_on': game.umby, 'stake': stake, 'press_mode': game.press_mode,

@@ -10080,7 +10080,7 @@ class ScotchSetupView(APIView):
                 handicap_mode=d['handicap_mode'],
                 net_percent=d['net_percent'], umby=d['umby'],
                 stake=d['stake'], press_mode=d['press_mode'],
-                auto_press_at=d['auto_press_at'])
+                auto_press_at=d['auto_press_at'], twist=d['twist'])
         except ValueError as exc:
             return Response({'detail': str(exc)},
                             status=status.HTTP_400_BAD_REQUEST)
@@ -10175,6 +10175,25 @@ class ScotchPressView(APIView):
 
     def delete(self, request, pk):
         return self._go(request, pk, 'take_back_press')
+
+
+class ScotchTwistView(APIView):
+    """POST …/six-point-scotch/twist/ {hole_number, level} — level 0 none,
+    1 twist (×2, the trailing side), 2 re-twist (×4, the leading side)."""
+
+    def post(self, request, pk):
+        foursome = foursome_for_scorer(request.user, pk)
+        hole = request.data.get('hole_number')
+        if not isinstance(hole, int):
+            return Response({'detail': 'hole_number is required.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        from services import six_point_scotch as sps
+        try:
+            sps.set_twist(foursome, hole, request.data.get('level'))
+        except sps.ScotchRefused as exc:
+            return Response({'detail': str(exc)},
+                            status=status.HTTP_400_BAD_REQUEST)
+        return Response(_scotch_answer(foursome, hole))
 
 
 class PokerGolfSetupView(APIView):

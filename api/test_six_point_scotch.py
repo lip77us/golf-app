@@ -116,6 +116,23 @@ class ScotchEndpointTests(TestCase):
             {'side': 1, 'hole_number': 1}, format='json')
         self.assertEqual(bad.status_code, 400)
 
+    def test_a_twist_goes_through_the_endpoint(self):
+        self._setup(twist=True)
+        url = reverse('api-scotch-twist', args=[self.fs.id])
+        # Level match: nobody is trailing.
+        r = self.client.post(url, {'hole_number': 1, 'level': 1}, format='json')
+        self.assertEqual(r.status_code, 400)
+        self._post_hole(1, {'Paul': 4, 'Larry': 4, 'Jim': 5, 'Ryan': 5})
+        self._closest(1, nobody=True)
+        r = self.client.post(url, {'hole_number': 2, 'level': 1}, format='json')
+        self.assertEqual(r.status_code, 200)
+        tw = r.data['six_point_scotch_hole']['twist']
+        self.assertEqual((tw['level'], tw['mult'], tw['trailing']), (1, 2, 2))
+        r = self.client.post(url, {'hole_number': 2, 'level': 7}, format='json')
+        self.assertEqual(r.status_code, 400)
+        r = self.client.post(url, {}, format='json')
+        self.assertEqual(r.status_code, 400)
+
     def test_the_leaderboard_and_foursome_report_it(self):
         self._setup()
         self._post_hole(1, {'Paul': 4, 'Larry': 4, 'Jim': 5, 'Ryan': 5})

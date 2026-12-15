@@ -36,6 +36,7 @@ class _ScotchSetupScreenState extends State<ScotchSetupScreen> {
   String _mode = 'strokes_off';
   int _netPercent = 100;
   bool _umby = true;
+  bool _twist = false;
   String _press = 'off';
   int _autoAt = 6;
   final _stakeCtrl = TextEditingController();
@@ -88,6 +89,7 @@ class _ScotchSetupScreenState extends State<ScotchSetupScreen> {
           _mode = (s['handicap_mode'] as String?) ?? 'strokes_off';
           _netPercent = (s['net_percent'] as num?)?.toInt() ?? 100;
           _umby = s['umby'] as bool? ?? true;
+          _twist = s['twist'] as bool? ?? false;
           _press = (s['press_mode'] as String?) ?? 'off';
           _autoAt = (s['auto_press_at'] as num?)?.toInt() ?? 6;
           final stake = (s['stake'] as num?)?.toDouble() ?? 0;
@@ -135,6 +137,7 @@ class _ScotchSetupScreenState extends State<ScotchSetupScreen> {
             handicapMode: _mode,
             netPercent: _netPercent,
             umby: _umby,
+            twist: _twist,
             stake: double.tryParse(_stakeCtrl.text.trim()) ?? 0,
             pressMode: _press,
             autoPressAt: _autoAt,
@@ -253,6 +256,17 @@ class _ScotchSetupScreenState extends State<ScotchSetupScreen> {
               subtitle: Text('Take all six and the hole pays 12', style: muted),
               value: _umby,
               onChanged: (v) => setState(() => _umby = v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Twist'),
+              subtitle: Text(
+                  'The side leading tees off first. The side behind can twist '
+                  'the hole to ×2 after seeing those shots; the leaders can '
+                  're-twist it to ×4',
+                  style: muted),
+              value: _twist,
+              onChanged: (v) => setState(() => _twist = v),
             ),
           ]),
         ),

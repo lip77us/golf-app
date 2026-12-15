@@ -2283,6 +2283,10 @@ class ScotchGame(models.Model):
     press_mode    = models.CharField(max_length=6, choices=PRESS_MODES,
                                      default='off')
     auto_press_at = models.PositiveSmallIntegerField(default=6)
+    #: Twist / Rack — a single-hole press that multiplies that hole's points.
+    #: The side leading the match tees off first; the trailing side may twist
+    #: (×2) after seeing those shots, and the leader may re-twist (×4).
+    twist         = models.BooleanField(default=False)
 
     def __str__(self):
         return f"Six Point Scotch — {self.foursome}"
@@ -2319,6 +2323,20 @@ class ScotchPress(models.Model):
         constraints = [models.UniqueConstraint(
             fields=['game', 'side', 'start_hole'],
             name='scotch_one_press_a_side_a_hole')]
+
+
+class ScotchTwist(models.Model):
+    """A hole that was twisted: level 1 = ×2 (the trailing side twisted),
+    level 2 = ×4 (the leading side re-twisted). No row = the hole is ×1. What
+    the multiplier does to the points is derived on every read."""
+    game        = models.ForeignKey(ScotchGame, on_delete=models.CASCADE,
+                                    related_name='twists')
+    hole_number = models.PositiveSmallIntegerField()
+    level       = models.PositiveSmallIntegerField(default=1)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=['game', 'hole_number'], name='scotch_one_twist_a_hole')]
 
 
 class LowNetChampionshipConfig(models.Model):

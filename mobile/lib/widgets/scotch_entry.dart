@@ -40,11 +40,15 @@ class ScotchClosestCard extends StatelessWidget {
   final void Function(int? playerId, {required bool nobody})? onPick;
   final VoidCallback? onClear;
 
+  /// Set the hole's twist: 0 none, 1 twist, 2 re-twist. Null hides the chips.
+  final void Function(int level)? onTwist;
+
   const ScotchClosestCard({
     super.key,
     required this.card,
     this.onPick,
     this.onClear,
+    this.onTwist,
   });
 
   @override
@@ -96,8 +100,51 @@ class ScotchClosestCard extends StatelessWidget {
                     : onPick!(null, nobody: true),
           ),
         ]),
+        if (card.twist.on && onTwist != null) _twistSection(),
       ]),
     );
+  }
+
+  /// Twist / re-twist, chosen like Wolf's call: three chips, one picked.
+  Widget _twistSection() {
+    final t = card.twist;
+    final enabled = t.canSet;
+    Widget chip(String label, int level) => _chip(
+          label: label,
+          picked: t.level == level,
+          colour: level == 0 ? Halved.muted : Halved.deepPine,
+          onTap: enabled ? () => onTwist!(level) : null,
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SizedBox(height: 10),
+      Row(children: [
+        const Flexible(
+          child: Text('Twist',
+              style: TextStyle(
+                  color: Halved.deepPine,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700)),
+        ),
+        const SizedBox(width: 6),
+        Text(t.level > 0 ? '· hole is ×${t.mult}' : '· ×2, then ×4',
+            style: const TextStyle(color: Halved.muted, fontSize: 12.5)),
+      ]),
+      const SizedBox(height: 7),
+      Opacity(
+        opacity: enabled || t.level > 0 ? 1 : 0.5,
+        child: Wrap(spacing: 6, runSpacing: 6, children: [
+          chip('No twist', 0),
+          chip('Twist ×2', 1),
+          chip('Re-twist ×4', 2),
+        ]),
+      ),
+      if (t.text.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        Text(t.text,
+            style: const TextStyle(
+                color: Halved.muted, fontSize: 11.5, height: 1.35)),
+      ],
+    ]);
   }
 
   Widget _chip({

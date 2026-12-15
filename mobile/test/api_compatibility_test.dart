@@ -244,6 +244,7 @@ final Map<String, Object Function(Map<String, dynamic>)> _models = {
   'ScotchClosestAnswer': (j) => ScotchClosestAnswer.fromJson(j),
   'ScotchHoleLine': (j) => ScotchHoleLine.fromJson(j),
   'ScotchPressOffer': (j) => ScotchPressOffer.fromJson(j),
+  'ScotchTwist': (j) => ScotchTwist.fromJson(j),
   'ScotchMoney': (j) => ScotchMoney.fromJson(j),
   'ScotchHoleCard': (j) => ScotchHoleCard.fromJson(j),
   'StrokePlayStandingRow': (j) => StrokePlayStandingRow.fromJson(j),
