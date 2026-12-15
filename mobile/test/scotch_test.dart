@@ -58,6 +58,7 @@ ScotchHoleCard _twistCard({int level = 0, bool canSet = true}) {
 }
 
 void main() {
+  _setupGuards();
   group('twist', () {
     test('the card parses it, and an older server means off', () {
       expect(_twistCard(level: 2).twist.mult, 4);
@@ -254,5 +255,13 @@ void main() {
           width: 320);
       expect(t.takeException(), isNull);
     });
+  });
+}
+
+void _setupGuards() {
+  test('the setup uses the shared stake control and needs a choice', () {
+    final src = File('lib/screens/scotch_setup_screen.dart').readAsStringSync();
+    expect(src, contains('StakeField('));
+    expect(src, contains('_stakeOk || _wasConfigured'));
   });
 }

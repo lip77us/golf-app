@@ -7,7 +7,6 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../api/models.dart';
@@ -17,6 +16,7 @@ import '../theme/halved_brand.dart';
 import '../widgets/error_view.dart';
 import '../widgets/handicap_mode_selector.dart';
 import '../widgets/section_card.dart';
+import '../widgets/stake_field.dart';
 import '../widgets/team_splitter_4.dart';
 
 class ScotchSetupScreen extends StatefulWidget {
@@ -37,6 +37,8 @@ class _ScotchSetupScreenState extends State<ScotchSetupScreen> {
   int _netPercent = 100;
   bool _umby = true;
   bool _twist = false;
+  bool _stakeOk = false;
+  bool _wasConfigured = false;
   String _press = 'off';
   int _autoAt = 6;
   final _stakeCtrl = TextEditingController();
@@ -86,6 +88,7 @@ class _ScotchSetupScreenState extends State<ScotchSetupScreen> {
         final s = await client.getScotchSummary(widget.foursomeId);
         if (s.isNotEmpty) {
           _editing = true;
+          _wasConfigured = true;
           _mode = (s['handicap_mode'] as String?) ?? 'strokes_off';
           _netPercent = (s['net_percent'] as num?)?.toInt() ?? 100;
           _umby = s['umby'] as bool? ?? true;
@@ -120,7 +123,10 @@ class _ScotchSetupScreenState extends State<ScotchSetupScreen> {
     }
   }
 
-  bool get _valid => _members.length == 4 && _ordered.length == 4;
+  bool get _valid =>
+      _members.length == 4 &&
+      _ordered.length == 4 &&
+      (_stakeOk || _wasConfigured);
 
   Future<void> _save() async {
     if (!_valid) return;
@@ -278,29 +284,15 @@ class _ScotchSetupScreenState extends State<ScotchSetupScreen> {
           onPercentChanged: (p) => setState(() => _netPercent = p),
         ),
         const SizedBox(height: 12),
-        SectionCard(
-          title: 'Stake',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Per point — each golfer wins or loses it. Leave it blank to '
-                'play for fun.', style: muted),
-            const SizedBox(height: 10),
-            SizedBox(
-              width: 180,
-              child: TextField(
-                controller: _stakeCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                ],
-                decoration: const InputDecoration(
-                    labelText: 'Per point',
-                    prefixText: '\$ ',
-                    border: OutlineInputBorder(),
-                    isDense: true),
-              ),
-            ),
-          ]),
+        // The shared stake control: a value per point, or the "Play for fun"
+        // box — one of the two has to be chosen before Save enables, like
+        // every other game.
+        StakeField(
+          controller: _stakeCtrl,
+          label: 'Value per point',
+          helpText: 'Each golfer wins or loses this much per point the match '
+              'is won by.',
+          onChanged: (v) => setState(() => _stakeOk = v),
         ),
         const SizedBox(height: 12),
         SectionCard(
