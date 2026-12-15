@@ -13705,7 +13705,15 @@ default). A hole settles on the difference; money is a stake per point per golfe
   the Umby (`services/live_activity_scotch_push.py`, to all four, second person for the taker),
   fired once via `ScotchGame.announced` (NULL = baseline, `games/0116`).
   Tests `scoring/tests/test_live_activity_scotch.py`. Not seen on a device.
-- **Not built:** a receipt formatter and the web watch page.
+- **Receipt + watch page (built 15 Dec 2026):** `services/receipt_games.py` registers summary row
+  (`PL/LS 16 – 9 JM/RH · PL/LS +7 · 1 Umby`), stake (`$2 a point`), a by-hole detail (points,
+  Umby by name, each press) and a for-fun result for it. The watch page is a row in
+  `_SIMPLE_GAME_SPECS` (`figure: match`, `money: net`, new `signed` flag → `+12 pts` / `−12 pts`).
+  **Tilt has no watch page or receipt formatter** (falls back to the generic receipt row).
+- **Guides:** `website/games/tilt/` and `website/games/six-point-scotch/`, plus both on the hub
+  and in Find your game (hand-merged into the live files — the designer's exports predate the
+  Get-the-app campaign links). **Publish only when the build with the games is live**
+  (`cd website && ./build-zip.sh && npx wrangler deploy`); committed, NOT deployed.
 - Tests: `scoring/tests/test_six_point_scotch.py`, `api/test_six_point_scotch.py`,
   `mobile/test/scotch_test.dart` (fixtures `REGEN_SCOTCH_FIXTURES=1`).
 

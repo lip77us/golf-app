@@ -343,6 +343,19 @@ def _settled_round(game):
             sc[0 if h <= 5 else h % 3] = (ids[0 if h <= 5 else h % 3], 3)
             submit_hole(fs, h, sc)
         calculate_rabbit(fs) if game == 'rabbit' else calculate_survivor(fs)
+    elif game == 'six_point_scotch':
+        from services.six_point_scotch import (pick_closest,
+                                               setup_six_point_scotch)
+        fs = make_foursome(rnd, [('A', 0), ('B', 0), ('C', 0), ('D', 0)])
+        ids = [m.player_id for m in fs.memberships.all()]
+        setup_six_point_scotch(fs, ids[:2], ids[2:], handicap_mode='gross',
+                               umby=True, stake=2, press_mode='off')
+        for h in range(1, 19):
+            par = fs.memberships.first().tee.hole(h)['par']
+            sc = [(ids[0], par - 1 if h == 3 else par), (ids[1], par),
+                  (ids[2], par + 1), (ids[3], par + 1)]
+            submit_hole(fs, h, sc)
+            pick_closest(fs, h, ids[0] if h == 3 else None, nobody=h != 3)
     elif game == 'wolf':
         # A wolf hole needs a DECISION as well as scores — without one there
         # is no side, so the summary reports no result and the detail has
@@ -754,3 +767,49 @@ class DetailContentTests(TestCase):
         self.assertTrue(any('lone' in v for v in rows.values()), rows)
         self.assertTrue(all(v.split(' · ')[-1] in ('wolf', 'field', 'halved')
                             for v in rows.values()), rows)
+
+
+class ScotchReceiptTests(TestCase):
+    def setUp(self):
+        self.rnd = _settled_round('six_point_scotch')
+        self.names = {}
+
+    def test_the_summary_row_says_who_won_and_the_umby(self):
+        rows = rg.scotch_summary_rows(self.rnd, {}, self.names)
+        self.assertEqual(len(rows), 1)
+        text = rows[0][1]
+        self.assertIn('A/B', text)                          # sides by initials
+        self.assertIn('1 Umby', text)
+        self.assertIn('+', text)
+
+    def test_the_stake_is_per_point(self):
+        self.assertEqual(rg.scotch_stake(self.rnd), '$2 a point')
+
+    def test_the_detail_lists_every_scored_hole_and_names_the_umby(self):
+        secs = rg.scotch_detail(self.rnd, {}, self.names)
+        rows = secs[0]['rows']
+        self.assertEqual(len(rows), 18)
+        self.assertIn('Umby', dict(rows)['Hole 3'])
+
+    def test_results_say_won_or_lost_by(self):
+        ids = [m.player_id for fs in self.rnd.foursomes.all()
+               for m in fs.memberships.all()]
+        res = rg.scotch_results(self.rnd, set(ids))
+        self.assertEqual(sorted(t for t, _ in res.values()).count(
+            res[ids[0]][0]), 2)
+        self.assertEqual(res[ids[0]][1], 'up')
+        self.assertEqual(res[ids[3]][1], 'dn')
+
+    def test_it_registers_everywhere_a_receipt_reads(self):
+        for reg in (rg.GAME_SUMMARY, rg.GAME_STAKE, rg.GAME_DETAIL,
+                    rg.GAME_RESULT):
+            self.assertIn('six_point_scotch', reg)
+
+    def test_the_whole_receipt_builds_with_the_long_form(self):
+        from services.receipt_build import build_round_receipt
+        self.rnd.status = 'complete'
+        self.rnd.save(update_fields=['status'])
+        r = build_round_receipt(self.rnd)
+        self.assertIsNotNone(r)
+        games = r.payload.get('webGames') or r.payload.get('games')
+        self.assertTrue(any('Scotch' in str(g) for g in games), games)

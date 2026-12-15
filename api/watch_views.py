@@ -2080,6 +2080,22 @@ _SIMPLE_GAME_SPECS = {
         'money'   : 'money',
         'blurb'   : 'Hold the honor and score a point every hole you keep it.',
     },
+    # Six Point Scotch: the figure is the golfer's side's running match
+    # difference in points (signed — behind reads `−7 pts`), and the money is
+    # points × stake, each golfer winning or losing it.
+    'six_point_scotch': {
+        'label'   : 'Six Point Scotch',
+        'module'  : 'services.six_point_scotch',
+        'fn'      : 'scotch_summary',
+        'game'    : 'six_point_scotch',
+        'figure'  : 'match',
+        'unit'    : 'pts',
+        'unit_one': 'pt',
+        'signed'  : True,
+        'money'   : 'net',
+        'blurb'   : 'Six points a hole: low ball, low total, closest to the '
+                    'pin and a natural birdie. Ties cancel; all six pays 12.',
+    },
     'spots': {
         'label'   : 'Spots',
         'module'  : 'services.spots',
@@ -2152,6 +2168,11 @@ def _figure_text(value, spec) -> str:
     """
     if value is None or value == '':
         return ''
+    if spec.get('signed') and isinstance(value, (int, float)):
+        one = spec.get('unit_one') or spec.get('unit') or ''
+        sign = '+' if value > 0 else '−' if value < 0 else ''
+        unit = one if abs(value) == 1 else (spec.get('unit') or '')
+        return f'{sign}{abs(value):g} {unit}'.strip()
     unit = spec.get('unit') or ''
     if not unit:
         return str(value)

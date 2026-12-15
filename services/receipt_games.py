@@ -1522,3 +1522,108 @@ GAME_RESULT['wolf'] = wolf_results
 GAME_RESULT['skins'] = skins_results
 GAME_RESULT['rabbit'] = rabbit_results
 GAME_RESULT['survivor'] = survivor_results
+
+
+# ---------------------------------------------------------------------------
+# Six Point Scotch
+# ---------------------------------------------------------------------------
+
+def _scotch_sides(s: dict) -> dict:
+    return {x['side']: x['label'] for x in s['sides']}
+
+
+def _scotch_standing(s: dict) -> str:
+    m = s.get('match') or 0
+    labels = _scotch_sides(s)
+    if not m:
+        return 'all square'
+    return f'{labels[1 if m > 0 else 2]} +{abs(m)}'
+
+
+def scotch_summary_rows(round_obj, entry, names):
+    """One row a foursome: who won the match and by how many points."""
+    from services.six_point_scotch import scotch_summary
+    rows = []
+    for fs in _foursomes(round_obj):
+        s = scotch_summary(fs)
+        if not s:
+            continue
+        labels = _scotch_sides(s)
+        pts = s.get('points') or {}
+        a, b = pts.get('1', pts.get(1, 0)), pts.get('2', pts.get(2, 0))
+        text = f'{labels[1]} {a} – {b} {labels[2]} · {_scotch_standing(s)}'
+        if s.get('umbys'):
+            n = len(s['umbys'])
+            text += f' · {n} Umby' if n == 1 else f' · {n} Umbys'
+        presses = len(s.get('presses') or [])
+        if presses:
+            text += f' · {presses} press' if presses == 1 else f' · {presses} presses'
+        rows.append(['Six Point Scotch', text])
+    return rows
+
+
+def scotch_stake(round_obj) -> str:
+    from services.six_point_scotch import scotch_summary
+    for fs in _foursomes(round_obj):
+        stake = float((scotch_summary(fs) or {}).get('stake') or 0)
+        if stake:
+            return f'{money(stake)} a point'
+    return ''
+
+
+def scotch_detail(round_obj, entry, names):
+    """Every hole that scored: the points each side took, the running match,
+    and the Umby by name. Then each press with where it stands."""
+    from services.six_point_scotch import scotch_summary
+    foursomes = _foursomes(round_obj)
+    multi = len(foursomes) > 1
+    out = []
+    for fs in foursomes:
+        s = scotch_summary(fs)
+        if not s:
+            continue
+        labels = _scotch_sides(s)
+        rows = []
+        for h in (s.get('holes') or []):
+            if not h.get('settled'):
+                continue
+            a, b = h['s1'], h['s2']
+            mark = ' · Umby' if h.get('umby') else ''
+            m = h.get('match') or 0
+            after = 'all square' if not m else f'{labels[1 if m > 0 else 2]} +{abs(m)}'
+            rows.append([f'Hole {h["hole"]}', f'{a}–{b}{mark} · {after}'])
+        for p in (s.get('presses') or []):
+            d = p.get('diff') or 0
+            where = ('all square' if not d
+                     else f'{labels[1 if d > 0 else 2]} +{abs(d)}')
+            rows.append([f'{p["label"]} press',
+                         f'from hole {p["from_hole"]} · {where}'])
+        out += _ssec(_label(fs, 'Six Point Scotch · by hole', multi), rows)
+    return out
+
+
+def scotch_results(round_obj, player_ids) -> dict:
+    """Each golfer's side and where the match stands — for a round played for
+    fun, where no figure is money."""
+    from services.six_point_scotch import scotch_summary
+    out = {}
+    for fs in _foursomes(round_obj):
+        s = scotch_summary(fs)
+        if not s:
+            continue
+        m = s.get('match') or 0
+        for p in s['players']:
+            if p['player_id'] not in player_ids:
+                continue
+            mine = (m if p['side'] == 1 else -m)
+            text = 'level' if not mine else (
+                f'{"won" if mine > 0 else "lost"} by {abs(mine)}')
+            out[p['player_id']] = (text, 'up' if mine > 0 else
+                                   'dn' if mine < 0 else 'ev')
+    return out
+
+
+GAME_SUMMARY['six_point_scotch'] = scotch_summary_rows
+GAME_STAKE['six_point_scotch'] = scotch_stake
+GAME_DETAIL['six_point_scotch'] = scotch_detail
+GAME_RESULT['six_point_scotch'] = scotch_results

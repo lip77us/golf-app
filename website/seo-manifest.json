@@ -50,9 +50,9 @@
   "modified": "2026-12-07"
  },
  "games/find-a-game/index.html": {
-  "hash": "d40ca34584664f10",
+  "hash": "53d427662c4bfa22",
   "published": "2026-11-24",
-  "modified": "2026-12-12"
+  "modified": "2026-12-15"
  },
  "games/fourball/index.html": {
   "hash": "347c3f8f232a80b6",
@@ -70,9 +70,9 @@
   "modified": "2026-12-07"
  },
  "games/index.html": {
-  "hash": "4d0f54af6f7f3d40",
+  "hash": "c48c05dd1f33b860",
   "published": "2026-09-13",
-  "modified": "2026-12-09"
+  "modified": "2026-12-15"
  },
  "games/irish-rumble/index.html": {
   "hash": "5453e2563d25be57",
@@ -154,6 +154,11 @@
   "published": "2026-11-24",
   "modified": "2026-12-03"
  },
+ "games/six-point-scotch/index.html": {
+  "hash": "29d368d6d82cc160",
+  "published": "2026-12-15",
+  "modified": "2026-12-15"
+ },
  "games/sixes/index.html": {
   "hash": "742e0c9c9a976d3f",
   "published": "2026-10-09",
@@ -183,6 +188,11 @@
   "hash": "c466c4d4cc47ee8b",
   "published": "2026-09-13",
   "modified": "2026-12-03"
+ },
+ "games/tilt/index.html": {
+  "hash": "d49bdb9f16d0b26b",
+  "published": "2026-12-15",
+  "modified": "2026-12-15"
  },
  "games/triple-cup/index.html": {
   "hash": "b9365dd1bcdc45db",

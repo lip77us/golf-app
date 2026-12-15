@@ -53,6 +53,8 @@ class SpecTableTests(TestCase):
         """
         import importlib
         for key, spec in _SIMPLE_GAME_SPECS.items():
+            if key == 'six_point_scotch':
+                continue          # four golfers and sides — ScotchWatchTests
             with self.subTest(game=key):
                 self._setup(key)
                 submit_hole(self.fs, 1, [
@@ -236,3 +238,48 @@ class MoneyFormattingTests(TestCase):
         # A record label has no unit at all.
         self.assertEqual(_figure_text('3-2-1', {'unit': ''}), '3-2-1')
         self.assertEqual(_figure_text(None, spec), '')
+
+
+class ScotchWatchTests(TestCase):
+    """Six Point Scotch joins the table: four golfers, two sides."""
+
+    def setUp(self):
+        from services.six_point_scotch import (pick_closest,
+                                               setup_six_point_scotch)
+        self.tee = make_tee(holes=DEFAULT_HOLES)
+        self.round = make_round(course=self.tee.course,
+                                active_games=['six_point_scotch'])
+        self.fs = make_foursome(
+            self.round, [('Ann', 0), ('Bea', 0), ('Cal', 0), ('Dee', 0)],
+            tee=self.tee)
+        self.ids = [m.player_id for m in self.fs.memberships.all()]
+        setup_six_point_scotch(self.fs, self.ids[:2], self.ids[2:],
+                               handicap_mode='gross', stake=2)
+        par = DEFAULT_HOLES[0]['par']
+        submit_hole(self.fs, 1, [(self.ids[0], par - 1), (self.ids[1], par),
+                                 (self.ids[2], par + 1), (self.ids[3], par + 1)])
+        pick_closest(self.fs, 1, self.ids[0])
+
+    def test_the_spec_names_fields_the_summary_emits(self):
+        spec = _SIMPLE_GAME_SPECS['six_point_scotch']
+        from services.six_point_scotch import scotch_summary
+        row = scotch_summary(self.fs)['players'][0]
+        self.assertIn(spec['figure'], row)
+        self.assertIn(spec['money'], row)
+
+    def test_the_card_shows_signed_points_and_money(self):
+        card = _simple_group_card(self.fs,
+                                  _SIMPLE_GAME_SPECS['six_point_scotch'])
+        rows = {r['name']: r for r in card['rows']}
+        self.assertEqual(rows['Ann']['figure_text'], '+12 pts')
+        self.assertEqual(rows['Cal']['figure_text'], '−12 pts')
+        self.assertEqual(rows['Ann']['money'], 24.0)
+        self.assertEqual(rows['Cal']['money'], -24.0)
+
+    def test_the_watch_page_renders_a_tab_for_it(self):
+        from django.urls import reverse
+        r = self.client.get(f'/watch/{self.round.watch_token}/'
+                            '?view=six_point_scotch')
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'Six Point Scotch')
+        self.assertContains(r, '+12 pts')
