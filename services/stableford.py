@@ -160,6 +160,17 @@ def _build_stableford_totals(round_obj, *, mode=None, net_pct=None,
     def _points(diff):
         return points_fn(diff)
 
+    # Strokes-off-low (Tilt only; Stableford itself offers net/gross): each
+    # golfer plays off the lowest playing handicap IN HIS OWN FOURSOME, scaled
+    # by the allowance, spread by that tee's stroke index.
+    so_low = {}
+    if mode == 'strokes_off':
+        for fs in foursomes:
+            real = [m for m in fs.memberships.all()
+                    if m.player_id in membership_map]
+            so_low[fs.pk] = min((m.playing_handicap or 0 for m in real),
+                                default=0)
+
     qs = (
         HoleScore.objects
         .filter(foursome__round=round_obj, player__is_phantom=False)
@@ -184,6 +195,16 @@ def _build_stableford_totals(round_obj, *, mode=None, net_pct=None,
             par = None
             if m.tee_id is not None:
                 par = m.tee.hole(hole).get('par')
+        elif mode == 'strokes_off':
+            if m.tee_id is None:
+                continue
+            hole_info = m.tee.hole(hole)
+            par = hole_info.get('par')
+            so_diff = round_half_up(
+                max(0, (m.playing_handicap or 0) - so_low.get(m.foursome_id, 0))
+                * (net_pct or 100) / 100)
+            strokes_this = strokes_fns[m.foursome_id](so_diff, m.tee, hole)
+            adjusted = hs['gross_score'] - strokes_this
         else:  # net (with %)
             if m.tee_id is None:
                 continue

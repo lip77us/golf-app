@@ -2212,10 +2212,11 @@ class StablefordSetupSerializer(serializers.Serializer):
 
 
 class TiltSetupSerializer(serializers.Serializer):
-    """POST /api/rounds/{id}/tilt/setup/ — Net% or Gross (no Strokes-Off) and
+    """POST /api/rounds/{id}/tilt/setup/ — Net%, Gross or Strokes-Off-Low and
     the standard pool. The points table is fixed, so it is not a field."""
-    handicap_mode = serializers.ChoiceField(choices=['net', 'gross'],
-                                            default='net')
+    handicap_mode = serializers.ChoiceField(
+                        choices=['net', 'gross', 'strokes_off'],
+                        default='net')
     net_percent   = serializers.IntegerField(min_value=0, max_value=200,
                                              default=100)
     entry_fee     = serializers.DecimalField(max_digits=8, decimal_places=2,

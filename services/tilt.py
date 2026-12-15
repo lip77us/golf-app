@@ -309,9 +309,15 @@ def tilt_hole_card(foursome, hole: int) -> dict:
     strokes_fn = make_strokes_fn(foursome)
     pos = order.index(hole) if hole in order else 0
 
+    so_low = min((m.playing_handicap or 0 for m in members), default=0)
+
     def _strokes(m):
         if gross_game or m.tee_id is None:
             return 0
+        if mode == 'strokes_off':
+            eff = round_half_up(
+                max(0, (m.playing_handicap or 0) - so_low) * npct / 100)
+            return strokes_fn(eff, m.tee, hole)
         eff = round_half_up((m.playing_handicap or 0) * npct / 100)
         return strokes_fn(eff, m.tee, hole)
 

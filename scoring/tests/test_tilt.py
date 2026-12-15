@@ -161,6 +161,37 @@ class NetTests(_Base):
         self.assertEqual(self._row('Dave')['next_mult'], 1)
 
 
+class StrokesOffTests(_Base):
+    """Strokes-off-low: everybody plays off the lowest handicap in the group."""
+    mode = 'strokes_off'
+    handicaps = (18, 10, 0, 0)
+
+    def test_the_low_golfer_plays_scratch_and_others_play_the_difference(self):
+        self._hole(1, (0, 0, 0, 0))
+        # Paul gets 18 off the low (0): a stroke every hole → net birdie.
+        self.assertEqual(self._row('Paul')['holes'][1], 4)
+        self.assertEqual(self._row('Paul')['next_mult'], 2)
+        # Dave gets 10: a stroke on the ten hardest holes only.
+        dave = self._row('Dave')
+        gets = 1 if dave['strokes'].get(1) else 0
+        self.assertEqual(dave['holes'][1], 4 if gets else 2)
+        # The two scratch golfers get nothing.
+        self.assertEqual(self._row('Sam')['holes'][1], 2)
+
+    def test_the_allowance_scales_the_difference(self):
+        self.round.tilt_config.net_percent = 50
+        self.round.tilt_config.save()
+        self._hole(1, (0, 0, 0, 0))
+        # 18 x 50% = 9 strokes: hole 1 (SI 7 on the test tee) still gets one.
+        self.assertTrue(self._row('Paul')['strokes'].get(1))
+
+    def test_the_hole_card_agrees_with_the_standings(self):
+        from services.tilt import tilt_hole_card
+        card = tilt_hole_card(self.fs, 1)
+        paul = next(p for p in card['players'] if p['first'] == 'Paul')
+        self.assertEqual(paul['strokes'], 1)
+
+
 class PoolTests(_Base):
 
     def setUp(self):

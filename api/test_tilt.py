@@ -69,9 +69,11 @@ class TiltEndpointTests(TestCase):
         self.assertFalse(g.data['configured'])
         self.assertEqual(g.data['num_players'], 3)
 
-    def test_a_strokes_off_mode_is_refused(self):
-        self.assertEqual(self._setup(handicap_mode='strokes_off').status_code,
-                         400)
+    def test_strokes_off_is_accepted_and_junk_is_refused(self):
+        r = self._setup(handicap_mode='strokes_off')
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(r.data['handicap_mode'], 'strokes_off')
+        self.assertEqual(self._setup(handicap_mode='bogus').status_code, 400)
 
     def test_the_save_returns_the_card_for_the_hole_just_posted(self):
         self._setup()

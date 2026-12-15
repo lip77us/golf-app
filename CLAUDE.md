@@ -13725,3 +13725,12 @@ default). A hole settles on the difference; money is a stake per point per golfe
 Neither has been seen on a device (both trays and boards were rendered to images with a real
 font). The fixture writers remap player ids STRUCTURALLY — a text replace of `2,` would
 rewrite every other 2 in the file.
+
+### Tilt — strokes off (16 Dec 2026)
+Tilt's handicap is now Net %, Gross **or Strokes-Off-Low** (`TiltSetupSerializer`, both casual and the
+tournament config; the model choices already allowed it). Each golfer plays off the lowest playing
+handicap IN HIS OWN FOURSOME, scaled by the allowance and spread by his tee's stroke index
+(`stableford._build_stableford_totals` gained a `strokes_off` branch only Tilt reaches; the hole
+card's strokes in `tilt.py` follow it). The setup screen's selector now offers it. Tests:
+`StrokesOffTests` in `scoring/tests/test_tilt.py`. Not seen on a device.
+

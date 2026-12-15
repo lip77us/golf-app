@@ -350,7 +350,7 @@ class _TiltSetupScreenState extends State<TiltSetupScreen> {
         HandicapModeSelector(
           mode: _mode,
           netPercent: _netPercent,
-          allowStrokesOff: false,
+          allowStrokesOff: true,
           onModeChanged: (m) => setState(() => _mode = m),
           onPercentChanged: (p) => setState(() => _netPercent = p),
         ),
