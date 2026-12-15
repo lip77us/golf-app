@@ -235,13 +235,23 @@ class _TiltSetupScreenState extends State<TiltSetupScreen> {
     try {
       final rp = context.read<RoundProvider>();
       final client = context.read<AuthProvider>().client;
+      // An entry with no prize amounts pays nobody, and the board then shows
+      // everyone losing their entry. The prizes default to the pot when the
+      // screen opens, but that is read BEFORE the entry is typed, so a fee
+      // entered afterwards leaves them at $0. Fill the standard split rather
+      // than save a pot nobody can win.
+      var amounts = <double>[
+        for (var i = 0; i < _numPayouts; i++)
+          double.tryParse(_payoutCtrls[i].text.trim()) ?? 0.0
+      ];
+      if (_fee > 0 && amounts.every((a) => a <= 0)) {
+        final s = suggestPayouts(_pool.round(), _numPayouts);
+        amounts = [for (var i = 0; i < _numPayouts; i++) s[i].toDouble()];
+      }
       final payouts = <Map<String, dynamic>>[
         if (_fee > 0)
           for (var i = 0; i < _numPayouts; i++)
-            {
-              'place': i + 1,
-              'amount': double.tryParse(_payoutCtrls[i].text.trim()) ?? 0.0
-            },
+            {'place': i + 1, 'amount': amounts[i]},
       ];
       if (widget.tournamentId != null) {
         await client.postTournamentTiltSetup(

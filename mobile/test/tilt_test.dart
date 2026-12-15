@@ -34,6 +34,7 @@ Widget _tray(StrokePlayHoleCard c) => Align(
     );
 
 void main() {
+  _payoutGuard();
   tournamentTests();
   group('the card', () {
     test('it is the Stableford model, labelled Tilt', () {
@@ -217,5 +218,15 @@ void tournamentTests() {
     test('the Scoring step states that every round starts at x1', () {
       expect(src, contains('TiltRuleCard(tournament: true)'));
     });
+  });
+}
+
+void _payoutGuard() {
+  test('saving an entry with no prize amounts fills the standard split', () {
+    final src = File('lib/screens/tilt_setup_screen.dart').readAsStringSync();
+    final at = src.indexOf('Future<void> _save()');
+    final body = src.substring(at, src.indexOf('postTiltSetup', at));
+    expect(body, contains('amounts.every((a) => a <= 0)'));
+    expect(body, contains('suggestPayouts'));
   });
 }
