@@ -13698,8 +13698,14 @@ default). A hole settles on the difference; money is a stake per point per golfe
   returns `six_point_scotch_hole`; closest and press answers return the card + summary.
 - Dart: `ScotchHoleCard`, `widgets/scotch_entry.dart` (closest chips at the top of the hole
   card, side bands, dark tray), `widgets/scotch_board.dart`, `scotch_setup_screen.dart`.
-- **Not built:** the lock-screen card, the Umby push (needs a once-only `announced` record like
-  Annandale's), a receipt formatter, the web watch page, and `hasLiveActivity` is false.
+- **Lock screen + Umby push (built 15 Dec 2026):** `services/live_activity_six_point_scotch.py`
+  is a `match`-kind card (installed builds draw it): headline the running difference in the
+  leader's colour, state `PL/LS LEADS · 17 TO PLAY`, two sides lines with points, footer
+  `$1 a point` + the reader's money; final names who to collect from / pay. The only push is
+  the Umby (`services/live_activity_scotch_push.py`, to all four, second person for the taker),
+  fired once via `ScotchGame.announced` (NULL = baseline, `games/0116`).
+  Tests `scoring/tests/test_live_activity_scotch.py`. Not seen on a device.
+- **Not built:** a receipt formatter and the web watch page.
 - Tests: `scoring/tests/test_six_point_scotch.py`, `api/test_six_point_scotch.py`,
   `mobile/test/scotch_test.dart` (fixtures `REGEN_SCOTCH_FIXTURES=1`).
 

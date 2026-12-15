@@ -2275,6 +2275,8 @@ class ScotchGame(models.Model):
                         default=HandicapMode.STROKES_OFF)
     net_percent   = models.PositiveSmallIntegerField(default=100)
     umby          = models.BooleanField(default=True)
+    #: Umbys already announced — NULL until the first push records a baseline.
+    announced     = models.JSONField(null=True, blank=True, default=None)
     stake         = models.DecimalField(max_digits=8, decimal_places=2,
                                         default=0)
     PRESS_MODES   = [('off', 'Off'), ('hand', 'By hand'), ('auto', 'Auto')]
