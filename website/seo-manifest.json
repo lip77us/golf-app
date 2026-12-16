@@ -50,9 +50,9 @@
   "modified": "2026-12-07"
  },
  "games/find-a-game/index.html": {
-  "hash": "53d427662c4bfa22",
+  "hash": "302900003578e7ea",
   "published": "2026-11-24",
-  "modified": "2026-12-15"
+  "modified": "2026-12-16"
  },
  "games/fourball/index.html": {
   "hash": "347c3f8f232a80b6",
@@ -70,9 +70,9 @@
   "modified": "2026-12-07"
  },
  "games/index.html": {
-  "hash": "c48c05dd1f33b860",
+  "hash": "fc8119dffdb6b99a",
   "published": "2026-09-13",
-  "modified": "2026-12-15"
+  "modified": "2026-12-16"
  },
  "games/irish-rumble/index.html": {
   "hash": "5453e2563d25be57",
@@ -203,6 +203,11 @@
   "hash": "0c755f49e489933c",
   "published": "2026-09-27",
   "modified": "2026-12-03"
+ },
+ "games/wolf-hammer/index.html": {
+  "hash": "b8d2b760d62c5bec",
+  "published": "2026-12-16",
+  "modified": "2026-12-16"
  },
  "games/wolf/index.html": {
   "hash": "db49696c68dc98c5",
