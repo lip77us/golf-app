@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golf_mobile/api/models.dart';
+import 'package:golf_mobile/utils/scotch_standing.dart';
 import 'package:golf_mobile/widgets/scotch_board.dart';
 import 'package:golf_mobile/widgets/scotch_entry.dart';
 
@@ -300,6 +301,35 @@ void _setupGuards() {
       expect(grid, contains('rp.loadScotchHandicap(widget.foursomeId);'));
       expect(prov, contains("r['handicap_mode'] as String?"));
       expect(prov, contains("r['net_percent']"));
+    });
+  });
+
+  group('the standing ribbon says the match from the reader\'s team', () {
+    // hole4_tray: PL/LS (301, 302) lead JM/RH (303, 304) by 20, thru 4.
+    test('the leading team reads positive', () {
+      final st = scotchStanding(_card('hole4_tray'), 301)!;
+      expect(st.standing, 'PL/LS +20');
+      expect(st.figure, 'thru 4');
+      expect(st.side, 1);
+    });
+
+    test('the trailing team reads negative, in its own colour', () {
+      final st = scotchStanding(_card('hole4_tray'), 304)!;
+      expect(st.standing, 'JM/RH \u221220');
+      expect(st.side, 2);
+    });
+
+    test('a watcher sees the leader, signed', () {
+      final st = scotchStanding(_card('hole4_tray'), 999)!;
+      expect(st.standing, 'PL/LS +20');
+      expect(st.side, 1);
+    });
+
+    test('score entry draws it for a Scotch primary', () {
+      final src =
+          File('lib/screens/score_entry_screen.dart').readAsStringSync();
+      expect(src, contains('case GameIds.sixPointScotch:'));
+      expect(src, contains('return _scotchRibbon(rp, me, leaderboard);'));
     });
   });
 }

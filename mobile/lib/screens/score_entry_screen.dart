@@ -33,6 +33,7 @@ import '../utils/sixes_standing.dart';
 import '../utils/stroke_play_standing.dart';
 import '../utils/points_531_standing.dart';
 import '../utils/fourball_standing.dart';
+import '../utils/scotch_standing.dart';
 import '../utils/match_play_standing.dart';
 import '../utils/skins_standing.dart';
 import '../utils/stableford_standing.dart';
@@ -3434,6 +3435,8 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
         return _skinsRibbon(rp, me, leaderboard);
       case GameIds.fourball:
         return _fourballRibbon(rp, me, leaderboard);
+      case GameIds.sixPointScotch:
+        return _scotchRibbon(rp, me, leaderboard);
       case GameIds.tripleCup:
         // **The cup left this screen** (handoff-triple-cup-score-entry, 11
         // Nov 2026): it is on the tray once the hole is in and on the
@@ -3515,6 +3518,21 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
   /// The margin stays NEUTRAL and wears the leader's colour — unlike Vegas,
   /// where the figure had to agree with a money column beside it. Here the
   /// number IS the match, and `2 UP` is what a golfer says out loud.
+  /// Six Point Scotch: the match in points from the reader's own team, in that
+  /// team's colour — `RL/TT −28 · thru 9`. The engine's figure, not re-added.
+  StandingRibbon? _scotchRibbon(
+      RoundProvider rp, int? me, VoidCallback onOpen) {
+    final standing = scotchStanding(_scotchCard(rp), me);
+    if (standing == null) return null;
+    return StandingRibbon(
+      kind: StandingKind.result,
+      standing: standing.standing,
+      standingColor: standing.side == null ? null : sideColour(standing.side!),
+      figure: standing.figure,
+      onOpenLeaderboard: onOpen,
+    );
+  }
+
   StandingRibbon? _fourballRibbon(
       RoundProvider rp, int? me, VoidCallback onOpen) {
     final standing = fourballStanding(rp.fourballSummary, me);
