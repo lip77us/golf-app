@@ -387,6 +387,23 @@ class _WolfScreenState extends State<WolfScreen> with SpotsCaptureMixin {
   /// thing that settles a hole: the sides, the points and the standing all
   /// move, and a second request for them would make the group wait for
   /// figures the server has just computed.
+  final GlobalKey _activeRowKey = GlobalKey();
+
+  /// The call chips sit above the golfer rows and the keypad covers the rows
+  /// below them, so once a call is set the golfer being scored is brought back
+  /// into view (only as far as it has to move).
+  void _revealActiveRow() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final ctx = _activeRowKey.currentContext;
+      if (ctx == null) return;
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+    });
+  }
+
   Future<void> _setDecision(String decision,
       {int? partnerId, int? hole}) async {
     if (_decisionBusy) return;
@@ -403,6 +420,7 @@ class _WolfScreenState extends State<WolfScreen> with SpotsCaptureMixin {
       final rp = context.read<RoundProvider>();
       rp.setWolfSummary(res.summary);
       if (res.hole != null) rp.setWolfHole(res.hole!);
+      _revealActiveRow();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -952,6 +970,7 @@ class _WolfScreenState extends State<WolfScreen> with SpotsCaptureMixin {
 
               // ── Score entry ──
               _HoleScoreCard(
+                activeRowKey: _activeRowKey,
                 skippedIds: _skip.skippedOn(_selectedHole),
                 holeData:   holeData,
                 holeNumber: _selectedHole,
@@ -1427,6 +1446,10 @@ class _HoleScoreCard extends StatelessWidget {
   final WolfHole?        holeInfo;
   final bool             decided;
 
+  /// Marks the golfer being scored so the screen can scroll him back into
+  /// view after the Wolf's call (up in the chips) is set.
+  final GlobalKey?       activeRowKey;
+
   /// Draw the inline picker under the active row. False while the keypad is
   /// up — two full-width score pickers on one screen is one too many — and
   /// true as the fallback for a hole whose card has not arrived.
@@ -1442,6 +1465,7 @@ class _HoleScoreCard extends StatelessWidget {
 
   const _HoleScoreCard({
     this.skippedIds = const {},
+    this.activeRowKey,
     required this.holeData,
     required this.holeNumber,
     required this.players,
@@ -1607,7 +1631,13 @@ class _HoleScoreCard extends StatelessWidget {
               return [
                 RevealOnMount(
                   key: ValueKey('entry-$holeNumber-${m.player.id}'),
-                  child: row),
+                  child: KeyedSubtree(
+                      // One row carries it: the one being edited, else the
+                      // live one (a duplicate GlobalKey would throw).
+                      key: (isEditing || (isHot && editingPlayerId == null))
+                          ? activeRowKey
+                          : null,
+                      child: row)),
               ];
             }
             return [row];

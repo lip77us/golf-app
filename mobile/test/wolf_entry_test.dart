@@ -625,4 +625,19 @@ void main() {
       expect(src, contains('showModalBottomSheet<void>'));
     });
   });
+
+  group('setting the call brings the golfer back into view', () {
+    final src = File('lib/screens/wolf_screen.dart').readAsStringSync();
+
+    test('a saved call reveals the active row', () {
+      final at = src.indexOf('Future<void> _setDecision(');
+      final end = src.indexOf('} catch (e) {', at);
+      expect(src.substring(at, end), contains('_revealActiveRow();'));
+    });
+
+    test('exactly one row carries the key', () {
+      expect(src, contains('activeRowKey: _activeRowKey,'));
+      expect(src, contains('isEditing || (isHot && editingPlayerId == null)'));
+    });
+  });
 }
