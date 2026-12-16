@@ -13748,3 +13748,5 @@ MATCH, not a press. Labels are Twist / Re-twist (Paul: not "Rack"). Tests: `Twis
 `mobile/test/scotch_test.dart`. **Not built:** the lock screen, receipt detail and watch page do not
 mention ×2/×4 (their point figures already include the multiplier). Not seen on a device.
 
+### Six Point Scotch — closest needs par (16 Dec 2026)
+The closest-to-the-pin point is won only if the picked golfer also makes **par or better, gross, on his own tee**. A missed par cancels the point: it goes to nobody (not the other side) and does not carry, and the hole still settles (`cats['closest']` gets `missed: True`, `why: '<Name> missed par'`). Applied in `_hole_result`, so the tray, board, money, lock screen and receipt all follow. The tray label reads `· 1 pt · needs par`; the guide page says so.

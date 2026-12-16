@@ -9,7 +9,7 @@ Two fixed sides of two for all 18 holes (exactly four golfers). A hole pays:
 | Category                            | Points | Won by                              |
 | Low ball                            |   2    | the side with the lower best net    |
 | Low total                           |   2    | the side with the lower two nets    |
-| Closest to the pin in regulation    |   1    | the picked golfer's side (or nobody)|
+| Closest to the pin in regulation    |   1    | the picked golfer's side, if he made par (or nobody)|
 | Birdie                              |   1    | a NATURAL (gross) birdie or better  |
 
 A tied category is **cancelled**: it goes to nobody and does not carry. One side
@@ -270,8 +270,19 @@ def _hole_result(ctx: _Ctx, hole: int) -> dict:
             cats['closest'] = {'winner': None, 'player': None, 'nobody': True,
                                'why': 'nobody on in regulation'}
         else:
-            cats['closest'] = {'winner': ctx.side_of.get(ans.player_id),
-                               'player': ans.player_id, 'nobody': False}
+            # On in regulation is not enough: he must also make par or better
+            # (gross, on his own tee). A missed par voids the point — it does
+            # not pass to anybody else, and it does not carry.
+            par = ctx.par(ans.player_id, hole)
+            g = ctx.gross.get(ans.player_id, {}).get(hole)
+            if par is not None and g is not None and g > par:
+                cats['closest'] = {
+                    'winner': None, 'player': ans.player_id,
+                    'nobody': False, 'missed': True,
+                    'why': f'{_first(ctx, ans.player_id)} missed par'}
+            else:
+                cats['closest'] = {'winner': ctx.side_of.get(ans.player_id),
+                                   'player': ans.player_id, 'nobody': False}
 
     for key, label, pts in CATEGORIES:
         c = cats.get(key)

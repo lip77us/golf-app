@@ -204,7 +204,7 @@ class RulesTests(_Base):
         self.assertEqual(cats['birdie']['reason'], 'no birdie')
 
     def test_a_hole_that_is_not_all_four_is_not_an_umby(self):
-        self.play(1, (-1, 0, 1, 1), closest='Jim')    # Jim takes closest
+        self.play(1, (-1, 0, 0, 1), closest='Jim')    # Jim pars and takes closest
         h = self.hole(1)
         self.assertFalse(h['umby'])
         self.assertEqual((h['s1'], h['s2']), (5, 1))
@@ -226,6 +226,34 @@ class RulesTests(_Base):
         self.assertAlmostEqual(sum(by.values()), 0)
 
 
+class ClosestNeedsParTests(_Base):
+    """On in regulation is not enough: the closest golfer has to make par."""
+
+    def _closest(self, hole=1):
+        return {c['key']: c for c in scotch_hole_card(self.fs, hole)['categories']}['closest']
+
+    def test_a_bogey_voids_the_point(self):
+        self.play(1, (0, 0, 1, 1), closest='Jim')
+        c = self._closest()
+        self.assertTrue(c['cancelled'])
+        self.assertIn('missed par', c['reason'])
+        # Nobody gets it and it settles — it is not left pending.
+        self.assertTrue(self.hole(1)['settled'])
+
+    def test_the_point_goes_to_nobody_not_the_other_side(self):
+        # Paul is closest and bogeys; the other side does not inherit it.
+        self.play(1, (1, 1, 0, 1), closest='Paul')
+        self.assertIsNone(self._closest()['winner'])
+
+    def test_a_par_still_wins_it(self):
+        self.play(1, (0, 1, 1, 1), closest='Paul')
+        self.assertEqual(self._closest()['winner'], 1)
+
+    def test_a_birdie_still_wins_it(self):
+        self.play(1, (-1, 1, 1, 1), closest='Paul')
+        self.assertEqual(self._closest()['winner'], 1)
+
+
 class SettlingTests(_Base):
 
     def test_the_hole_waits_for_closest(self):
@@ -245,7 +273,7 @@ class SettlingTests(_Base):
         self.assertFalse(self.hole(1)['settled'])
 
     def test_picking_again_replaces_and_clearing_unpicks(self):
-        self.play(1, (0, 0, 1, 1), closest='Paul')
+        self.play(1, (0, 0, 0, 1), closest='Paul')
         pick_closest(self.fs, 1, self.pid['Jim'])
         self.assertEqual(self.hole(1)['s2'], 1 + 0)   # Jim's side gets closest
         clear_closest(self.fs, 1)

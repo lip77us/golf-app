@@ -73,7 +73,7 @@ class ScotchClosestCard extends StatelessWidget {
                     fontWeight: FontWeight.w700)),
           ),
           const SizedBox(width: 6),
-          const Text('· 1 pt',
+          const Text('· 1 pt · needs par',
               style: TextStyle(color: Halved.muted, fontSize: 12.5)),
         ]),
         const SizedBox(height: 7),
