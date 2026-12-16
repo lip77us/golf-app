@@ -34,6 +34,7 @@ import '../utils/stroke_play_standing.dart';
 import '../utils/points_531_standing.dart';
 import '../utils/fourball_standing.dart';
 import '../utils/scotch_standing.dart';
+import '../utils/wolf_hammer_standing.dart';
 import '../utils/tilt_standing.dart';
 import '../utils/match_play_standing.dart';
 import '../utils/skins_standing.dart';
@@ -106,6 +107,8 @@ import '../widgets/combo_tee_chip.dart';
 import '../widgets/solo_board.dart';
 import '../widgets/tilt_widgets.dart';
 import '../widgets/scotch_entry.dart';
+import '../widgets/wolf_hammer_entry.dart';
+import '../api/wolf_hammer_models.dart';
 import '../widgets/side_colour.dart';
 import '../widgets/side_header_band.dart';
 import 'share_watch_link_screen.dart';
@@ -231,6 +234,13 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
     final sc6 = _scotchCard(rp);
     if (sc6 != null) {
       final s = sc6.player(m.player.id)?.strokes;
+      if (s != null) return s;
+    }
+
+    // **Wolf Hammer states them for the hole**, off the Hole dot's own mode.
+    final whs = _whCard(rp);
+    if (whs != null) {
+      final s = whs.player(m.player.id)?.strokes;
       if (s != null) return s;
     }
 
@@ -758,6 +768,10 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
     // read it so the per-hole stroke dots reflect the Stableford game, not the
     // round default (which for a casual Stableford round is often gross → no
     // dots at all).
+    if (primary == 'wolf_hammer') {
+      final c = _whCard(rp);
+      if (c != null) return (c.handicapMode, c.netPercent);
+    }
     // Six Point Scotch carries its own mode on its card.
     if (primary == 'six_point_scotch') {
       final c = _scotchCard(rp);
@@ -1001,6 +1015,24 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
         _activeGames(round).contains('annandale_friday')) {
       final ordered = <Membership>[];
       for (final id in af.orderedIds) {
+        final m = members.where((m) => m.player.id == id).firstOrNull;
+        if (m != null) ordered.add(m);
+      }
+      for (final m in members) {
+        if (!ordered.any((o) => o.player.id == m.player.id)) ordered.add(m);
+      }
+      return ordered;
+    }
+
+    // Wolf Hammer: each side together (the Wolf's on top) once the call is
+    // made; before it, the tee order — the Wolf first, then reverse honors.
+    final whCard = context.read<RoundProvider>().wolfHammerHole(_selectedHole);
+    if (whCard != null && _activeGames(round).contains('wolf_hammer')) {
+      final ids = whCard.sides.isNotEmpty
+          ? [for (final n in const [1, 2]) ...?whCard.sides[n]?.ids]
+          : [for (final t in whCard.teeOrder) t.playerId];
+      final ordered = <Membership>[];
+      for (final id in ids) {
         final m = members.where((m) => m.player.id == id).firstOrNull;
         if (m != null) ordered.add(m);
       }
@@ -1797,6 +1829,9 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
         primary == GameIds.tilt ||
         // Six Point Scotch is Fourball's rows and keypad with its own tray.
         primary == GameIds.sixPointScotch ||
+        // Wolf Hammer: the call and the hammer above, the junk checklist and a
+        // dot tray below.
+        primary == GameIds.wolfHammer ||
         // Las Vegas, per `~/Downloads/handoff-vegas-score-entry`.
         primary == GameIds.vegas ||
         // Fourball, per `~/Downloads/handoff-fourball-score-entry`.
@@ -2019,6 +2054,7 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
       _nassauCard(rp) != null ||
       _skinsCard(rp) != null ||
       _scotchCard(rp) != null ||
+      _whCard(rp) != null ||
       _bankerHoleOpen(rp) ||
       _strokePlayCard(rp) != null ||
       _genericTrayRound(rp);
@@ -2416,6 +2452,52 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
 
   /// The hole we have asked the server for; see `_ensureScotchCard`.
   int? _scotchCardAsked;
+
+  // ── Wolf Hammer ──────────────────────────────────────────────────────────
+  int? _whCardAsked;
+  bool _whBusy = false;
+
+  /// Holes whose junk checklist has been closed with Done — the settled tray
+  /// shows from then on. The checklist comes up again with Edit junk.
+  final Set<int> _whJunkDone = {};
+
+  bool _whPrimary(RoundProvider rp) =>
+      _resolvePrimaryFamily(rp.round?.primaryGame, _activeGames(rp.round)) ==
+      GameIds.wolfHammer;
+
+  WolfHammerCard? _whCard(RoundProvider rp) =>
+      _whPrimary(rp) ? rp.wolfHammerHole(_selectedHole) : null;
+
+  /// Without a card for the hole the keypad is not drawn at all, so ask for
+  /// it whenever the hole on screen has none (once per hole).
+  void _ensureWhCard(RoundProvider rp) {
+    if (!_whPrimary(rp)) return;
+    if (rp.wolfHammerHole(_selectedHole) != null) {
+      _whCardAsked = null;
+      return;
+    }
+    if (_whCardAsked == _selectedHole) return;
+    _whCardAsked = _selectedHole;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context
+          .read<RoundProvider>()
+          .loadWolfHammerHole(widget.foursomeId, _selectedHole);
+    });
+  }
+
+  Future<void> _whWrite(Future<String?> Function() call) async {
+    if (_whBusy) return;
+    setState(() => _whBusy = true);
+    final err = await call();
+    if (!mounted) return;
+    setState(() => _whBusy = false);
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+    } else {
+      _revealActiveRow();
+    }
+  }
 
   /// **Make sure the hole on screen has a Six Point Scotch card** — without it
   /// the keypad is not drawn, and a save drops every other hole's card.
@@ -3438,6 +3520,8 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
         return _fourballRibbon(rp, me, leaderboard);
       case GameIds.sixPointScotch:
         return _scotchRibbon(rp, me, leaderboard);
+      case GameIds.wolfHammer:
+        return _wolfHammerRibbon(rp, leaderboard);
       case GameIds.tripleCup:
         // **The cup left this screen** (handoff-triple-cup-score-entry, 11
         // Nov 2026): it is on the tray once the hole is in and on the
@@ -3534,6 +3618,18 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
   /// The margin stays NEUTRAL and wears the leader's colour — unlike Vegas,
   /// where the figure had to agree with a money column beside it. Here the
   /// number IS the match, and `2 UP` is what a golfer says out loud.
+  /// Wolf Hammer: who is up and who is down on the tab.
+  StandingRibbon? _wolfHammerRibbon(RoundProvider rp, VoidCallback onOpen) {
+    final line = wolfHammerStanding(_whCard(rp));
+    if (line == null) return null;
+    return StandingRibbon(
+      kind: StandingKind.result,
+      standing: line,
+      figure: '',
+      onOpenLeaderboard: onOpen,
+    );
+  }
+
   /// Six Point Scotch: the match in points from the reader's own team, in that
   /// team's colour — `RL/TT −28 · thru 9`. The engine's figure, not re-added.
   StandingRibbon? _scotchRibbon(
@@ -4471,6 +4567,15 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
     final scTray =
         scCard != null && fbActive && allDone && _editHotPid == null;
 
+    // **Wolf Hammer.** With the last score in, the junk checklist replaces
+    // the keypad; Done settles the hole into the dark tray.
+    _ensureWhCard(rp);
+    final whCard = _whCard(rp);
+    final whAll =
+        whCard != null && fbActive && allDone && _editHotPid == null;
+    final whJunk = whAll && !_whJunkDone.contains(_selectedHole);
+    final whSettled = whAll && _whJunkDone.contains(_selectedHole);
+
     // **Nassau.** Same tray, and the one whose chips are the whole point:
     // the presses are the sharpest rules in the app, so every bet in play
     // arrives composed by the engine rather than derived here.
@@ -4777,6 +4882,31 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
                 // The pick belongs to a result that is about to change.
                 _bankerTiePick = null;
               }),
+            )
+          else if (whJunk)
+            WolfHammerJunkPanel(
+              card: whCard,
+              busy: _whBusy,
+              onChange: (pid, kinds) => _whWrite(() => rp.wolfHammerJunk(
+                  widget.foursomeId, _selectedHole, pid, kinds)),
+              onDone: () => setState(() => _whJunkDone.add(_selectedHole)),
+            )
+          else if (whSettled)
+            WolfHammerSettledTray(
+              card: whCard,
+              hold: rp.trayResultPending(_selectedHole) ||
+                  _hasRealPending(_selectedHole),
+              onEditJunk: () =>
+                  setState(() => _whJunkDone.remove(_selectedHole)),
+              onPrev: _prevHoleInOrder(rp) == null ? null : _retreat,
+              nextLabel: _nextHoleInOrder(rp) == null
+                  ? 'Finish round'
+                  : 'Hole ${_nextHoleInOrder(rp)}',
+              onNext: rp.submitting
+                  ? null
+                  : (_nextHoleInOrder(rp) == null
+                      ? () => _completeRound(ctx, players, par)
+                      : _advance),
             )
           else if (scTray)
             ScotchHoleTray(
@@ -5094,7 +5224,7 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
             PokerNewCards(
                 summary: rp.pokerGolfSummary!, hole: _selectedHole),
           if (!sixTray && !spTray && !vgTray && !fourTray && !nasTray
-              && !skTray && !scTray && !bkTray && !tcTray && !msTray && !m3Tray && !ptsTray && !soloTray && !swatTray
+              && !skTray && !scTray && !whJunk && !whSettled && !bkTray && !tcTray && !msTray && !m3Tray && !ptsTray && !soloTray && !swatTray
               && !genTray)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
@@ -5474,6 +5604,29 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
                 pokerGreenie: pokerFooter(rp, widget.foursomeId, _selectedHole),
                 aboveRows: _swatCard(rp) != null && _swatCard(rp)!.three
                     ? SwatPhantomCard(card: _swatCard(rp)!)
+                    : _whCard(rp) != null
+                    ? Column(children: [
+                        WolfHammerCallCard(
+                          card: _whCard(rp)!,
+                          busy: _whBusy,
+                          onCall: (call, {int? partnerId}) => _whWrite(() =>
+                              rp.wolfHammerCall(widget.foursomeId,
+                                  _selectedHole, call,
+                                  partnerId: partnerId)),
+                          onLateDot: (m) => _whWrite(() => rp.wolfHammerDot(
+                              widget.foursomeId, _selectedHole, m)),
+                        ),
+                        WolfHammerHammerCard(
+                          card: _whCard(rp)!,
+                          busy: _whBusy,
+                          onAnswer: (a, {int? firstThrower}) => _whWrite(() =>
+                              rp.wolfHammerThrow(widget.foursomeId,
+                                  _selectedHole, a,
+                                  firstThrower: firstThrower)),
+                          onUndo: () => _whWrite(() => rp.wolfHammerUndo(
+                              widget.foursomeId, _selectedHole)),
+                        ),
+                      ])
                     : _scotchCard(rp) != null
                     ? ScotchClosestCard(
                         card: _scotchCard(rp)!,

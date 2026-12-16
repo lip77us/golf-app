@@ -12,6 +12,8 @@ import '../widgets/scorecard_grid.dart';
 import '../widgets/stableford_standings.dart';
 import '../widgets/tilt_board.dart';
 import '../widgets/scotch_board.dart';
+import '../widgets/wolf_hammer_board.dart';
+import '../api/wolf_hammer_models.dart';
 import '../widgets/triple_cup_board.dart';
 import '../widgets/match_panel.dart';
 import '../widgets/solo_board.dart';
@@ -1138,6 +1140,8 @@ class _GameView extends StatelessWidget {
         return _ByGroupView(data: data, builder: _PokerGroupCard.new);
       case 'six_point_scotch':
         return _ByGroupView(data: data, builder: _ScotchGroupCard.new);
+      case 'wolf_hammer':
+        return _ByGroupView(data: data, builder: _WolfHammerGroupCard.new);
       case 'triple_cup': {
         // Float the viewer's own group to the top, then order the rest by tee
         // time; flag the viewer's group so its card can label itself.
@@ -3229,6 +3233,17 @@ class _ScotchGroupCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ScotchBoard(
       summary: (group['summary'] as Map?)?.cast<String, dynamic>() ?? const {});
+}
+
+class _WolfHammerGroupCard extends StatelessWidget {
+  final Map<String, dynamic> group;
+  const _WolfHammerGroupCard({required this.group});
+
+  @override
+  Widget build(BuildContext context) => WolfHammerBoard(
+      foursomeId: (group['foursome_id'] as num).toInt(),
+      summary: WolfHammerSummary.fromJson(
+          (group['summary'] as Map?)?.cast<String, dynamic>() ?? const {}));
 }
 
 class _PokerGroupCard extends StatelessWidget {

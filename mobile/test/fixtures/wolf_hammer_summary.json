@@ -1,0 +1,311 @@
+{
+ "dot_value": 1.0,
+ "handicap_mode": "gross",
+ "holes": [
+  {
+   "call": "partner",
+   "cells": {
+    "17": 6,
+    "18": 6,
+    "19": -6,
+    "20": -6
+   },
+   "hammer": true,
+   "hole": 1,
+   "late": false,
+   "money": {
+    "17": 6.0,
+    "18": 6.0,
+    "19": -6.0,
+    "20": -6.0
+   },
+   "mult": 1,
+   "settled": true,
+   "wolf_id": 17,
+   "wolf_short": "PL"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 2,
+   "late": false,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 18,
+   "wolf_short": "LS"
+  },
+  {
+   "call": "lone",
+   "cells": {
+    "17": -2,
+    "18": -2,
+    "19": 6,
+    "20": -2
+   },
+   "hammer": false,
+   "hole": 3,
+   "late": false,
+   "money": {
+    "17": -2.0,
+    "18": -2.0,
+    "19": 6.0,
+    "20": -2.0
+   },
+   "mult": 2,
+   "settled": true,
+   "wolf_id": 19,
+   "wolf_short": "JM"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 4,
+   "late": false,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 20,
+   "wolf_short": "RH"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 5,
+   "late": false,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 17,
+   "wolf_short": "PL"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 6,
+   "late": false,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 18,
+   "wolf_short": "LS"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 7,
+   "late": false,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 19,
+   "wolf_short": "JM"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 8,
+   "late": false,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 20,
+   "wolf_short": "RH"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 9,
+   "late": false,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 17,
+   "wolf_short": "PL"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 10,
+   "late": false,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 18,
+   "wolf_short": "LS"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 11,
+   "late": false,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 19,
+   "wolf_short": "JM"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 12,
+   "late": false,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 20,
+   "wolf_short": "RH"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 13,
+   "late": false,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 17,
+   "wolf_short": "PL"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 14,
+   "late": false,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 18,
+   "wolf_short": "LS"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 15,
+   "late": false,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 19,
+   "wolf_short": "JM"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 16,
+   "late": true,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 20,
+   "wolf_short": "RH"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 17,
+   "late": true,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 20,
+   "wolf_short": "RH"
+  },
+  {
+   "call": "",
+   "cells": {},
+   "hammer": false,
+   "hole": 18,
+   "late": true,
+   "money": {},
+   "mult": 1,
+   "settled": false,
+   "wolf_id": 20,
+   "wolf_short": "RH"
+  }
+ ],
+ "junk": [
+  "hole",
+  "birdie",
+  "ky",
+  "oj",
+  "dottie",
+  "menage",
+  "greenie",
+  "sandy",
+  "poley",
+  "creekie",
+  "rattler",
+  "offner",
+  "hogan",
+  "junkman",
+  "wasabi",
+  "seve",
+  "adolf",
+  "saddam",
+  "bin_laden"
+ ],
+ "net_percent": 100,
+ "order": [
+  17,
+  18,
+  19,
+  20
+ ],
+ "players": [
+  {
+   "dots": 4,
+   "first": "Paul",
+   "name": "Paul Lipkin",
+   "net": 4.0,
+   "player_id": 17,
+   "short": "PL"
+  },
+  {
+   "dots": 4,
+   "first": "Larry",
+   "name": "Larry Stone",
+   "net": 4.0,
+   "player_id": 18,
+   "short": "LS"
+  },
+  {
+   "dots": 0,
+   "first": "Jim",
+   "name": "Jim Moran",
+   "net": 0.0,
+   "player_id": 19,
+   "short": "JM"
+  },
+  {
+   "dots": -8,
+   "first": "Ryan",
+   "name": "Ryan Hale",
+   "net": -8.0,
+   "player_id": 20,
+   "short": "RH"
+  }
+ ],
+ "settings": [
+  "Gross",
+  "$1 a dot",
+  "19 junk in play"
+ ],
+ "status": "in_progress",
+ "thru": 2
+}

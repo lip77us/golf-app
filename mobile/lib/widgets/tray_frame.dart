@@ -54,6 +54,10 @@ class TrayFrame extends StatelessWidget {
   /// added here.
   final String nextLabel;
 
+  /// The underlined action at the top right. Most games edit scores; Wolf
+  /// Hammer's settled tray reopens the junk checklist instead.
+  final String editLabel;
+
   const TrayFrame({
     super.key,
     required this.label,
@@ -61,6 +65,7 @@ class TrayFrame extends StatelessWidget {
     required this.blocks,
     required this.nextLabel,
     this.picking = false,
+    this.editLabel = 'Edit scores',
     this.onPrev,
     this.onNext,
   });
@@ -97,7 +102,7 @@ class TrayFrame extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                   child: Text(
-                    picking ? 'Done' : 'Edit scores',
+                    picking ? 'Done' : editLabel,
                     style: Halved.body(color: Colors.white, weight: FontWeight.w700)
                         .copyWith(
                             fontSize: 12.5,

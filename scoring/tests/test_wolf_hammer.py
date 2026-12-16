@@ -136,6 +136,13 @@ class HoleDotAndMoneyTests(_Base):
         self.assertEqual(m[str(self.pid['Larry'])], 2.0)
         self.assertEqual(sum(m.values()), 0)
 
+    def test_the_result_line_says_the_dot_without_a_sign(self):
+        self.call(1, 'partner', 'Larry')
+        self.play(1, (-1, 1, 1, 1))
+        t = self.card(1)['result']['text']
+        self.assertIn('$1 a dot', t)
+        self.assertNotIn('+$1', t)
+
     def test_partners_share_dots(self):
         # Both partners birdie: Hole 1 + 2 birdies + Dottie Pepper = 4 dots.
         self.call(1, 'partner', 'Larry')
@@ -231,6 +238,22 @@ class HammerTests(_Base):
         h = self.card(1)['hammer']
         self.assertEqual(h['riding'], 0)
         self.assertTrue(h['needs_first'])
+
+
+class TheTabOnTheCardTests(_Base):
+    junk = NO_RAMBO
+
+    def test_it_is_best_first_and_sums_to_zero(self):
+        self.call(1, 'blind')
+        self.play(1, (-1, 1, 1, 1))
+        tab = self.card(1)['tab']
+        self.assertEqual(tab[0]['first'], 'Paul')
+        self.assertAlmostEqual(sum(t['running'] for t in tab), 0)
+
+    def test_an_unsettled_hole_reports_the_tab_before_it(self):
+        self.call(1, 'blind')
+        self.play(1, (-1, 1, 1, 1))
+        self.assertEqual(self.card(2)['tab'][0]['running'], 24.0)
 
 
 class JunkTests(_Base):
@@ -374,3 +397,40 @@ class ZeroSumTests(_Base):
         self.assertAlmostEqual(sum(net_by_player(self.fs).values()), 0)
         s = wolf_hammer_summary(self.fs)
         self.assertAlmostEqual(sum(p['net'] for p in s['players']), 0)
+
+
+class FixtureWriter(_Base):
+    """`REGEN_WH_FIXTURES=1` rewrites the JSON the Dart tests draw. Real engine
+    output, so the app is tested against what the server sends."""
+    junk = NO_RAMBO
+
+    def test_write(self):
+        import json
+        import os
+        import pathlib
+        if not os.environ.get('REGEN_WH_FIXTURES'):
+            self.skipTest('set REGEN_WH_FIXTURES=1 to rewrite')
+        out = pathlib.Path(__file__).resolve().parents[2] / \
+            'mobile' / 'test' / 'fixtures'
+
+        def dump(name, data):
+            (out / f'wolf_hammer_{name}.json').write_text(
+                json.dumps(data, indent=1, sort_keys=True, default=str) + '\n')
+
+        # Hole 1: Paul (Wolf) took Larry; Larry's side threw, Jim/Ryan took.
+        self.call(1, 'partner', 'Larry')
+        hammer_answer(self.fs, 1, 'take', first_thrower=1)
+        dump('hole1_mid', self.card(1))
+        # Complete it: Paul a birdie, a sandy for Paul, Adolf for Jim.
+        self.play(1, (-1, 1, 1, 1))
+        tick_junk(self.fs, 1, self.pid['Paul'], ['sandy'])
+        tick_junk(self.fs, 1, self.pid['Jim'], ['adolf'])
+        dump('hole1_settled', self.card(1))
+        # Hole 2: scored, no call yet.
+        self.play(2, (0, 0, 1, 1))
+        dump('hole2_needs_call', self.card(2))
+        # Hole 3: a par 3 — lone Wolf (Jim).
+        self.call(3, 'lone')
+        self.play(3, (1, 1, 0, 1))
+        dump('hole3_lone', self.card(3))
+        dump('summary', wolf_hammer_summary(self.fs))

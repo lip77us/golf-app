@@ -332,6 +332,9 @@ class WolfHammerCard {
   final int signed;
   final String resultText;
   final List<WhMoneyRow> money;
+
+  /// The tab through this hole, best first (before it, until it settles).
+  final List<({int playerId, String first, double running})> tab;
   final bool scored;
   final bool settled;
   final bool needsCall;
@@ -361,6 +364,7 @@ class WolfHammerCard {
     required this.signed,
     required this.resultText,
     required this.money,
+    required this.tab,
     required this.scored,
     required this.settled,
     required this.needsCall,
@@ -422,6 +426,14 @@ class WolfHammerCard {
       signed: _i(j['signed']),
       resultText: _s(result['text']),
       money: [for (final r in _l(result['money'])) WhMoneyRow.fromJson(r)],
+      tab: [
+        for (final t in _l(j['tab']))
+          (
+            playerId: _i(t['player_id']),
+            first: _s(t['first']),
+            running: _d(t['running'])
+          )
+      ],
       scored: j['scored'] as bool? ?? false,
       settled: j['settled'] as bool? ?? false,
       needsCall: j['needs_call'] as bool? ?? false,

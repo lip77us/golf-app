@@ -1,0 +1,563 @@
+{
+ "call": {
+  "is_set": false,
+  "late_mult": 1,
+  "mult": 1,
+  "partner_id": null,
+  "prices": {
+   "blind": 4.0,
+   "drive": 3.0,
+   "lone": 2.0,
+   "partner": 1.0
+  },
+  "text": "Larry is Wolf \u00b7 tees first \u00b7 then Jim, Ryan, Paul",
+  "total_mult": 1,
+  "value": ""
+ },
+ "catalogue": [
+  {
+   "kind": "c",
+   "label": "Hole",
+   "rule": "Lowest score on the hole wins a dot. Strokes off or gross is set before the round. A tie is no dot.",
+   "slug": "hole"
+  },
+  {
+   "kind": "c",
+   "label": "Birdie",
+   "rule": "A birdie is one dot, an eagle two, an albatross three.",
+   "slug": "birdie"
+  },
+  {
+   "kind": "c",
+   "label": "KY",
+   "rule": "A side with 7 or more dots on a hole, before counting KY, gets one more.",
+   "slug": "ky"
+  },
+  {
+   "kind": "c",
+   "label": "O.J.",
+   "rule": "A side that wins 10 or more dots on a hole gets one more, on top of KY.",
+   "slug": "oj"
+  },
+  {
+   "kind": "c",
+   "label": "Dottie Pepper",
+   "rule": "Two golfers on the same side make birdie or better on the same hole.",
+   "slug": "dottie"
+  },
+  {
+   "kind": "c",
+   "label": "M\u00e9nage",
+   "rule": "Three golfers on the same side make birdie or better on the same hole. Dottie Pepper is paid as well.",
+   "slug": "menage"
+  },
+  {
+   "kind": "p",
+   "label": "Greenie",
+   "rule": "Closest to the pin in regulation on a par 3, and you make par or better.",
+   "slug": "greenie"
+  },
+  {
+   "kind": "p",
+   "label": "Sandy",
+   "rule": "Par or better with a shot from a bunker.",
+   "slug": "sandy"
+  },
+  {
+   "kind": "p",
+   "label": "Poley",
+   "rule": "Par or better, holing a putt from farther than the length of the flagstick.",
+   "slug": "poley"
+  },
+  {
+   "kind": "p",
+   "label": "Creekie",
+   "rule": "Par or better after taking a penalty stroke from a hazard.",
+   "slug": "creekie"
+  },
+  {
+   "kind": "p",
+   "label": "Rattler",
+   "rule": "Ball hits the flagstick, not with the putter, and par or better.",
+   "slug": "rattler"
+  },
+  {
+   "kind": "p",
+   "label": "Offner",
+   "rule": "Holed from off the green without the putter, for par or better.",
+   "slug": "offner"
+  },
+  {
+   "kind": "p",
+   "label": "Hogan",
+   "rule": "Fairway and green in regulation, and par or better.",
+   "slug": "hogan"
+  },
+  {
+   "kind": "p",
+   "label": "Junkman",
+   "rule": "Missed the fairway and the green in regulation, and still par or better.",
+   "slug": "junkman"
+  },
+  {
+   "kind": "p",
+   "label": "Wasabi",
+   "rule": "Approach finishes inside the flagstick\u2019s length, and par or better.",
+   "slug": "wasabi"
+  },
+  {
+   "kind": "p",
+   "label": "Seve",
+   "rule": "Ball in another hole\u2019s fairway, in the short grass, and par or better.",
+   "slug": "seve"
+  },
+  {
+   "kind": "n",
+   "label": "Adolf",
+   "rule": "Two shots from the same bunker. The other side gets a dot.",
+   "slug": "adolf"
+  },
+  {
+   "kind": "n",
+   "label": "Saddam",
+   "rule": "From one bunker into another. The other side gets a dot.",
+   "slug": "saddam"
+  },
+  {
+   "kind": "n",
+   "label": "Bin Laden",
+   "rule": "From a bunker into water or out of bounds. The other side gets a dot.",
+   "slug": "bin_laden"
+  }
+ ],
+ "checklist": [
+  {
+   "items": [
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Sandy",
+     "rule": "Par or better with a shot from a bunker.",
+     "slug": "sandy",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Poley",
+     "rule": "Par or better, holing a putt from farther than the length of the flagstick.",
+     "slug": "poley",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Creekie",
+     "rule": "Par or better after taking a penalty stroke from a hazard.",
+     "slug": "creekie",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Rattler",
+     "rule": "Ball hits the flagstick, not with the putter, and par or better.",
+     "slug": "rattler",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Offner",
+     "rule": "Holed from off the green without the putter, for par or better.",
+     "slug": "offner",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Hogan",
+     "rule": "Fairway and green in regulation, and par or better.",
+     "slug": "hogan",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Junkman",
+     "rule": "Missed the fairway and the green in regulation, and still par or better.",
+     "slug": "junkman",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Wasabi",
+     "rule": "Approach finishes inside the flagstick\u2019s length, and par or better.",
+     "slug": "wasabi",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Seve",
+     "rule": "Ball in another hole\u2019s fairway, in the short grass, and par or better.",
+     "slug": "seve",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "n",
+     "label": "Adolf",
+     "rule": "Two shots from the same bunker. The other side gets a dot.",
+     "slug": "adolf",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "n",
+     "label": "Saddam",
+     "rule": "From one bunker into another. The other side gets a dot.",
+     "slug": "saddam",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "n",
+     "label": "Bin Laden",
+     "rule": "From a bunker into water or out of bounds. The other side gets a dot.",
+     "slug": "bin_laden",
+     "ticked": false
+    }
+   ],
+   "player_id": 17,
+   "ticked": []
+  },
+  {
+   "items": [
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Sandy",
+     "rule": "Par or better with a shot from a bunker.",
+     "slug": "sandy",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Poley",
+     "rule": "Par or better, holing a putt from farther than the length of the flagstick.",
+     "slug": "poley",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Creekie",
+     "rule": "Par or better after taking a penalty stroke from a hazard.",
+     "slug": "creekie",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Rattler",
+     "rule": "Ball hits the flagstick, not with the putter, and par or better.",
+     "slug": "rattler",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Offner",
+     "rule": "Holed from off the green without the putter, for par or better.",
+     "slug": "offner",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Hogan",
+     "rule": "Fairway and green in regulation, and par or better.",
+     "slug": "hogan",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Junkman",
+     "rule": "Missed the fairway and the green in regulation, and still par or better.",
+     "slug": "junkman",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Wasabi",
+     "rule": "Approach finishes inside the flagstick\u2019s length, and par or better.",
+     "slug": "wasabi",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "p",
+     "label": "Seve",
+     "rule": "Ball in another hole\u2019s fairway, in the short grass, and par or better.",
+     "slug": "seve",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "n",
+     "label": "Adolf",
+     "rule": "Two shots from the same bunker. The other side gets a dot.",
+     "slug": "adolf",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "n",
+     "label": "Saddam",
+     "rule": "From one bunker into another. The other side gets a dot.",
+     "slug": "saddam",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "n",
+     "label": "Bin Laden",
+     "rule": "From a bunker into water or out of bounds. The other side gets a dot.",
+     "slug": "bin_laden",
+     "ticked": false
+    }
+   ],
+   "player_id": 18,
+   "ticked": []
+  },
+  {
+   "items": [
+    {
+     "blocked": false,
+     "kind": "n",
+     "label": "Adolf",
+     "rule": "Two shots from the same bunker. The other side gets a dot.",
+     "slug": "adolf",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "n",
+     "label": "Saddam",
+     "rule": "From one bunker into another. The other side gets a dot.",
+     "slug": "saddam",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "n",
+     "label": "Bin Laden",
+     "rule": "From a bunker into water or out of bounds. The other side gets a dot.",
+     "slug": "bin_laden",
+     "ticked": false
+    }
+   ],
+   "player_id": 19,
+   "ticked": []
+  },
+  {
+   "items": [
+    {
+     "blocked": false,
+     "kind": "n",
+     "label": "Adolf",
+     "rule": "Two shots from the same bunker. The other side gets a dot.",
+     "slug": "adolf",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "n",
+     "label": "Saddam",
+     "rule": "From one bunker into another. The other side gets a dot.",
+     "slug": "saddam",
+     "ticked": false
+    },
+    {
+     "blocked": false,
+     "kind": "n",
+     "label": "Bin Laden",
+     "rule": "From a bunker into water or out of bounds. The other side gets a dot.",
+     "slug": "bin_laden",
+     "ticked": false
+    }
+   ],
+   "player_id": 20,
+   "ticked": []
+  }
+ ],
+ "counted": [],
+ "dot_value": 1.0,
+ "dots": {
+  "1": 0,
+  "2": 0
+ },
+ "effective_dot": 1.0,
+ "hammer": {
+  "buttons": [],
+  "cancelled": false,
+  "first_options": [
+   {
+    "label": "Wolf\u2019s side",
+    "side": 1
+   },
+   {
+    "label": "The others",
+    "side": 2
+   }
+  ],
+  "holder": null,
+  "holder_label": "",
+  "log": [],
+  "needs_first": true,
+  "next_by": null,
+  "over": false,
+  "question": "",
+  "riding": 0,
+  "winner": null,
+  "winner_label": ""
+ },
+ "handicap_mode": "gross",
+ "hole": 2,
+ "hole_winner": null,
+ "junk": [
+  "adolf",
+  "bin_laden",
+  "birdie",
+  "creekie",
+  "dottie",
+  "greenie",
+  "hogan",
+  "hole",
+  "junkman",
+  "ky",
+  "menage",
+  "offner",
+  "oj",
+  "poley",
+  "rattler",
+  "saddam",
+  "sandy",
+  "seve",
+  "wasabi"
+ ],
+ "label": "Wolf Hammer",
+ "late": null,
+ "needs_call": true,
+ "net_percent": 100,
+ "par": 4,
+ "players": [
+  {
+   "first": "Paul",
+   "gross": 4,
+   "is_wolf": false,
+   "net": 4,
+   "par": 4,
+   "par_or_better": true,
+   "player_id": 17,
+   "short": "PL",
+   "side": null,
+   "strokes": 0
+  },
+  {
+   "first": "Larry",
+   "gross": 4,
+   "is_wolf": true,
+   "net": 4,
+   "par": 4,
+   "par_or_better": true,
+   "player_id": 18,
+   "short": "LS",
+   "side": null,
+   "strokes": 0
+  },
+  {
+   "first": "Jim",
+   "gross": 5,
+   "is_wolf": false,
+   "net": 5,
+   "par": 4,
+   "par_or_better": false,
+   "player_id": 19,
+   "short": "JM",
+   "side": null,
+   "strokes": 0
+  },
+  {
+   "first": "Ryan",
+   "gross": 5,
+   "is_wolf": false,
+   "net": 5,
+   "par": 4,
+   "par_or_better": false,
+   "player_id": 20,
+   "short": "RH",
+   "side": null,
+   "strokes": 0
+  }
+ ],
+ "rambo": false,
+ "result": {
+  "money": [],
+  "text": ""
+ },
+ "scored": true,
+ "settled": false,
+ "sides": null,
+ "signed": 0,
+ "tab": [
+  {
+   "first": "Paul",
+   "player_id": 17,
+   "running": 6.0
+  },
+  {
+   "first": "Larry",
+   "player_id": 18,
+   "running": 6.0
+  },
+  {
+   "first": "Jim",
+   "player_id": 19,
+   "running": -6.0
+  },
+  {
+   "first": "Ryan",
+   "player_id": 20,
+   "running": -6.0
+  }
+ ],
+ "tee_order": [
+  {
+   "first": "Jim",
+   "player_id": 19
+  },
+  {
+   "first": "Ryan",
+   "player_id": 20
+  },
+  {
+   "first": "Paul",
+   "player_id": 17
+  },
+  {
+   "first": "Larry",
+   "player_id": 18
+  }
+ ],
+ "wolf": {
+  "first": "Larry",
+  "id": 18,
+  "short": "LS"
+ }
+}

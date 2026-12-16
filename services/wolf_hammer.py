@@ -609,6 +609,11 @@ def _money(n) -> str:
     return f'+${t}' if n > 0 else f'−${t}' if n < 0 else '$0'
 
 
+def _dollar(n) -> str:
+    n = round(n, 2)
+    return f'${n:,.0f}' if n == int(n) else f'${n:,.2f}'
+
+
 def _dots(n) -> str:
     return f'{n} dot' + ('' if abs(n) == 1 else 's')
 
@@ -809,7 +814,7 @@ def wolf_hammer_hole_card(foursome, hole: int) -> dict:
     if h['settled']:
         lone = len(h['sides'][1]) == 1
         result_text = (f"{_signed(signed)} / {_signed(-signed)} · "
-                       f"×{h['mult']} · {_money(float(game.dot_value) * h['late_mult'])} a dot"
+                       f"×{h['mult']} · {_dollar(float(game.dot_value) * h['late_mult'])} a dot"
                        + (' · from each of three' if lone else ''))
         for p in ctx.rota:
             money_rows.append({'player_id': p, 'first': first[p],
@@ -868,6 +873,12 @@ def wolf_hammer_hole_card(foursome, hole: int) -> dict:
         'dots': {'1': h['d1'], '2': h['d2']}, 'signed': signed,
         'hole_winner': h.get('hole_winner'),
         'result': {'text': result_text, 'money': money_rows},
+        # The tab as it stands through this hole (before it, until it settles),
+        # best first — what the leaderboard line on score entry says.
+        'tab': [{'player_id': p, 'first': first[p],
+                 'running': round(h['running'][p], 2)}
+                for p in sorted(ctx.rota, key=lambda q: (
+                    -h['running'][q], ctx.rota.index(q)))],
         'scored': h['scored'], 'settled': h['settled'],
         'needs_call': h['scored'] and not h['call'],
         'rambo': h['rambo_taken'],
