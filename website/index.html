@@ -162,6 +162,25 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(32px,4.4vw,52px);l
 .clubs .lead{color:#D7E5DE;max-width:680px}
 .cfeats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line-2);border:1px solid var(--line-2);border-radius:20px;overflow:hidden;margin:46px 0 22px}
 @media(max-width:740px){.cfeats{grid-template-columns:1fr}}
+.gg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;border:1.5px solid var(--mint-bright);background:rgba(59,216,154,.07);border-radius:20px;padding:26px 28px;margin:0 0 22px}
+@media(max-width:740px){.gg{grid-template-columns:minmax(0,1fr);gap:18px;padding:22px 20px}.gg-chip{padding:7px 10px;font-size:13.5px;gap:6px}.gg-chip .mk{width:20px;height:20px;font-size:12px}.gg-pair{gap:6px}}
+.gg-pair{display:flex;align-items:center;gap:10px}
+.gg-chip{display:flex;align-items:center;gap:8px;background:var(--pine-2);border:1px solid var(--line-2);border-radius:14px;padding:10px 14px;font-family:var(--display);font-weight:700;font-size:15px;color:#fff;white-space:nowrap}
+.gg-chip .mk{width:24px;height:24px;border-radius:7px;background:var(--mint-bright);color:var(--pine);display:flex;align-items:center;justify-content:center;font-size:14px}
+.gg-logo{background:#fff;border-color:#fff;height:46px;padding:0 14px}.gg-logo img{display:block;height:22px;width:auto}
+.gg-pair .gg-chip{height:46px;width:162px;justify-content:center;padding:0 14px;font-size:17px}.gg-pair .gg-chip .mk{width:28px;height:28px;font-size:16px}
+.gg-sw{color:var(--mint-bright);font-size:20px;font-weight:700}
+.gg-tag{display:inline-block;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--pine);background:var(--mint-bright);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.gg h4{font-family:var(--display);font-weight:700;font-size:20px;color:#fff;margin:0 0 6px}
+.gg p{font-size:14.5px;color:var(--mint-soft);line-height:1.6;margin:0}
+.gg-steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+@media(max-width:740px){.gg-steps{grid-template-columns:minmax(0,1fr)}}
+.gg-step{display:flex;gap:11px;align-items:flex-start;background:var(--pine-2);border:1px solid var(--line-2);border-radius:14px;padding:13px 14px}
+.gg-step b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--mint-bright);color:var(--pine);font:700 13px/24px var(--display);text-align:center}
+.gg-step span{font-size:14px;line-height:1.45;color:var(--mint-soft)}
+.gg-step strong{display:block;color:#fff;font-family:var(--display);font-size:15px;margin-bottom:2px}
+@media(max-width:740px){.gg-pair .gg-chip{padding:7px 10px;font-size:13.5px;gap:6px}.gg-pair .gg-chip .mk{width:20px;height:20px;font-size:12px}.gg-pair{gap:6px}.gg-pair .gg-logo{height:38px;padding:0 10px}.gg-logo img{height:17px}.gg-pair .gg-chip{height:38px;width:124px;padding:0 10px;font-size:14px}.gg-pair .gg-chip .mk{width:22px;height:22px;font-size:13px}}
+/* CTA */
 .cf{background:var(--pine-2);padding:24px 26px}
 .cf-t{font-family:var(--display);font-weight:700;font-size:16.5px;color:#fff;margin-bottom:5px}
 .cf-d{font-size:14.5px;color:var(--mint-soft);line-height:1.55}
@@ -190,6 +209,9 @@ footer{background:var(--pine);color:var(--mint-soft);margin-top:110px;padding:56
 <link rel="canonical" href="https://halved.golf/">
 <meta name="description" content="Halved is the scorecard for your group&#x27;s golf games. Track Nassau, Skins, presses and whole tournaments, with handicaps applied automatically.">
 <meta property="og:site_name" content="Halved">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-itunes-app" content="app-id=6768284628">
 <script type="application/ld+json">
 {
@@ -396,6 +418,11 @@ on their own.</p>
 <div class="cf"><div class="cf-t">Unlimited flights &amp; members</div><div class="cf-d">From a 16-player member-guest to a full-field club championship across multiple groups.</div></div>
 <div class="cf"><div class="cf-t">Live club-wide leaderboard</div><div class="cf-d">The whole field, every game, updating in real time — on phones and on the clubhouse TV.</div></div>
 <div class="cf"><div class="cf-t">An organizer console</div><div class="cf-d">Your pro or committee sets up events, manages rosters and settles the field — without a spreadsheet.</div></div>
+</div>
+<div class="gg" id="golf-genius">
+<div class="gg-pair"><span class="gg-chip"><span class="mk">H</span>Halved</span><span class="gg-sw" aria-hidden="true">⇄</span><span class="gg-chip gg-logo"><img src="games/img/golf-genius.png" alt="Golf Genius" width="1201" height="200"></span></div>
+<div><span class="gg-tag">Integration</span><h4>Halved integrates with Golf Genius</h4><p>Set your tournament up in Golf Genius the way you always do, then export it into Halved. Halved tracks the scoring and runs a live leaderboard for the whole field.</p></div>
+<div class="gg-steps"><div class="gg-step"><b>1</b><span><strong>Set up in Golf Genius</strong>Field, pairings, formats: your usual setup.</span></div><div class="gg-step"><b>2</b><span><strong>Export into Halved</strong>The tournament comes across in one step.</span></div><div class="gg-step"><b>3</b><span><strong>Score live in Halved</strong>Golfers score on their phones; the leaderboard updates as they play.</span></div></div>
 </div>
 <div class="integrate">
 <h4>Works alongside the tools your club already runs</h4>

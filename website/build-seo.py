@@ -579,6 +579,14 @@ def build_block(rel, page, guides, published, modified):
     if not page.first('twitter:image'):
         lines.append(meta_tag('name', 'twitter:image', OG_IMAGE))
 
+    # The favicon (Ryan, 15 Dec 2026): the Bold H + flag, on every page. Added
+    # here, in the one generated block, rather than to each template.
+    if not page.links.get('icon'):
+        lines += ['<link rel="icon" href="/favicon.ico" sizes="32x32">',
+                  '<link rel="icon" href="/favicon.svg" type="image/svg+xml">']
+    if not page.links.get('apple-touch-icon'):
+        lines.append('<link rel="apple-touch-icon" href="/apple-touch-icon.png">')
+
     # iOS Safari's Smart App Banner: a native "Open / Get" bar for the listing.
     if not page.first('apple-itunes-app'):
         lines.append(meta_tag('name', 'apple-itunes-app', 'app-id=' + APP_STORE_ID))
