@@ -264,4 +264,21 @@ void _setupGuards() {
     expect(src, contains('StakeField('));
     expect(src, contains('_stakeOk || _wasConfigured'));
   });
+
+  group('answering closest or twist brings the golfer back into view', () {
+    final src = File('lib/screens/score_entry_screen.dart').readAsStringSync();
+
+    test('both answers reveal the active row', () {
+      final pick = src.indexOf('Future<void> _scotchPick(');
+      final pickEnd = src.indexOf('Future<void> _scotchPress(');
+      expect(src.substring(pick, pickEnd), contains('_revealActiveRow();'));
+      final twist = src.indexOf('onTwist: (level) async');
+      expect(src.substring(twist, twist + 700), contains('_revealActiveRow();'));
+    });
+
+    test('the active row carries the key the reveal looks up', () {
+      expect(src, contains('activeRowKey: _activeRowKey,'));
+      expect(src, contains('key: activeRowKey,'));
+    });
+  });
 }

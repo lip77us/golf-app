@@ -2440,12 +2440,31 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
   ScotchHoleCard? _scotchCard(RoundProvider rp) =>
       _scotchPrimary(rp) ? rp.scotchHole(_selectedHole) : null;
 
+  final GlobalKey _activeRowKey = GlobalKey();
+
+  /// Scotch's closest and twist answers sit at the top of the hole card, and
+  /// the keypad covers the golfer rows below them. Once one is answered, bring
+  /// the golfer being scored back into view (only as far as it has to move).
+  void _revealActiveRow() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final ctx = _activeRowKey.currentContext;
+      if (ctx == null) return;
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+    });
+  }
+
   Future<void> _scotchPick(RoundProvider rp, int? pid, bool nobody,
       {bool clear = false}) async {
     final err = await rp.pickScotchClosest(widget.foursomeId, _selectedHole,
         playerId: pid, nobody: nobody, clear: clear);
     if (err != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+    } else {
+      _revealActiveRow();
     }
   }
 
@@ -5354,6 +5373,7 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
                     summary: rp.tripleCupSummary!, hole: _selectedHole),
               // Active hole score card
               _HoleScoreCard(
+                activeRowKey: _activeRowKey,
                 useKeypad: _keypadRound(rp) &&
                            rp.round?.status != 'complete',
                 vegasHole: _vegasCard(rp),
@@ -5430,6 +5450,8 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
                           if (err != null && mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(content: Text(err)));
+                          } else {
+                            _revealActiveRow();
                           }
                         })
                     : _soloCard(rp) != null
@@ -5957,6 +5979,10 @@ class _HoleScoreCard extends StatelessWidget {
   /// A card between the hole's header and the golfers' rows. Banker's bets:
   /// the one thing on this screen that has to be done BEFORE a score.
   final Widget? aboveRows;
+
+  /// Marks the active golfer's row so the screen can scroll it back into view
+  /// after something above it (Scotch's closest / twist) is answered.
+  final GlobalKey? activeRowKey;
   final Widget? pokerGreenie;
 
   /// Oakmont SWAT: rows show gross and the index, no net.
@@ -6005,6 +6031,7 @@ class _HoleScoreCard extends StatelessWidget {
     this.scotchCard,
     this.rumble,
     this.aboveRows,
+    this.activeRowKey,
     this.pokerGreenie,
     this.grossOnly = false,
     this.vegasHole,
@@ -6883,6 +6910,7 @@ class _HoleScoreCard extends StatelessWidget {
               RevealOnMount(
                 key: ValueKey('entry-$holeNumber-${m.player.id}'),
                 child: Column(
+                  key: activeRowKey,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [rowWidget, entryControl],
                 ),
