@@ -198,4 +198,17 @@ void main() {
       expect(wolfHammerStanding(_card('hole2_needs_call')), isNot('All square'));
     });
   });
+
+  group('where we get strokes follows the game\'s strokes-off setting', () {
+    final grid = File('lib/widgets/scorecard_grid.dart').readAsStringSync();
+    test('the grid reads the Wolf Hammer mode ahead of the round default', () {
+      final at = grid.indexOf('_handicapParams(RoundProvider rp)');
+      final end = grid.indexOf('Effective handicap for a player', at);
+      final body = grid.substring(at, end);
+      expect(body, contains('primary == GameIds.wolfHammer'));
+      expect(body.indexOf('wolfHammerHandicap'),
+          lessThan(body.indexOf('return (rp.round?.handicapMode')));
+      expect(grid, contains('rp.loadWolfHammerHandicap(widget.foursomeId);'));
+    });
+  });
 }

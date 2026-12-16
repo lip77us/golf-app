@@ -163,6 +163,11 @@ class RoundProvider extends ChangeNotifier {
   /// fall back to the round's setting and ignore a strokes-off choice.
   (String, int)? _scotchHandicap;
   (String, int)? get scotchHandicap => _scotchHandicap;
+
+  /// Wolf Hammer's Hole-dot mode (strokes off the low man, or gross) and
+  /// allowance, for the same reason.
+  (String, int)? _wolfHammerHandicap;
+  (String, int)? get wolfHammerHandicap => _wolfHammerHandicap;
   final Map<int, SkinsHoleCard>    _poolHoles     = {};
   final Map<int, SurvivorHoleCard> _survivorHoles = {};
   final Map<int, StrokePlayHoleCard> _strokePlayHoles = {};
@@ -358,6 +363,7 @@ class RoundProvider extends ChangeNotifier {
     _whHoles.clear();
     _scotchSides = const [];
     _scotchHandicap = null;
+    _wolfHammerHandicap = null;
     _poolHoles.clear();
     _singlesHoles.clear();
     _survivorHoles.clear();
@@ -1423,6 +1429,20 @@ class RoundProvider extends ChangeNotifier {
       // Offline — keep whatever is on screen.
     } catch (e) {
       debugPrint('loadScotchHole error: $e');
+    }
+  }
+
+  Future<void> loadWolfHammerHandicap(int foursomeId) async {
+    try {
+      final r = await _client.getWolfHammerSetup(foursomeId);
+      final mode = r['handicap_mode'] as String?;
+      if (mode == null || r['configured'] != true) return;
+      _wolfHammerHandicap = (mode, (r['net_percent'] as num?)?.toInt() ?? 100);
+      notifyListeners();
+    } on NetworkException {
+      // Offline — the dots fall back to the round's setting.
+    } catch (e) {
+      debugPrint('loadWolfHammerHandicap error: $e');
     }
   }
 
