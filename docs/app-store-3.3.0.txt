@@ -1,0 +1,24 @@
+PROMOTIONAL TEXT
+New Wolf Hammer, Six Point Scotch and Tilt, plus Poker Golf. Follow a golfer and watch their rounds on your lock screen. Halved counts the dots, the cards and the stakes.
+
+WHAT'S NEW
+WOLF HAMMER. Wolf played for dots, from the No Laying Up crew. A fixed Wolf rotation, a call that sets the multiplier (blind, drive, partner or lone), dots for the hole, birdies and 29 kinds of junk, and a hammer either side can throw to raise the stakes. Halved keeps every dot and settles each hole, and the last three holes go to whoever is furthest down.
+
+SIX POINT SCOTCH. A fourball worth six points a hole: low ball, low total, closest to the pin in regulation and birdies. Presses, an Umby for sweeping the hole, and an optional Twist and Re-twist to double or quadruple a hole.
+
+TILT. Stableford with a multiplier. A birdie raises the next hole's multiplier, an eagle raises it more, and anything else resets it. Play it as a round or as a whole tournament.
+
+POKER GOLF. A side game for a foursome. Every birdie, eagle, greenie, sandy, one-putt and chip-in deals you a playing card from one shared deck, and the best poker hand at the end takes it. Tap + Spot on a golfer's row to add a sandy, one-putt or chip-in, and pick the greenie on par 3s. The Poker tab shows every card and what earned it. It can't run alongside Spots.
+
+FOLLOW A GOLFER. Follow a friend from My Golfers and, once they approve, you're watching their round from their first score, with a lock-screen card and a Shared with me entry, no link needed. Golfers can make any round private from their followers, and manage who follows them in Profile > Following.
+
+STOP WATCHING. A round or tournament you've been invited to watch now has a Stop watching button that really stops it: the lock-screen card and notifications end too. Changed your mind? Undo is right there.
+
+YOUR STATS COUNT EVERY ROUND YOU PLAYED, including rounds a friend started, with an option to add tournaments.
+
+ALSO
+• Where we get strokes follows each game's strokes-off setting
+• Answering a closest, twist, call or greenie scrolls the golfer's row back into view
+• Wolf: the first-tee order is set before the round, and the partner sides read clearly
+• The Multi-Group Skins lock-screen card is live
+• Nine-hole course imports rank stroke index correctly
