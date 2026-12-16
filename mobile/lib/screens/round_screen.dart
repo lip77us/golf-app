@@ -803,6 +803,10 @@ class _RoundScreenState extends State<RoundScreen> {
                             !fs.configuredGames
                                 .contains('alternate_shot_match'))) {
                       route = '/fourball-setup';
+                    } else if (fsGames.contains('wolf_hammer') &&
+                        !fs.configuredGames.contains('wolf_hammer')) {
+                      // Needs the Wolf order, the dot value and the junk.
+                      route = '/wolf-hammer-setup';
                     } else if (fsGames.contains('six_point_scotch') &&
                         !fs.configuredGames.contains('six_point_scotch')) {
                       // Needs the two sides, the handicap and the stake.
@@ -1556,6 +1560,7 @@ Future<void> _showAddSideGameSheet(
     'alternate_shot_match': '/fourball-setup',
     'annandale_friday': '/annandale-friday-setup',
     'six_point_scotch': '/six-point-scotch-setup',
+    'wolf_hammer': '/wolf-hammer-setup',
     'wolf':       '/wolf-setup',
     'rabbit':     '/rabbit-setup',
     'survivor':   '/survivor-setup',

@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import '../config.dart';
 import 'models.dart';
 import 'poker_golf_models.dart';
+import 'wolf_hammer_models.dart';
 import '../utils/add_players.dart' show SharedRounds;
 import '../utils/coarse_position.dart';
 
@@ -3655,6 +3656,83 @@ class ApiClient {
     final body = {'side': side, 'hole_number': hole};
     final data =
         takeBack ? await _delete(path, body: body) : await _post(path, body);
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  // ── Wolf Hammer ────────────────────────────────────────────────────────────
+
+  Future<Map<String, dynamic>> getWolfHammerSetup(int foursomeId) async {
+    final data = await _get('/foursomes/$foursomeId/wolf-hammer/setup/');
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> postWolfHammerSetup(
+    int foursomeId, {
+    required List<int> order,
+    required double dotValue,
+    required String handicapMode,
+    required int netPercent,
+    required List<String> junk,
+  }) async {
+    final data = await _post('/foursomes/$foursomeId/wolf-hammer/setup/', {
+      'order'        : order,
+      'dot_value'    : dotValue.toStringAsFixed(2),
+      'handicap_mode': handicapMode,
+      'net_percent'  : netPercent,
+      'junk'         : junk,
+    });
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  Future<WolfHammerCard?> getWolfHammerHoleCard(int foursomeId, int hole) async {
+    final data =
+        await _get('/foursomes/$foursomeId/wolf-hammer/hole/$hole/');
+    final map = (data as Map).cast<String, dynamic>();
+    if (map.isEmpty) return null;
+    return WolfHammerCard.fromJson(map);
+  }
+
+  Future<Map<String, dynamic>> postWolfHammerCall(
+      int foursomeId, int hole, String call, {int? partnerId}) async {
+    final data = await _post('/foursomes/$foursomeId/wolf-hammer/call/', {
+      'hole_number': hole,
+      'call'       : call,
+      if (partnerId != null) 'partner_id': partnerId,
+    });
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> postWolfHammerDot(
+      int foursomeId, int hole, int mult) async {
+    final data = await _post('/foursomes/$foursomeId/wolf-hammer/dot/',
+        {'hole_number': hole, 'mult': mult});
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> postWolfHammerHammer(
+      int foursomeId, int hole, String answer, {int? firstThrower}) async {
+    final data = await _post('/foursomes/$foursomeId/wolf-hammer/hammer/', {
+      'hole_number': hole,
+      'answer'     : answer,
+      if (firstThrower != null) 'first_thrower': firstThrower,
+    });
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> undoWolfHammerHammer(
+      int foursomeId, int hole) async {
+    final data = await _delete('/foursomes/$foursomeId/wolf-hammer/hammer/',
+        body: {'hole_number': hole});
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> postWolfHammerJunk(
+      int foursomeId, int hole, int playerId, List<String> kinds) async {
+    final data = await _post('/foursomes/$foursomeId/wolf-hammer/junk/', {
+      'hole_number': hole,
+      'player_id'  : playerId,
+      'kinds'      : kinds,
+    });
     return (data as Map).cast<String, dynamic>();
   }
 

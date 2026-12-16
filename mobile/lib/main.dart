@@ -25,6 +25,7 @@ import 'screens/swat_teams_screen.dart';
 import 'screens/stableford_setup_screen.dart';
 import 'screens/tilt_setup_screen.dart';
 import 'screens/scotch_setup_screen.dart';
+import 'screens/wolf_hammer_setup_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/otp_verify_screen.dart';
 import 'screens/profile_setup_screen.dart';
@@ -876,6 +877,10 @@ class _GolfAppState extends State<GolfApp> {
               returnToHub: _routeReturnToHub(settings.arguments)));
       case '/six-point-scotch-setup':
         return page((_) => ScotchSetupScreen(
+              foursomeId: _routeId(settings.arguments),
+              returnToHub: _routeReturnToHub(settings.arguments)));
+      case '/wolf-hammer-setup':
+        return page((_) => WolfHammerSetupScreen(
               foursomeId: _routeId(settings.arguments),
               returnToHub: _routeReturnToHub(settings.arguments)));
       case '/tilt-setup':

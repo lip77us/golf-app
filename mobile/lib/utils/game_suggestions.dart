@@ -73,6 +73,7 @@ const Map<String, List<String>> kGameOrder = {
     GameIds.fourball,
     GameIds.sixes,
     GameIds.wolf,
+    GameIds.wolfHammer,
     GameIds.sequoyaThrees,
     GameIds.vegas,
     GameIds.claremont,

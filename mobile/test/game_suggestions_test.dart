@@ -159,7 +159,7 @@ void main() {
         'wolf', 'triple_nassau', 'banker', 'match_play', 'match_18',
         'low_net_round', 'stableford']);
       expect(kGameOrder['4'], ['skins', 'nassau', 'fourball', 'sixes', 'wolf',
-        'sequoya_threes', 'vegas', 'claremont', 'banker', 'triple_cup', 'match_play',
+        'wolf_hammer', 'sequoya_threes', 'vegas', 'claremont', 'banker', 'triple_cup', 'match_play',
         'low_net_round', 'stableford', 'match_18', 'nassau_nine',
         'scramble_match', 'alternate_shot_match']);
       expect(kGameOrder['solo'], ['solo_stroke', 'solo_nassau', 'solo_match']);

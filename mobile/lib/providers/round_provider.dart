@@ -21,6 +21,7 @@ import 'package:flutter/foundation.dart';
 import '../api/client.dart';
 import '../api/models.dart';
 import '../api/poker_golf_models.dart';
+import '../api/wolf_hammer_models.dart';
 import '../game_catalog.dart' show resolvePrimary, gameHasLiveActivity;
 import '../local/local_database.dart';
 import '../services/sixes_live_activity.dart';
@@ -151,6 +152,7 @@ class RoundProvider extends ChangeNotifier {
   final Map<int, NassauHoleCard>   _nassauHoles   = {};
   final Map<int, SkinsHoleCard>    _skinsHoles    = {};
   final Map<int, ScotchHoleCard>   _scotchHoles   = {};
+  final Map<int, WolfHammerCard>   _whHoles       = {};
   /// The sides of the Six Point Scotch match, from any card we hold — the
   /// golfers are drawn under them from the first hole, before a card exists
   /// for the hole on screen.
@@ -253,6 +255,7 @@ class RoundProvider extends ChangeNotifier {
   NassauHoleCard?   nassauHole(int hole)   => _nassauHoles[hole];
   SkinsHoleCard?    skinsHole(int hole)    => _skinsHoles[hole];
   ScotchHoleCard?   scotchHole(int hole)   => _scotchHoles[hole];
+  WolfHammerCard?   wolfHammerHole(int hole) => _whHoles[hole];
   List<ScotchSide>  get scotchSides        => _scotchSides;
   /// The skins POOL's card for a hole — the same model as round skins'.
   SkinsHoleCard?    poolHole(int hole)     => _poolHoles[hole];
@@ -352,6 +355,7 @@ class RoundProvider extends ChangeNotifier {
     _nassauHoles.clear();
     _skinsHoles.clear();
     _scotchHoles.clear();
+    _whHoles.clear();
     _scotchSides = const [];
     _scotchHandicap = null;
     _poolHoles.clear();
@@ -513,6 +517,7 @@ class RoundProvider extends ChangeNotifier {
     _nassauHoles.clear();
     _skinsHoles.clear();
     _scotchHoles.clear();
+    _whHoles.clear();
     _poolHoles.clear();
       _singlesHoles.clear();
       _survivorHoles.clear();
@@ -588,6 +593,7 @@ class RoundProvider extends ChangeNotifier {
            || _vegasHoles.isNotEmpty || _fourballHoles.isNotEmpty
            || _nassauHoles.isNotEmpty || _skinsHoles.isNotEmpty
            || _poolHoles.isNotEmpty || _scotchHoles.isNotEmpty
+           || _whHoles.isNotEmpty
            || _singlesHoles.isNotEmpty
            || _tripleCupHoles.isNotEmpty
            || _miniSinglesHoles.isNotEmpty
@@ -1501,6 +1507,70 @@ class RoundProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Fetch one hole's Wolf Hammer card. Silent on failure, like the others.
+  Future<void> loadWolfHammerHole(int foursomeId, int hole) async {
+    try {
+      final card = await _client.getWolfHammerHoleCard(foursomeId, hole);
+      if (card != null) {
+        _whHoles[hole] = card;
+        notifyListeners();
+      }
+    } on NetworkException {
+      // Offline — keep whatever is on screen.
+    } catch (e) {
+      debugPrint('loadWolfHammerHole error: $e');
+    }
+  }
+
+  /// Take the card a Wolf Hammer write hands back. The call, the hammer and
+  /// the junk can each change what every LATER hole says (a late Wolf is the
+  /// golfer furthest down), so the other cards are dropped.
+  void _takeWolfHammerAnswer(int hole, Map<String, dynamic> r) {
+    final c = r['wolf_hammer_hole'];
+    if (c is Map<String, dynamic> && c.isNotEmpty) {
+      _whHoles.clear();
+      _whHoles[hole] = WolfHammerCard.fromJson(c);
+    }
+    notifyListeners();
+  }
+
+  /// One write against the game; returns an error message, or null.
+  Future<String?> _wolfHammerWrite(
+      int hole, Future<Map<String, dynamic>> Function() call) async {
+    try {
+      _takeWolfHammerAnswer(hole, await call());
+      return null;
+    } on NetworkException {
+      return 'No connection — try again.';
+    } catch (e) {
+      debugPrint('wolfHammer write error: $e');
+      return friendlyError(e);
+    }
+  }
+
+  Future<String?> wolfHammerCall(int foursomeId, int hole, String call,
+          {int? partnerId}) =>
+      _wolfHammerWrite(hole, () => _client.postWolfHammerCall(
+          foursomeId, hole, call, partnerId: partnerId));
+
+  Future<String?> wolfHammerDot(int foursomeId, int hole, int mult) =>
+      _wolfHammerWrite(
+          hole, () => _client.postWolfHammerDot(foursomeId, hole, mult));
+
+  Future<String?> wolfHammerThrow(int foursomeId, int hole, String answer,
+          {int? firstThrower}) =>
+      _wolfHammerWrite(hole, () => _client.postWolfHammerHammer(
+          foursomeId, hole, answer, firstThrower: firstThrower));
+
+  Future<String?> wolfHammerUndo(int foursomeId, int hole) =>
+      _wolfHammerWrite(
+          hole, () => _client.undoWolfHammerHammer(foursomeId, hole));
+
+  Future<String?> wolfHammerJunk(
+          int foursomeId, int hole, int playerId, List<String> kinds) =>
+      _wolfHammerWrite(hole, () =>
+          _client.postWolfHammerJunk(foursomeId, hole, playerId, kinds));
+
   /// Fetch one hole's skins-POOL card. Silent on failure, like Skins'.
   Future<void> loadPoolHole(int foursomeId, int hole) async {
     try {
@@ -2085,6 +2155,15 @@ class RoundProvider extends ChangeNotifier {
       // A posted score moves the match and any auto press on every card.
       _scotchHoles.clear();
       _storeScotch(holeNumber, ScotchHoleCard.fromJson(scotch));
+      _annandaleResults.answer(holeNumber);
+      notifyListeners();
+    }
+
+    final wh = response['wolf_hammer_hole'];
+    if (wh is Map<String, dynamic>) {
+      // A posted score moves the late Wolf and every later hole.
+      _whHoles.clear();
+      _whHoles[holeNumber] = WolfHammerCard.fromJson(wh);
       _annandaleResults.answer(holeNumber);
       notifyListeners();
     }

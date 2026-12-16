@@ -92,6 +92,7 @@ class GameIds {
   static const String stableford  = 'stableford';
   static const String tilt        = 'tilt';
   static const String sixPointScotch = 'six_point_scotch';
+  static const String wolfHammer  = 'wolf_hammer';
 
   // Tournament-only, multi-foursome
   static const String irishRumble    = 'irish_rumble';
@@ -929,6 +930,24 @@ const List<GameMeta> kGameCatalog = [
     requiresFullRound: true,
     hasLiveActivity: true,
     excludes     : {GameIds.points531},
+  ),
+
+  GameMeta(
+    id           : GameIds.wolfHammer,
+    displayName  : 'Wolf Hammer',
+    summary      : "Wolf with a hammer, a call that multiplies the hole and junk dots",
+    blurb        : "Four golfers. The Wolf calls blind, drive, a partner or "
+                   "lone and the call multiplies everything on the hole; "
+                   "either side can throw the hammer. Every item of junk is "
+                   "a dot for a side, and the dots settle at a value a dot.",
+    casual       : true,
+    tournament   : false,
+    canBePrimary : true,
+    enabled      : true,
+    exactPlayers : 4,
+    canBeSideGame: false,
+    requiresFullRound: true,
+    excludes     : {GameIds.wolf, GameIds.points531},
   ),
 
   // ── Tournament-only ───────────────────────────────────────────────────────
