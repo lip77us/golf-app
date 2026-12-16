@@ -789,6 +789,12 @@ mixin PokerGolfCaptureMixin<T extends StatefulWidget> on State<T> {
 
   bool pokerSheetOpenFor(int pid) => _pokerOpenFor == pid;
 
+  /// Called once a greenie answer (a golfer, Nobody or a clear) has saved. The
+  /// pick sits at the top of the hole card and the keypad covers the rows
+  /// below, so the screen uses this to scroll the golfer being scored back
+  /// into view. Does nothing by default.
+  void pokerGreenieAnswered() {}
+
   /// The button on one golfer's line.
   Widget pokerButtonFor(
       RoundProvider rp, int foursomeId, int pid, int hole) {
@@ -853,6 +859,7 @@ mixin PokerGolfCaptureMixin<T extends StatefulWidget> on State<T> {
     try {
       rp.setPokerGolfSummary(await client.postPokerGolfGreenie(foursomeId,
           holeNumber: hole, playerId: pid));
+      pokerGreenieAnswered();
     } catch (e) {
       _pokerMoan(friendlyError(e));
     }
@@ -864,6 +871,7 @@ mixin PokerGolfCaptureMixin<T extends StatefulWidget> on State<T> {
     try {
       rp.setPokerGolfSummary(
           await client.deletePokerGolfGreenie(foursomeId, holeNumber: hole));
+      pokerGreenieAnswered();
     } catch (_) {
       _pokerMoan('Could not clear the greenie. Tap again to retry.');
     }

@@ -2442,6 +2442,9 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
 
   final GlobalKey _activeRowKey = GlobalKey();
 
+  @override
+  void pokerGreenieAnswered() => _revealActiveRow();
+
   /// Scotch's closest and twist answers sit at the top of the hole card, and
   /// the keypad covers the golfer rows below them. Once one is answered, bring
   /// the golfer being scored back into view (only as far as it has to move).

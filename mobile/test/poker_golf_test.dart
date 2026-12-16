@@ -422,4 +422,21 @@ void onePuttTests() {
       expect(w, contains('_pokerMoan(friendlyError(e))'));
     });
   });
+
+  group('answering the greenie brings the golfer back into view', () {
+    final mixin = File('lib/widgets/poker_golf.dart').readAsStringSync();
+    final screen = File('lib/screens/score_entry_screen.dart').readAsStringSync();
+
+    test('a pick and a clear both announce the answer', () {
+      final pick = mixin.indexOf('Future<void> _pokerGreenie(');
+      final clear = mixin.indexOf('Future<void> _pokerClearGreenie(');
+      final end = mixin.indexOf('Future<void> openPokerSheet(');
+      expect(mixin.substring(pick, clear), contains('pokerGreenieAnswered();'));
+      expect(mixin.substring(clear, end), contains('pokerGreenieAnswered();'));
+    });
+
+    test('score entry turns it into the scroll', () {
+      expect(screen, contains('void pokerGreenieAnswered() => _revealActiveRow();'));
+    });
+  });
 }
