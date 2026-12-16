@@ -918,8 +918,8 @@ const List<GameMeta> kGameCatalog = [
     displayName  : 'Six Point Scotch',
     summary      : "A Fourball worth six points a hole; the Umby pays 12",
     blurb        : "Two sides of two for 18. Low ball and low total are worth "
-                   "two each; closest to the pin in regulation and a natural "
-                   "birdie one each. Take all six and the hole is worth 12.",
+                   "two each; closest to the pin in regulation (with a par or "
+                   "better) and a natural birdie one each. Take all six and the hole is worth 12.",
     casual       : true,
     tournament   : false,
     canBePrimary : true,

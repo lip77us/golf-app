@@ -249,7 +249,7 @@ class _ScotchSetupScreenState extends State<ScotchSetupScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _rule('Low ball', '2', 'the lower best net'),
             _rule('Low total', '2', 'the lower two nets added'),
-            _rule('Closest to the pin', '1', 'in regulation — picked every hole'),
+            _rule('Closest to the pin', '1', 'in regulation, and par or better — picked every hole'),
             _rule('Birdie', '1', 'natural (gross) only'),
             const SizedBox(height: 6),
             Text('A tied category is cancelled — it goes to nobody and does '
