@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golf_mobile/api/models.dart';
+import 'package:golf_mobile/utils/tilt_standing.dart';
 import 'package:golf_mobile/theme/halved_brand.dart';
 import 'package:golf_mobile/widgets/stroke_play_entry.dart';
 import 'package:golf_mobile/widgets/tilt_board.dart';
@@ -228,5 +229,27 @@ void _payoutGuard() {
     final body = src.substring(at, src.indexOf('postTiltSetup', at));
     expect(body, contains('amounts.every((a) => a <= 0)'));
     expect(body, contains('suggestPayouts'));
+  });
+
+  group('the standing ribbon', () {
+    // tilt_hole3_tray: Paul 1st on 18, Sam last on 0, field of 4, thru 3.
+    test('says the place in the field and the running points', () {
+      expect(tiltStanding(_card('hole3_tray'), 301)!.standing,
+          '1st of 4 \u00b7 18 pts');
+      expect(tiltStanding(_card('hole3_tray'), 303)!.standing,
+          '4th of 4 \u00b7 0 pts');
+    });
+
+    test('a golfer not on the card has no row', () {
+      expect(tiltStanding(_card('hole3_tray'), 999), isNull);
+      expect(tiltStanding(null, 301), isNull);
+    });
+
+    test('score entry draws it for a Tilt primary', () {
+      final src =
+          File('lib/screens/score_entry_screen.dart').readAsStringSync();
+      expect(src, contains('case GameIds.tilt:'));
+      expect(src, contains('return _tiltRibbon(rp, me, leaderboard);'));
+    });
   });
 }

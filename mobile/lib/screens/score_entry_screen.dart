@@ -34,6 +34,7 @@ import '../utils/stroke_play_standing.dart';
 import '../utils/points_531_standing.dart';
 import '../utils/fourball_standing.dart';
 import '../utils/scotch_standing.dart';
+import '../utils/tilt_standing.dart';
 import '../utils/match_play_standing.dart';
 import '../utils/skins_standing.dart';
 import '../utils/stableford_standing.dart';
@@ -3448,9 +3449,24 @@ class _ScoreEntryScreenState extends State<ScoreEntryScreen>
         return _matchPlayRibbon(rp, me, leaderboard);
       case GameIds.stableford:
         return _stablefordRibbon(rp, me, leaderboard);
+      case GameIds.tilt:
+        return _tiltRibbon(rp, me, leaderboard);
       default:
         return null;
     }
+  }
+
+  /// Tilt: place in the field and running points, off the hole card.
+  StandingRibbon? _tiltRibbon(
+      RoundProvider rp, int? me, VoidCallback onOpen) {
+    final standing = tiltStanding(_strokePlayCard(rp), me);
+    if (standing == null) return null;
+    return StandingRibbon(
+      kind: StandingKind.result,
+      standing: standing.standing,
+      figure: standing.figure,
+      onOpenLeaderboard: onOpen,
+    );
   }
 
   /// **The shared points race**, with Wolf and Points 5-3-1 as the other
