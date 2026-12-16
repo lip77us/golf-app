@@ -36,7 +36,7 @@ logger = logging.getLogger(__name__)
 # Games whose per-player net we can extract today.  Anything active but not
 # here is surfaced as uncovered.
 NETTABLE = {
-    'skins', 'spots', 'poker_golf', 'six_point_scotch', 'points_531', 'wolf', 'sixes', 'fourball',
+    'skins', 'spots', 'poker_golf', 'six_point_scotch', 'wolf_hammer', 'points_531', 'wolf', 'sixes', 'fourball',
     'scramble_match', 'alternate_shot_match',
     'low_net_round', 'stableford', 'tilt', 'match_play', 'triple_nassau',
     'annandale_friday',
@@ -68,7 +68,8 @@ NETTABLE = {
 _LABELS = {
     'skins': 'Skins', 'multi_skins': 'Multi-Group Skins',
     'spots': 'Spots', 'poker_golf': 'Poker Golf',
-    'six_point_scotch': 'Six Point Scotch', 'points_531': 'Points 5-3-1',
+    'six_point_scotch': 'Six Point Scotch', 'wolf_hammer': 'Wolf Hammer',
+    'points_531': 'Points 5-3-1',
     'wolf': 'Wolf', 'sixes': 'Sixes', 'fourball': 'Fourball',
     'scramble_match': 'Two-man Scramble', 'alternate_shot_match': 'Alternate Shot',
     'low_net_round': 'Stroke Play', 'stableford': 'Stableford',
@@ -218,6 +219,12 @@ def _pid_nets_for_game(game_key, round_obj, foursomes):
         from services.poker_golf import net_by_player
         for fs in foursomes:
             for pid, v in net_by_player(fs).items():
+                out[pid] += v or 0
+
+    elif game_key == 'wolf_hammer':
+        from services.wolf_hammer import net_by_player as _wh_net
+        for fs in foursomes:
+            for pid, v in _wh_net(fs).items():
                 out[pid] += v or 0
 
     elif game_key == 'six_point_scotch':

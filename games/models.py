@@ -4820,3 +4820,75 @@ class PokerGolfGreenie(models.Model):
     class Meta:
         unique_together = ('game', 'hole_number')
         ordering        = ['hole_number']
+
+
+class WolfHammerGame(models.Model):
+    """
+    Wolf Hammer (No Laying Up) for one foursome.
+
+    A fixed Wolf order for holes 1-15, the golfer furthest down in money as
+    Wolf from the 16th (who also sets the dot at x1/x2/x3), a call that
+    multiplies the hole, a hammer either side may throw, and junk dots. Every
+    dot is zero-sum; the money is dots x the dot value x the hole's multiplier.
+
+    Only setup, the call, the late dot, the hammer log and the junk ticked by
+    hand are stored. Dots, money and the running tab are derived on every
+    read from the scores, so a corrected score re-derives them.
+    """
+    foursome      = models.OneToOneField(
+                        Foursome, on_delete=models.CASCADE,
+                        related_name='wolf_hammer_game')
+    #: Player ids in Wolf order (card ids), Wolf on holes 1-15 by this order.
+    order         = models.JSONField(default=list)
+    dot_value     = models.DecimalField(max_digits=8, decimal_places=2,
+                                        default=1)
+    #: The Hole dot's basis — strokes off the low man, or gross. No full net.
+    handicap_mode = models.CharField(
+                        max_length=20, choices=HandicapMode.choices,
+                        default=HandicapMode.STROKES_OFF)
+    net_percent   = models.PositiveSmallIntegerField(default=100)
+    #: Slugs of the junk items this group plays (the Hole dot is always on).
+    junk          = models.JSONField(default=list)
+
+    def __str__(self):
+        return f"Wolf Hammer - {self.foursome}"
+
+
+class WolfHammerHole(models.Model):
+    """One hole's call, late dot and hammer log."""
+    game          = models.ForeignKey(
+                        WolfHammerGame, on_delete=models.CASCADE,
+                        related_name='holes')
+    hole_number   = models.PositiveSmallIntegerField()
+    CALLS = [('blind', 'Blind'), ('drive', 'Wolf drive'),
+             ('partner', 'Partner'), ('lone', 'Lone')]
+    call          = models.CharField(max_length=8, choices=CALLS, blank=True,
+                                     default='')
+    partner       = models.ForeignKey(
+                        'core.Player', null=True, blank=True,
+                        on_delete=models.SET_NULL, related_name='+')
+    #: The dot's multiplier from the 16th (set by the Wolf), 1-3.
+    late_mult     = models.PositiveSmallIntegerField(default=1)
+    #: Which side threw first: 1 = the Wolf's side, 2 = the others.
+    first_thrower = models.PositiveSmallIntegerField(null=True, blank=True)
+    #: [{'answer': 'take'|'reject'|'boomerang_take'|'boomerang_reject'}] one
+    #: per throw; who threw is derived from the first thrower and the holder.
+    hammer        = models.JSONField(default=list)
+
+    class Meta:
+        unique_together = [('game', 'hole_number')]
+
+
+class WolfHammerJunk(models.Model):
+    """A junk item ticked by hand for one golfer on one hole."""
+    game          = models.ForeignKey(
+                        WolfHammerGame, on_delete=models.CASCADE,
+                        related_name='junk_ticks')
+    hole_number   = models.PositiveSmallIntegerField()
+    player        = models.ForeignKey(
+                        'core.Player', on_delete=models.CASCADE,
+                        related_name='+')
+    kind          = models.CharField(max_length=20)
+
+    class Meta:
+        unique_together = [('game', 'hole_number', 'player', 'kind')]

@@ -688,6 +688,7 @@ class FoursomeSerializer(serializers.ModelSerializer):
             ('spots_game',         'spots'),
             ('poker_golf_game',    'poker_golf'),
             ('scotch_game',        'six_point_scotch'),
+            ('wolf_hammer_game',   'wolf_hammer'),
             ('points_531_game',    'points_531'),
             ('vegas_game',         'vegas'),
             ('fourball_game',      'fourball'),   # re-keyed by ball_format below
@@ -2245,6 +2246,21 @@ class ScotchSetupSerializer(serializers.Serializer):
     auto_press_at = serializers.IntegerField(min_value=1, max_value=36,
                                              default=6)
     twist         = serializers.BooleanField(default=False)
+
+
+class WolfHammerSetupSerializer(serializers.Serializer):
+    """POST /api/foursomes/{id}/wolf-hammer/setup/"""
+    order         = serializers.ListField(child=serializers.IntegerField(),
+                                          min_length=4, max_length=4)
+    dot_value     = serializers.DecimalField(max_digits=8, decimal_places=2,
+                                             default='1.00', min_value=0)
+    # No straight net: the Hole dot is played off the low man, or gross.
+    handicap_mode = serializers.ChoiceField(choices=['strokes_off', 'gross'],
+                                            default='strokes_off')
+    net_percent   = serializers.IntegerField(min_value=0, max_value=200,
+                                             default=100)
+    junk          = serializers.ListField(child=serializers.CharField(),
+                                          required=False)
 
 
 class ScotchClosestSerializer(serializers.Serializer):

@@ -635,6 +635,18 @@ def _build_leaderboard(round_obj: Round) -> dict:
             ],
         }
 
+    if 'wolf_hammer' in active_games:
+        from services.wolf_hammer import wolf_hammer_summary
+        games['wolf_hammer'] = {
+            'label'   : 'Wolf Hammer',
+            'by_group': [
+                {'foursome_id': fs.id, 'group_number': fs.group_number,
+                 'summary': _sum}
+                for fs in foursomes
+                for _sum in [wolf_hammer_summary(fs)] if _sum is not None
+            ],
+        }
+
     if 'poker_golf' in active_games:
         from services.poker_golf import poker_golf_summary
         games['poker_golf'] = {
@@ -6866,7 +6878,8 @@ def _hole_tray_summaries(foursome: Foursome, hole_number: int = 0) -> dict:
              'fourball', 'scramble_match', 'alternate_shot_match',
              'match_18', 'nassau', 'nassau_nine', 'skins',
              'sequoya_threes', 'triple_cup', 'match_play',
-             'stableford', 'tilt', 'six_point_scotch', 'triple_nassau',
+             'stableford', 'tilt', 'six_point_scotch', 'wolf_hammer',
+             'triple_nassau',
              'three_person_match'} & active
     if {'solo_stroke', 'solo_nassau', 'solo_match'} & active:
         wants = wants | {'solo'}
@@ -6982,6 +6995,12 @@ def _hole_tray_summaries(foursome: Foursome, hole_number: int = 0) -> dict:
                 card = scotch_hole_card(foursome, hole_number)
                 if card:
                     out['six_point_scotch_hole'] = card
+            # Wolf Hammer: the call, the hammer, the junk and the money.
+            if 'wolf_hammer' in wants and hole_number:
+                from services.wolf_hammer import wolf_hammer_hole_card
+                card = wolf_hammer_hole_card(foursome, hole_number)
+                if card:
+                    out['wolf_hammer_hole'] = card
             # Tilt's tray is Stableford's, with the multiplier.
             if 'tilt' in wants and hole_number:
                 from services.tilt import tilt_hole_card
@@ -10194,6 +10213,152 @@ class ScotchTwistView(APIView):
             return Response({'detail': str(exc)},
                             status=status.HTTP_400_BAD_REQUEST)
         return Response(_scotch_answer(foursome, hole))
+
+
+class WolfHammerSetupView(APIView):
+    """GET/POST /api/foursomes/{id}/wolf-hammer/setup/ — the Wolf order is
+    fixed once a score is in; the rest stays editable."""
+
+    def get(self, request, pk):
+        foursome = foursome_for_scorer(request.user, pk)
+        from services.wolf_hammer import DEFAULT_JUNK, JUNK
+        game = getattr(foursome, 'wolf_hammer_game', None) \
+            if hasattr(foursome, 'wolf_hammer_game') else None
+        return Response({
+            'configured': game is not None,
+            'order': list(game.order) if game else [],
+            'dot_value': float(game.dot_value) if game else 1.0,
+            'handicap_mode': game.handicap_mode if game else 'strokes_off',
+            'net_percent': game.net_percent if game else 100,
+            'junk': list(game.junk) if game else DEFAULT_JUNK,
+            'catalogue': [{'slug': s, 'label': n, 'kind': k, 'rule': r,
+                           'default': d} for s, n, k, r, d in JUNK],
+        })
+
+    def post(self, request, pk):
+        foursome = foursome_for_scorer(request.user, pk)
+        from api.serializers import WolfHammerSetupSerializer
+        ser = WolfHammerSetupSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        d = ser.validated_data
+        from services.wolf_hammer import setup_wolf_hammer, wolf_hammer_summary
+        try:
+            setup_wolf_hammer(
+                foursome, d['order'], dot_value=d['dot_value'],
+                handicap_mode=d['handicap_mode'],
+                net_percent=d['net_percent'], junk=d.get('junk'))
+        except ValueError as exc:
+            return Response({'detail': str(exc)},
+                            status=status.HTTP_400_BAD_REQUEST)
+        rnd = foursome.round
+        if 'wolf_hammer' not in (rnd.active_games or []):
+            rnd.active_games = list(rnd.active_games or []) + ['wolf_hammer']
+            rnd.save(update_fields=['active_games'])
+        return Response(wolf_hammer_summary(foursome),
+                        status=status.HTTP_201_CREATED)
+
+
+class WolfHammerResultView(APIView):
+    """GET /api/foursomes/{id}/wolf-hammer/"""
+    def get(self, request, pk):
+        foursome = foursome_for_scorer(request.user, pk)
+        from services.wolf_hammer import wolf_hammer_summary
+        s = wolf_hammer_summary(foursome)
+        return Response(s if s is not None else {})
+
+
+class WolfHammerHoleCardView(APIView):
+    """GET /api/foursomes/{id}/wolf-hammer/hole/{hole}/"""
+    def get(self, request, pk, hole):
+        foursome = foursome_for_scorer(request.user, pk)
+        from services.wolf_hammer import wolf_hammer_hole_card
+        return Response(wolf_hammer_hole_card(foursome, int(hole)))
+
+
+def _wolf_hammer_answer(foursome, hole):
+    """What a call / hammer / junk write hands back: the card for the hole
+    (the tray must not cost a second request) and the board."""
+    from services.wolf_hammer import wolf_hammer_hole_card, wolf_hammer_summary
+    return {'wolf_hammer_hole': wolf_hammer_hole_card(foursome, int(hole)),
+            'summary': wolf_hammer_summary(foursome)}
+
+
+class _WolfHammerWrite(APIView):
+    """One endpoint shape: resolve the foursome, run `act`, answer with the
+    card. A refusal is a 400 whose `detail` is the sentence to show."""
+
+    def act(self, foursome, hole, data):
+        raise NotImplementedError
+
+    def _go(self, request, pk):
+        foursome = foursome_for_scorer(request.user, pk)
+        hole = request.data.get('hole_number')
+        if not isinstance(hole, int) or not 1 <= hole <= 18:
+            return Response({'detail': 'hole_number must be 1-18.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        from services.wolf_hammer import WolfHammerRefused
+        try:
+            self.act(foursome, hole, request.data)
+        except WolfHammerRefused as exc:
+            return Response({'detail': str(exc)},
+                            status=status.HTTP_400_BAD_REQUEST)
+        return Response(_wolf_hammer_answer(foursome, hole))
+
+
+class WolfHammerCallView(_WolfHammerWrite):
+    """POST …/wolf-hammer/call/ {hole_number, call, partner_id?}"""
+    def act(self, foursome, hole, data):
+        from services.wolf_hammer import set_call
+        set_call(foursome, hole, data.get('call') or '',
+                 data.get('partner_id'))
+
+    def post(self, request, pk):
+        return self._go(request, pk)
+
+
+class WolfHammerDotView(_WolfHammerWrite):
+    """POST …/wolf-hammer/dot/ {hole_number, mult} — the late dot (16-18)."""
+    def act(self, foursome, hole, data):
+        from services.wolf_hammer import set_late_mult
+        set_late_mult(foursome, hole, data.get('mult'))
+
+    def post(self, request, pk):
+        return self._go(request, pk)
+
+
+class WolfHammerHammerView(_WolfHammerWrite):
+    """POST   …/wolf-hammer/hammer/ {hole_number, answer, first_thrower?}
+    DELETE …/wolf-hammer/hammer/ {hole_number} — undo the last press."""
+    undo = False
+
+    def act(self, foursome, hole, data):
+        from services.wolf_hammer import hammer_answer, hammer_undo
+        if self.undo:
+            hammer_undo(foursome, hole)
+        else:
+            hammer_answer(foursome, hole, data.get('answer'),
+                          data.get('first_thrower'))
+
+    def post(self, request, pk):
+        return self._go(request, pk)
+
+    def delete(self, request, pk):
+        self.undo = True
+        return self._go(request, pk)
+
+
+class WolfHammerJunkView(_WolfHammerWrite):
+    """POST …/wolf-hammer/junk/ {hole_number, player_id, kinds} — the whole
+    truth of one golfer's ticked junk on the hole."""
+    def act(self, foursome, hole, data):
+        from services.wolf_hammer import WolfHammerRefused, tick_junk
+        pid = data.get('player_id')
+        if not isinstance(pid, int):
+            raise WolfHammerRefused('player_id is required.')
+        tick_junk(foursome, hole, pid, data.get('kinds') or [])
+
+    def post(self, request, pk):
+        return self._go(request, pk)
 
 
 class PokerGolfSetupView(APIView):

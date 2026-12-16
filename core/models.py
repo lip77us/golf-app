@@ -94,6 +94,8 @@ class GameType(models.TextChoices):
     TILT            = 'tilt',            'Tilt'
     # Six Point Scotch: a Fourball worth six points a hole (Umby = 12).
     SIX_POINT_SCOTCH = 'six_point_scotch', 'Six Point Scotch'
+    # Wolf Hammer (No Laying Up): Wolf with a hammer and junk dots.
+    WOLF_HAMMER     = 'wolf_hammer',     'Wolf Hammer'
     SKINS           = 'skins',           'Skins'
     # Multi-Foursome Skins: round-level skins pool across every participating
     # foursome.  Players opt in individually (roster is explicit, not the
