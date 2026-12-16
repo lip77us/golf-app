@@ -155,6 +155,12 @@ class RoundProvider extends ChangeNotifier {
   /// golfers are drawn under them from the first hole, before a card exists
   /// for the hole on screen.
   List<ScotchSide> _scotchSides = const [];
+
+  /// The Six Point Scotch game's own handicap (mode, allowance %), for the
+  /// stroke dots and the "where we get strokes" table, which would otherwise
+  /// fall back to the round's setting and ignore a strokes-off choice.
+  (String, int)? _scotchHandicap;
+  (String, int)? get scotchHandicap => _scotchHandicap;
   final Map<int, SkinsHoleCard>    _poolHoles     = {};
   final Map<int, SurvivorHoleCard> _survivorHoles = {};
   final Map<int, StrokePlayHoleCard> _strokePlayHoles = {};
@@ -347,6 +353,7 @@ class RoundProvider extends ChangeNotifier {
     _skinsHoles.clear();
     _scotchHoles.clear();
     _scotchSides = const [];
+    _scotchHandicap = null;
     _poolHoles.clear();
     _singlesHoles.clear();
     _survivorHoles.clear();
@@ -1410,6 +1417,20 @@ class RoundProvider extends ChangeNotifier {
       // Offline — keep whatever is on screen.
     } catch (e) {
       debugPrint('loadScotchHole error: $e');
+    }
+  }
+
+  Future<void> loadScotchHandicap(int foursomeId) async {
+    try {
+      final r = await _client.getScotchSummary(foursomeId);
+      final mode = r['handicap_mode'] as String?;
+      if (mode == null) return;
+      _scotchHandicap = (mode, (r['net_percent'] as num?)?.toInt() ?? 100);
+      notifyListeners();
+    } on NetworkException {
+      // Offline — the dots fall back to the round's setting.
+    } catch (e) {
+      debugPrint('loadScotchHandicap error: $e');
     }
   }
 

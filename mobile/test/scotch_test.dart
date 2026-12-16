@@ -281,4 +281,25 @@ void _setupGuards() {
       expect(src, contains('key: activeRowKey,'));
     });
   });
+
+  group('where we get strokes follows the game\'s own handicap', () {
+    final grid = File('lib/widgets/scorecard_grid.dart').readAsStringSync();
+    final prov = File('lib/providers/round_provider.dart').readAsStringSync();
+
+    test('the grid reads the Scotch mode ahead of the round default', () {
+      final at = grid.indexOf('_handicapParams(RoundProvider rp)');
+      final end = grid.indexOf('Effective handicap for a player', at);
+      final body = grid.substring(at, end);
+      expect(body, contains('primary == GameIds.sixPointScotch'));
+      expect(body.indexOf('scotchHandicap'),
+          lessThan(body.indexOf("return (rp.round?.handicapMode")));
+    });
+
+    test('the grid loads it on direct entry, and the provider reads the summary',
+        () {
+      expect(grid, contains('rp.loadScotchHandicap(widget.foursomeId);'));
+      expect(prov, contains("r['handicap_mode'] as String?"));
+      expect(prov, contains("r['net_percent']"));
+    });
+  });
 }

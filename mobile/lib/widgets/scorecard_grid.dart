@@ -121,6 +121,9 @@ class _ScorecardGridState extends State<ScorecardGrid> {
       }
       // Games that carry their own handicap mode (often strokes-off) on the
       // game rather than the round — load so the dots match the game screen.
+      if (games.contains(GameIds.sixPointScotch) && rp.scotchHandicap == null) {
+        rp.loadScotchHandicap(widget.foursomeId);
+      }
       if (games.contains('wolf') && rp.wolfSummary == null) {
         rp.loadWolf(widget.foursomeId);
       }
@@ -268,6 +271,9 @@ class _ScorecardGridState extends State<ScorecardGrid> {
     if (soloVariantOf(games) != null && rp.soloSummary != null) {
       return ('net',
           (rp.soloSummary!['net_percent'] as num?)?.toInt() ?? 100);
+    }
+    if (primary == GameIds.sixPointScotch && rp.scotchHandicap != null) {
+      return rp.scotchHandicap!;
     }
     if ((primary == 'low_net_round' || primary == 'low_net') &&
         rp.lowNetConfig != null) {
