@@ -211,4 +211,15 @@ void main() {
       expect(grid, contains('rp.loadWolfHammerHandicap(widget.foursomeId);'));
     });
   });
+
+  group('the setup credits No Laying Up', () {
+    final src =
+        File('lib/screens/wolf_hammer_setup_screen.dart').readAsStringSync();
+    test('names the show and links the video', () {
+      expect(src, contains('No Laying Up’s The Mixed Bag'));
+      expect(src,
+          contains('https://nolayingup.com/videos/the-mixed-bag/the-mixed-bag/wolf-hammer'));
+      expect(src, contains('_credit(muted)'));
+    });
+  });
 }

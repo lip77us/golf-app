@@ -12,6 +12,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../api/models.dart';
 import '../providers/auth_provider.dart';
@@ -20,6 +21,10 @@ import '../theme/halved_brand.dart';
 import '../widgets/error_view.dart';
 import '../widgets/section_card.dart';
 import '../widgets/stake_field.dart';
+
+/// No Laying Up's video, where Wolf Hammer comes from.
+const String kWolfHammerVideo =
+    'https://nolayingup.com/videos/the-mixed-bag/the-mixed-bag/wolf-hammer';
 
 /// The Wolf's holes by position in the order, as the setup row says them.
 List<int> wolfHolesFor(int position) =>
@@ -369,9 +374,36 @@ class _WolfHammerSetupScreenState extends State<WolfHammerSetupScreen> {
         ),
         const SizedBox(height: 12),
         _junkCard(muted),
+        const SizedBox(height: 16),
+        _credit(muted),
       ],
     );
   }
+
+  /// Wolf Hammer is No Laying Up's game; say so, and link the video.
+  Widget _credit(TextStyle? muted) => Center(
+        child: InkWell(
+          onTap: () => launchUrl(Uri.parse(kWolfHammerVideo),
+              mode: LaunchMode.externalApplication),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+            child: Text.rich(
+              TextSpan(children: [
+                const TextSpan(text: 'Wolf Hammer comes from '),
+                TextSpan(
+                    text: 'No Laying Up’s The Mixed Bag',
+                    style: TextStyle(
+                        decoration: TextDecoration.underline,
+                        color: Halved.pine,
+                        fontWeight: FontWeight.w600)),
+                const TextSpan(text: '. Watch the video for the original rules.'),
+              ]),
+              textAlign: TextAlign.center,
+              style: muted,
+            ),
+          ),
+        ),
+      );
 
   Widget _junkCard(TextStyle? muted) {
     const sections = [
