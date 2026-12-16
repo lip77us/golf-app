@@ -947,6 +947,7 @@ const List<GameMeta> kGameCatalog = [
     exactPlayers : 4,
     canBeSideGame: false,
     requiresFullRound: true,
+    hasLiveActivity: true,
     excludes     : {GameIds.wolf, GameIds.points531},
   ),
 

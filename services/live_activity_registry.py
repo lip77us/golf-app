@@ -714,6 +714,15 @@ def _scotch(foursome, player_id, *, final):
                                  thru=holes_played(foursome))
 
 
+def _wolf_hammer(foursome, player_id, *, final):
+    from services.live_activity_wolf_hammer import (
+        wolf_hammer_activity_state, wolf_hammer_final_state)
+    if final:
+        return wolf_hammer_final_state(foursome, player_id=player_id)
+    return wolf_hammer_activity_state(foursome, player_id=player_id,
+                                      thru=holes_played(foursome))
+
+
 def _solo(foursome, player_id, *, final):
     from services.live_activity_solo import (solo_activity_state,
                                              solo_final_state)
@@ -803,6 +812,7 @@ BUILDERS = {
     'multi_skins' : _multi_skins,
     'nassau_nine' : _nassau_nine,
     'six_point_scotch': _scotch,
+    'wolf_hammer': _wolf_hammer,
     # Oakmont SWAT: Nassau's card with a row per opposing team, so it
     # declares `kind = 'nassau'` and needs no layout of its own.
     'oakmont_swat': _swat,
@@ -844,6 +854,7 @@ CARD_KIND = {'match_18': 'match', 'fourball': 'match',
              'match_play': 'match',
              'nassau_nine': 'match',
              'six_point_scotch': 'match',
+             'wolf_hammer': 'match',
              'solo_stroke': 'stroke_play', 'solo_nassau': 'nassau',
              'solo_match': 'match',
              'sequoya_threes': 'sequoya',
