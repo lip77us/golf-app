@@ -1,0 +1,3 @@
+<en-US>
+New games: Wolf Hammer (Wolf played for dots, with a hammer to raise the stakes), Six Point Scotch and Tilt. Also Poker Golf, a side game where birdies and greenies deal cards. Follow a golfer to watch their rounds, with a Stop watching button. Stats now count every round you played. Where we get strokes follows each game's strokes-off setting.
+</en-US>
