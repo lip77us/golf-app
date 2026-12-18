@@ -112,7 +112,8 @@ JUNK = [
      'Approach finishes inside the flagstick’s length, and par or better.',
      True),
     ('double_wasabi', 'Double Wasabi', 'p',
-     'The same from your second shot on a par 5 or your tee shot on a par 4.',
+     'Your tee shot on a par 4, or your second shot on a par 5, finishes '
+     'inside the flagstick’s length, and par or better.',
      False),
     ('nascar', 'NASCAR', 'p',
      'Both feet in a bunker with the ball outside it, and par or better.',
