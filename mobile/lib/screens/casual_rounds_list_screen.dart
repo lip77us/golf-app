@@ -95,7 +95,15 @@ class _CasualRoundsListScreenState extends State<CasualRoundsListScreen>
   /// [silent] refreshes the data WITHOUT the full-screen spinner — used when
   /// returning to this screen (so the list silently reflects scores entered
   /// while away) instead of flashing a loader on every back-navigation.
+  /// Which load is the latest. Two can be in flight at once — a Stop watching
+  /// reload on Active and the one a tab switch starts — and the slower, OLDER
+  /// one used to land last and put the other tab's own rounds in the list
+  /// (own rounds are filtered by the server, the cross-account ones on the
+  /// phone, so only the own ones vanished).
+  int _loadSeq = 0;
+
   Future<void> _load({bool silent = false}) async {
+    final seq = ++_loadSeq;
     if (!silent) {
       setState(() { _loading = true; _error = null; });
     }
@@ -139,7 +147,7 @@ class _CasualRoundsListScreenState extends State<CasualRoundsListScreen>
           hasAny = true; // unknown → don't show the "first round" CTA spuriously
         }
       }
-      if (mounted) {
+      if (mounted && seq == _loadSeq) {
         setState(() {
           _rounds = data;
           _shared = shared;
@@ -150,14 +158,16 @@ class _CasualRoundsListScreenState extends State<CasualRoundsListScreen>
     } catch (e) {
       // A silent (background) refresh that fails leaves the existing list in
       // place rather than replacing it with a full-screen error.
-      if (mounted && !silent) {
+      if (mounted && !silent && seq == _loadSeq) {
         setState(() {
           _error        = friendlyError(e);
           _networkError = isNetworkError(e);
         });
       }
     } finally {
-      if (mounted && !silent) setState(() { _loading = false; });
+      if (mounted && !silent && seq == _loadSeq) {
+        setState(() { _loading = false; });
+      }
     }
   }
 
