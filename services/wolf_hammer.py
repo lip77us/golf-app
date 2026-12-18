@@ -113,7 +113,8 @@ JUNK = [
      True),
     ('double_wasabi', 'Double Wasabi', 'p',
      'Your tee shot on a par 4, or your second shot on a par 5, finishes '
-     'inside the flagstick’s length, and par or better.',
+     'inside the flagstick’s length, and par or better. Counts as a Wasabi '
+     'too.',
      False),
     ('nascar', 'NASCAR', 'p',
      'Both feet in a bunker with the ball outside it, and par or better.',
@@ -519,7 +520,13 @@ def _hole_result(ctx, hole, pos, wolf, late, down, rambo_open) -> dict:
 
     # Hand-ticked junk.
     for p in ctx.rota:
-        for kind in sorted(ctx.ticks.get((hole, p), ())):
+        kinds = set(ctx.ticks.get((hole, p), ()))
+        # A Double Wasabi is a Wasabi too (Paul, 18 Dec 2026). Derived here,
+        # not stored, so unticking the Double takes the Wasabi with it, and
+        # ticking both still pays one Wasabi.
+        if 'double_wasabi' in kinds:
+            kinds.add('wasabi')
+        for kind in sorted(kinds):
             if kind not in ctx.junk or kind not in JUNK_BY_SLUG:
                 continue
             _s, name, k, _r, _d = JUNK_BY_SLUG[kind]

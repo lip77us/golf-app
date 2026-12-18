@@ -256,6 +256,39 @@ class TheTabOnTheCardTests(_Base):
         self.assertEqual(self.card(2)['tab'][0]['running'], 24.0)
 
 
+class DoubleWasabiTests(_Base):
+    """A Double Wasabi counts as a Wasabi too (Paul, 18 Dec 2026)."""
+    junk = NO_RAMBO + ['double_wasabi']
+
+    def _counted(self):
+        return sorted(i['kind'] for i in self.card(1)['counted']
+                      if i.get('who') == self.pid['Paul'])
+
+    def setUp(self):
+        super().setUp()
+        self.call(1, 'partner', 'Larry')
+        self.play(1, (0, 1, 1, 1))      # Paul pars
+
+    def test_a_double_pays_the_wasabi_as_well(self):
+        tick_junk(self.fs, 1, self.pid['Paul'], ['double_wasabi'])
+        self.assertEqual(self._counted(), ['double_wasabi', 'hole', 'wasabi'])
+
+    def test_ticking_both_pays_one_wasabi(self):
+        tick_junk(self.fs, 1, self.pid['Paul'], ['wasabi', 'double_wasabi'])
+        self.assertEqual(self._counted(), ['double_wasabi', 'hole', 'wasabi'])
+
+    def test_unticking_the_double_takes_the_wasabi_with_it(self):
+        tick_junk(self.fs, 1, self.pid['Paul'], ['double_wasabi'])
+        tick_junk(self.fs, 1, self.pid['Paul'], [])
+        self.assertEqual(self._counted(), ['hole'])
+
+    def test_no_wasabi_when_the_group_is_not_playing_it(self):
+        self.game.junk = [k for k in self.game.junk if k != 'wasabi']
+        self.game.save()
+        tick_junk(self.fs, 1, self.pid['Paul'], ['double_wasabi'])
+        self.assertEqual(self._counted(), ['double_wasabi', 'hole'])
+
+
 class JunkTests(_Base):
     junk = NO_RAMBO
 
