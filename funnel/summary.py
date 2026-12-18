@@ -13,6 +13,20 @@ from funnel.events import PACIFIC, STEPS
 from funnel.models import Event
 
 
+def real_users():
+    """Every user except the App Store demo logins.
+
+    ``seed_demo`` rebuilds them (``--reset``) for each review submission, which
+    makes them look like a week of new signups.  Read from the command's own
+    constants so a renamed demo account cannot slip back in.
+    """
+    from core.management.commands.seed_demo import (
+        ACCOUNT_NAME, FRIEND_ACCOUNT_NAME)
+    return get_user_model().objects.exclude(
+        account__name__iexact=ACCOUNT_NAME).exclude(
+        account__name__iexact=FRIEND_ACCOUNT_NAME)
+
+
 def week_bounds(week_ending: dt.date):
     """[start, end) as aware datetimes: the seven Pacific days ending on
     [week_ending] inclusive."""
@@ -91,12 +105,11 @@ def _funnel_lines(users, reached):
 
 
 def build(week_ending: dt.date) -> str:
-    User = get_user_model()
     start, end = week_bounds(week_ending)
     label = (f'{timezone.localtime(start, PACIFIC):%b %-d} – '
              f'{week_ending:%b %-d}')
 
-    cohort = list(User.objects.filter(date_joined__gte=start,
+    cohort = list(real_users().filter(date_joined__gte=start,
                                       date_joined__lt=end)
                   .select_related('player_profile').order_by('id'))
     reached = progress(cohort)
@@ -120,14 +133,15 @@ def build(week_ending: dt.date) -> str:
         lines.append('*No new golfers this week.*')
 
     # Four weeks of new golfers together: small weeks are too noisy alone.
-    four = list(User.objects.filter(date_joined__gte=end - dt.timedelta(days=28),
+    four = list(real_users().filter(date_joined__gte=end - dt.timedelta(days=28),
                                     date_joined__lt=end))
     if len(four) > len(cohort):
         four_reached = progress(four)
         lines += ['', f'*Last 4 weeks of new golfers ({len(four)})*']
         lines += _funnel_lines(four, four_reached)
 
-    week = Event.objects.filter(created_at__gte=start, created_at__lt=end)
+    week = Event.objects.filter(created_at__gte=start, created_at__lt=end,
+                                user__in=real_users())
     active = week.filter(name='app_opened').values('user').distinct().count()
     created = week.filter(name='round_created').count()
     finished = week.filter(name='round_finished').count()

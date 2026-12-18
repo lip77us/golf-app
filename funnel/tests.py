@@ -174,8 +174,8 @@ class RoundEventTests(Base):
 
 
 class WeeklySummaryTests(Base):
-    def make(self, name, joined, **player):
-        acct = Account.objects.create(name=f'{name} Golf')
+    def make(self, name, joined, account=None, **player):
+        acct = Account.objects.create(name=account or f'{name} Golf')
         u = get_user_model().objects.create_user(username=name, account=acct)
         u.date_joined = joined
         u.save()
@@ -206,6 +206,24 @@ class WeeklySummaryTests(Base):
                       'came back', text)
         self.assertIn('Last 4 weeks of new golfers (3)', text)
         self.assertNotIn('+1', text)  # never a phone number
+
+    def test_the_app_store_demo_logins_are_left_out(self):
+        # seed_demo --reset rebuilds them for every review submission, so they
+        # would read as a week of new golfers and as real rounds.
+        from core.management.commands.seed_demo import ACCOUNT_NAME
+        start, _end = week_bounds(dt.date(2026, 12, 10))
+        joe = self.make('Joe', start + dt.timedelta(hours=10))
+        demo = self.make('Reviewer', start + dt.timedelta(hours=11),
+                         account=ACCOUNT_NAME.lower())
+        for u in (joe, demo):
+            track(u, 'handicap_set', at=u.date_joined)
+            track(u, 'app_opened', once='day', at=u.date_joined)
+        track(demo, 'round_created', props={'round_id': 1}, at=demo.date_joined)
+        text = build(dt.date(2026, 12, 10))
+        self.assertIn('New golfers this week: 1', text)
+        self.assertIn('Set a handicap: 1 of 1', text)
+        self.assertNotIn('Reviewer', text)
+        self.assertIn('1 golfers used the app · 0 rounds created', text)
 
     @override_settings(SLACK_ACTIVITY_WEBHOOK_URL='https://hooks.example/x')
     def test_posts_once_per_week(self):
